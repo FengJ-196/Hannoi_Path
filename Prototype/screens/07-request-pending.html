@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ride not booked yet · HanoiPath</title>
+  <link rel="stylesheet" href="../assets/trip.css">
+  <link rel="stylesheet" href="../talkback-demo.css">
+</head>
+<body data-screen="pending">
+<div class="shell">
+  <main class="phone" aria-label="HanoiPath rider prototype">
+    <div class="statusbar" aria-hidden="true"><span>9:41</span><span>4G</span></div>
+    <div class="top" id="top"></div>
+    <h1 id="title" tabindex="-1">Ride not booked yet</h1>
+    <div id="cards">
+      <p class="wf hint">Request sent. Waiting for a driver to accept.</p>
+      <div class="wf box"><b><span data-text="pickupName"></span></b><span>Pickup is held in this request.</span></div>
+    </div>
+    <div id="actions">
+      <button class="action primary" id="check-status">Check status</button>
+    </div>
+  </main>
+  <aside class="demo-events" aria-label="Booking demo controls">
+    <h2>Simulate booking response</h2>
+    <button class="action" data-boundary="confirmed">Driver accepts ride</button>
+    <button class="action soft" data-boundary="failed">Booking service reports failure</button>
+  </aside>
+</div>
+<div id="status" class="sr" role="status"></div>
+<script src="../assets/trip.js"></script>
+<script>
+el("check-status").onclick = () => speak("Ride not booked yet. Waiting for a driver to accept.");
+</script>
+<script src="../talkback-demo.js"></script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Choose a pickup point · HanoiPath</title>
+  <link rel="stylesheet" href="../assets/trip.css">
+  <link rel="stylesheet" href="../talkback-demo.css">
+</head>
+<body data-screen="pickup">
+<div class="shell">
+  <main class="phone" aria-label="HanoiPath rider prototype">
+    <div class="statusbar" aria-hidden="true"><span>9:41</span><span>4G</span></div>
+    <div class="top" id="top"></div>
+    <h1 id="title" tabindex="-1">Choose a pickup point</h1>
+    <div id="cards">
+      <p class="wf hint">From D9, Đại học Bách khoa Hà Nội. Meet your driver outside a gate. Distances and sidewalk reports are simulated.</p>
+      <div class="pickup-options" role="group" aria-label="Pickup points" id="choices"></div>
+      <template id="pickup-row">
+        <button class="option">
+          <strong class="pickup-name"></strong><span class="pickup-address"></span>
+          <span class="walk-distance"></span>
+          <span class="sidewalk-status"></span>
+        </button>
+      </template>
+    </div>
+  </main>
+</div>
+<div id="status" class="sr" role="status"></div>
+<script src="../assets/trip.js"></script>
+<script src="../pickup.js"></script>
+<script>
+async function showChoices() {
+  const gates = await findCampusPickups();
+  const group = el("choices");
+  group.replaceChildren();
+  for (const i of gates) {
+    const p = pickups[i], b = el("pickup-row").content.firstElementChild.cloneNode(true);
+    const nearest = gates[0] === i;
+    const condition = p.report || "No recent report. Sidewalk condition unknown.";
+    b.setAttribute("aria-label", (nearest ? "Nearest pickup. " : "") + "Choose " + p.name + ", " + p.address + ", " + p.metres + " metres on foot. " + condition);
+    if (trip.pickup === i) b.setAttribute("aria-current","true");
+    b.querySelector(".pickup-name").textContent=p.name;
+    b.querySelector(".pickup-address").textContent=" · "+p.address;
+    b.querySelector(".walk-distance").textContent=(nearest ? "Nearest pickup · " : "") + p.metres+" m walk";
+    b.querySelector(".sidewalk-status").textContent=condition;
+    b.onclick=()=>{trip.pickup=i;completeSetting("sharing");};
+    group.append(b);
+  }
+}
+showChoices();
+</script>
+<script src="../talkback-demo.js"></script>
+</body>
+</html>

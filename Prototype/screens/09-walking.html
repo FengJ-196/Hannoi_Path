@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Walking directions · HanoiPath</title>
+  <link rel="stylesheet" href="../assets/trip.css">
+  <link rel="stylesheet" href="../talkback-demo.css">
+</head>
+<body data-screen="walking">
+<div class="shell">
+  <main class="phone" aria-label="HanoiPath rider prototype">
+    <div class="statusbar" aria-hidden="true"><span>9:41</span><span>4G</span></div>
+    <div class="top" id="top"></div>
+    <h1 id="title" tabindex="-1">Walking directions</h1>
+    <div id="cards">
+      <div class="wf box"><b>Next cue</b><span><span data-text="cue"></span></span></div>
+      <p class="wf line">Continue to <span data-text="walkTarget"></span>.</p>
+    </div>
+    <div id="actions">
+      <button class="action soft" data-say="cue">Repeat</button>
+      <button class="action soft" data-go="paused">Pause</button>
+      <button class="action soft" data-action="report">Report obstacle</button>
+      <button class="action primary" data-go="arrivedWalk">I reached the landmark</button>
+    </div>
+  </main>
+  <aside class="demo-events" id="walk-events" aria-label="Community demo controls" hidden>
+    <h2>Simulate a community report</h2>
+    <button class="action soft" id="outside-report">Volunteer reports blocked path</button>
+  </aside>
+</div>
+<div id="status" class="sr" role="status"></div>
+<script src="../assets/trip.js"></script>
+<script>
+if (campusWalk() && !trip.detour) {
+  el("walk-events").hidden = false;
+  el("outside-report").onclick = () => {
+    trip.communityWarning = true;
+    go("blocked");
+  };
+  const next = document.querySelector('[data-go="arrivedWalk"]');
+  next.textContent = "I reached the bicycle rack";
+  next.dataset.go = "blocked";
+}
+</script>
+<script>
+el("title").textContent=trip.walking==="pickup"?"Walk to pickup":"Walk to "+displayName();
+</script>
+<script src="../talkback-demo.js"></script>
+</body>
+</html>

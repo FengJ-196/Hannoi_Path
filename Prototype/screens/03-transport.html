@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Choose how to go · HanoiPath</title>
+  <link rel="stylesheet" href="../assets/trip.css">
+  <link rel="stylesheet" href="../talkback-demo.css">
+</head>
+<body data-screen="transport">
+<div class="shell">
+  <main class="phone" aria-label="HanoiPath rider prototype">
+    <div class="statusbar" aria-hidden="true"><span>9:41</span><span>4G</span></div>
+    <div class="top" id="top"></div>
+    <h1 id="title" tabindex="-1">Choose how to go</h1>
+    <div id="cards">
+
+    </div>
+    <div id="actions">
+      <button class="action transport-choice" data-service="Walk">Walk</button>
+      <button class="action transport-choice" data-service="Motorbike taxi">Motorbike taxi</button>
+      <button class="action transport-choice" data-service="Taxi">Taxi</button>
+      <template id="walk-warning">
+        <p class="wf hint">Walking to the destination will close this ride draft.</p>
+      </template>
+      <template id="walk-actions">
+        <button class="action soft" id="keep">Keep ride</button>
+        <button class="action primary" id="walk">Start walking</button>
+      </template>
+    </div>
+  </main>
+</div>
+<div id="status" class="sr" role="status"></div>
+<script src="../assets/trip.js"></script>
+<script>
+for (const choice of document.querySelectorAll("[data-service]")) {
+  const name = choice.dataset.service;
+  if (trip.service === name) {
+    choice.setAttribute("aria-current","true");
+    choice.setAttribute("aria-label",name + ", current choice");
+  }
+  choice.onclick = () => {
+    if (name === "Walk" && reviewEdit) {
+      const controls = el("walk-actions").content.cloneNode(true);
+      el("cards").replaceChildren(el("walk-warning").content.cloneNode(true));
+      el("actions").replaceChildren(controls);
+      el("keep").onclick = () => returnToReview(false);
+      el("walk").onclick = () => { reviewEdit=null; trail=[]; trip.service=name; beginWalk("destination"); };
+      notifyScreen();
+      return;
+    }
+    trip.service = name;
+    if (name === "Walk") beginWalk("destination");
+    else completeSetting("pickup");
+  };
+}
+</script>
+<script src="../talkback-demo.js"></script>
+</body>
+</html>

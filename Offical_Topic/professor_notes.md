@@ -1,0 +1,1 @@
+Color  coded, contrast, recheck the hidden requirement , large element , sounds - notifications. 

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pickup confirmed · HanoiPath</title>
+  <link rel="stylesheet" href="../assets/trip.css">
+  <link rel="stylesheet" href="../talkback-demo.css">
+</head>
+<body data-screen="matched">
+<div class="shell">
+  <main class="phone" aria-label="HanoiPath rider prototype">
+    <div class="statusbar" aria-hidden="true"><span>9:41</span><span>4G</span></div>
+    <div class="top" id="top"></div>
+    <h1 id="title" tabindex="-1">Pickup confirmed</h1>
+    <div id="cards">
+      <div class="wf box"><b>Both checks matched</b><span>Rider and driver confirmed.</span></div>
+      <p class="wf line">Pickup confirmed.</p>
+    </div>
+    <div id="actions">
+      <button class="action primary" data-go="riding">Done</button>
+    </div>
+  </main>
+</div>
+<div id="status" class="sr" role="status"></div>
+<script src="../assets/trip.js"></script>
+<script src="../talkback-demo.js"></script>
+</body>
+</html>

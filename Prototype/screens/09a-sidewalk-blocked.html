@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sidewalk blocked · HanoiPath</title>
+  <link rel="stylesheet" href="../assets/trip.css">
+  <link rel="stylesheet" href="../talkback-demo.css">
+</head>
+<body data-screen="blocked">
+<div class="shell">
+  <main class="phone" aria-label="HanoiPath rider prototype">
+    <div class="statusbar" aria-hidden="true"><span>9:41</span><span>4G</span></div>
+    <div class="top" id="top"></div>
+    <h1 id="title" tabindex="-1">Sidewalk blocked</h1>
+    <div id="cards">
+      <div class="wf box"><b>Obstruction reported</b><span data-text="obstruction"></span></div>
+      <p class="wf line">Guidance paused. Check whether another pedestrian route is available.</p>
+    </div>
+    <div id="actions">
+      <button class="action primary" data-go="alternative">Check alternatives</button>
+    </div>
+  </main>
+</div>
+<div id="status" class="sr" role="status"></div>
+<script src="../assets/trip.js"></script>
+<script>
+if (campusWalk()) {
+  document.querySelector("#cards b").textContent = trip.communityWarning ? "New community report" : "Obstacle at the bicycle rack";
+  const report = document.createElement("button");
+  report.className = "action soft";
+  report.textContent = "Report obstacle";
+  report.dataset.action = "report";
+  el("actions").prepend(report);
+}
+</script>
+<script src="../talkback-demo.js"></script>
+</body>
+</html>

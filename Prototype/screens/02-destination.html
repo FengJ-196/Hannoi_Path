@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Confirm destination · HanoiPath</title>
+  <link rel="stylesheet" href="../assets/trip.css">
+  <link rel="stylesheet" href="../talkback-demo.css">
+</head>
+<body data-screen="destination">
+<div class="shell">
+  <main class="phone" aria-label="HanoiPath rider prototype">
+    <div class="statusbar" aria-hidden="true"><span>9:41</span><span>4G</span></div>
+    <div class="top" id="top"></div>
+    <h1 id="title" tabindex="-1">Confirm destination</h1>
+    <div id="cards">
+      <p class="wf hint">Choose this place to continue, or edit your search.</p>
+      <button id="result" class="option"><b data-text="destination"></b><span data-text="addressAndEntrance"></span></button>
+    </div>
+    <div id="actions">
+      <button class="action soft" data-go="search">Edit search</button>
+    </div>
+  </main>
+</div>
+<div id="status" class="sr" role="status"></div>
+<script src="../assets/trip.js"></script>
+<script>
+const result = el("result");
+result.setAttribute("aria-label", "Choose " + displayName() + ", " + trip.place.address + ", " + trip.place.entrance);
+result.onclick = () => completeSetting("transport");
+</script>
+<script src="../talkback-demo.js"></script>
+</body>
+</html>

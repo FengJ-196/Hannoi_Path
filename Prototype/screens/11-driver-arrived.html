@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ride arrived · HanoiPath</title>
+  <link rel="stylesheet" href="../assets/trip.css">
+  <link rel="stylesheet" href="../talkback-demo.css">
+</head>
+<body data-screen="arrived">
+<div class="shell">
+  <main class="phone" aria-label="HanoiPath rider prototype">
+    <div class="statusbar" aria-hidden="true"><span>9:41</span><span>4G</span></div>
+    <div class="top" id="top"></div>
+    <h1 id="title" tabindex="-1">Ride arrived</h1>
+    <div id="cards">
+      <div class="wf box"><b>Nguyen Van An</b><span><span data-text="vehicle"></span></span></div>
+      <div class="wf box"><b>Agreed pickup</b><span><span data-text="pickupName"></span></span></div>
+    </div>
+    <div id="actions">
+      <button class="action soft" data-say="driverAndVehicle">Replay ride details</button>
+      <button class="action soft" data-action="call">Call driver</button>
+      <button class="action primary" data-go="meeting">We are at the same spot</button>
+    </div>
+  </main>
+</div>
+<div id="status" class="sr" role="status"></div>
+<script src="../assets/trip.js"></script>
+<script src="../talkback-demo.js"></script>
+</body>
+</html>

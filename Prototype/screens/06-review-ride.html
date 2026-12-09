@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Review ride · HanoiPath</title>
+  <link rel="stylesheet" href="../assets/trip.css">
+  <link rel="stylesheet" href="../talkback-demo.css">
+</head>
+<body data-screen="review">
+<div class="shell">
+  <main class="phone" aria-label="HanoiPath rider prototype">
+    <div class="statusbar" aria-hidden="true"><span>9:41</span><span>4G</span></div>
+    <div class="top" id="top"></div>
+    <h1 id="title" tabindex="-1">Review ride</h1>
+    <div id="cards">
+      <div class="summary-list">
+        <button class="summary-row" data-edit="search"><span class="summary-key">Destination</span><span class="summary-value" data-text="destinationDetails"></span><span class="summary-edit">Edit</span></button>
+        <button class="summary-row" data-edit="transport"><span class="summary-key">Transport</span><span class="summary-value" data-text="service"></span><span class="summary-edit">Edit</span></button>
+        <button class="summary-row" data-edit="pickup"><span class="summary-key">Pickup</span><span class="summary-value" data-text="pickupDetails"></span><span class="summary-edit">Edit</span></button>
+        <button class="summary-row" data-edit="sharing"><span class="summary-key">Vision status</span><span class="summary-value" data-text="privacy"></span><span class="summary-edit">Edit</span></button>
+      </div>
+      <button class="summary-row note-row" id="note-row"><span class="summary-key">Pickup note</span><span class="summary-value" data-text="note"></span><span class="summary-edit">Edit</span></button>
+      <div class="box note-editor" id="editor" hidden>
+        <label>Pickup note<textarea maxlength="240" id="note"></textarea></label>
+        <button class="action" id="save">Save note</button><button class="action soft" id="cancel">Cancel</button>
+      </div>
+    </div>
+    <div id="actions">
+      <button class="action soft" id="listen">Listen to summary</button>
+      <button class="action primary" id="book">Book ride</button>
+    </div>
+  </main>
+</div>
+<div id="status" class="sr" role="status"></div>
+<script src="../assets/trip.js"></script>
+<script>
+const rows=[...document.querySelectorAll(".summary-row")];
+function describeRow(row){
+  return [row.querySelector(".summary-key").textContent,row.querySelector(".summary-value").textContent];
+}
+function labelRows(){
+  for(const row of rows){const [key,value]=describeRow(row);row.setAttribute("aria-label","Edit "+key.toLowerCase()+". "+value);}
+}
+for(const row of rows.filter(row=>row.dataset.edit))row.onclick=()=>editFromReview(row.dataset.edit);
+el("listen").onclick=()=>speak(rows.map(row=>describeRow(row).join(". ")).join(". "));
+el("book").onclick=()=>boundary("pending");
+function showEditor(open){
+  el("editor").hidden=!open;el("note-row").hidden=open;el("book").disabled=open;el("listen").disabled=open;
+  (open?el("note"):el("note-row")).focus();
+}
+el("note-row").onclick=()=>{el("note").value=trip.note;showEditor(true);};
+el("save").onclick=()=>{trip.note=el("note").value.trim();bindText();labelRows();showEditor(false);};
+el("cancel").onclick=()=>showEditor(false);
+labelRows();
+</script>
+<script src="../talkback-demo.js"></script>
+</body>
+</html>

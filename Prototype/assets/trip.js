@@ -1,0 +1,184 @@
+"use strict";
+
+// Screen IDs are used in the HTML data-go attributes and the in-app Back trail.
+const routes = {
+  search: "01-search.html",
+  listening: "01a-voice-entry.html",
+  noMatch: "01b-no-match.html",
+  destination: "02-destination.html",
+  transport: "03-transport.html",
+  pickup: "04-pickup.html",
+  sharing: "05-trip-sharing.html",
+  review: "06-review-ride.html",
+  pending: "07-request-pending.html",
+  failed: "07a-booking-failed.html",
+  confirmed: "08-booking-confirmed.html",
+  walking: "09-walking.html",
+  blocked: "09a-sidewalk-blocked.html",
+  alternative: "09b-alternative-route.html",
+  paused: "09c-guidance-paused.html",
+  arrivedWalk: "10-walking-arrival.html",
+  arrived: "11-driver-arrived.html",
+  call: "11a-pickup-call.html",
+  meeting: "12-meeting-point.html",
+  verify: "13-verify-driver.html",
+  rejected: "13a-pickup-rejected.html",
+  waiting: "14-awaiting-verification.html",
+  matched: "15-pickup-confirmed.html",
+  riding: "16-ride-in-progress.html",
+  drop: "17-drop-off.html",
+  done: "18-trip-complete.html",
+  report: "19-report-obstacle.html",
+  reportReview: "20-review-report.html",
+  receipt: "21-report-received.html"
+};
+const el = id => document.getElementById(id);
+const current = document.body.dataset.screen;
+const rootUrl = new URL("../", location.href);
+const transferKey = "hanoipath:d9:next:" + rootUrl.pathname;
+const stateKey = "hanoipathD9Page";
+const places = [
+  // The cinema stays first for the existing ride and voice previews.
+  {name: "Rạp Chiếu phim Quốc gia", address: "87 Láng Hạ, Hà Nội", entrance: "Main entrance", aliases: ["Trung tâm Chiếu phim Quốc gia", "National Cinema Center"]},
+  {name: "Hanoi Opera House", address: "1 Trang Tien St", entrance: "Main entrance"},
+  {name: "Opera House Hotel", address: "Hoan Kiem, Hanoi", entrance: "Hotel entrance"},
+  {name: "D10", address: "Đại học Bách khoa Hà Nội", entrance: "Main entrance", aliases: ["Building D10", "Tòa D10"],
+    demoWalk: {
+      firstCue: "Demo route: leave D9 and follow the courtyard path for 40 m to the bicycle rack.",
+      obstaclePlace: "Bicycle rack on the courtyard path between D9 and D10",
+      obstruction: "Parked motorbikes block the path beside the bicycle rack. Stop here.",
+      alternative: "From the bicycle rack, turn left onto the pedestrian path around the courtyard. Follow it for 90 m, then turn right at the D10 entrance sign."
+    }}
+];
+const pickups = [
+  {name:"Cổng Trần Đại Nghĩa", address:"Trần Đại Nghĩa", metres:220, landmark:"the street side of Cổng Trần Đại Nghĩa", location:[21.0037,105.8473],
+    report:"A rider reported parked motorbikes blocking the sidewalk beside the gate sign 10 minutes ago.",
+    alternative:"Turn left at the courtyard, pass the security booth, then follow the pedestrian path to the same gate. 320 m from D9."},
+  {name:"Cổng Parabol", address:"Giải Phóng", metres:380, landmark:"the street side of Cổng Parabol", location:[21.0046,105.8436]},
+  {name:"Cổng A", address:"Đại Cồ Việt", metres:620, landmark:"the street side of Cổng A on Đại Cồ Việt", location:[21.0083,105.8458]},
+  {name:"Cổng B", address:"Đại Cồ Việt", metres:710, landmark:"the street side of Cổng B on Đại Cồ Việt", location:[21.0086,105.8478]}
+];
+function newTrip() {
+  return {query:"", place:null, service:"", pickup:null, shared:false,
+    note:"Please say your name and plate when you arrive.", walking:"", detour:false,
+    reportPlace:"", barrier:"Parked motorbikes", counts:false, riderOK:false, driverOK:false,
+    callFrom:"arrived", reportReturn:"walking"};
+}
+function previewTrip() {
+  const sample = newTrip();
+  if (current !== "search") {
+    Object.assign(sample,{place:places[0],query:places[0].name,service:"Taxi",pickup:0,walking:"pickup"});
+    if (current === "noMatch") sample.query="Unknown place";
+    if (current === "waiting") sample.riderOK=true;
+    sample.reportPlace=pickups[0].name;
+  }
+  return sample;
+}
+function readPageState() {
+  // Consume a handoff only on the intended navigation. history.state handles reload and browser Back.
+  let next;
+  try {
+    next=JSON.parse(sessionStorage.getItem(transferKey));
+    sessionStorage.removeItem(transferKey);
+  } catch {}
+  if (next && next.screen===current) return next;
+  const saved=history.state?.[stateKey];
+  return saved?.screen===current ? saved : {trip:previewTrip(),trail:[],reviewEdit:null};
+}
+const initial = readPageState();
+let trip = initial.trip, trail = initial.trail, reviewEdit = initial.reviewEdit;
+function snapshot() {return {screen:current,trip,trail,reviewEdit};}
+function remember() {
+  try {history.replaceState({[stateKey]:snapshot()},"");} catch {}
+}
+window.addEventListener("pagehide",remember);
+// Save edits while the document is active. Some browsers ignore history writes on pagehide.
+document.addEventListener("input",remember);
+document.addEventListener("click",remember);
+function navigate(screen, nextTrail, nextTrip=trip, nextEdit=reviewEdit) {
+  const target=routes[screen];
+  if (!target) throw new Error("Unknown screen: "+screen);
+  const handoff={screen,trip:nextTrip,trail:nextTrail,reviewEdit:nextEdit};
+  try {sessionStorage.setItem(transferKey,JSON.stringify(handoff));}
+  catch {el("status").textContent="Allow session storage to keep trip choices between pages.";return;}
+  location.assign(new URL("screens/"+target,rootUrl).href);
+}
+function go(screen){navigate(screen,[...trail,current]);}
+function boundary(screen){navigate(screen,[]);}
+function back(){
+  if(reviewEdit && !trail.length){returnToReview(false);return;}
+  navigate(trail.at(-1)||"search",trail.slice(0,-1));
+}
+function editFromReview(screen){
+  const draft={...trip};
+  if(screen==="search")draft.query=displayName();
+  navigate(screen,[],draft,{original:trip,trail});
+}
+function returnToReview(save){navigate("review",reviewEdit.trail,save?trip:reviewEdit.original,null);}
+function completeSetting(screen){if(reviewEdit)returnToReview(true);else go(screen);}
+function displayName(){return trip.place?.name || places[0].name;}
+function normalize(s){return s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().toLowerCase();}
+function findPlace(text){return places.find(p=>[p.name,p.address,...(p.aliases || [])].some(value=>normalize(value).includes(text)));}
+function pickup(){return pickups[trip.pickup];}
+function walkTarget(){return trip.walking==="pickup"?pickup().name:displayName()+", "+trip.place.entrance;}
+function pickupRoute(){return trip.walking === "pickup" ? pickup() : null;}
+function campusWalk(){return trip.walking === "destination" ? trip.place?.demoWalk : null;}
+function beginWalk(purpose){trip.walking=purpose;trip.detour=false;trip.communityWarning=false;go(pickupRoute()?.report ? "blocked" : "walking");}
+function vehicleDetails(){return trip.service==="Motorbike taxi"?"Blue Honda Wave · plate 29-B1 123.45":"White taxi · plate 30A 245 18";}
+const values={
+  destination:displayName, query:()=>trip.query, service:()=>trip.service,
+  addressAndEntrance:()=>trip.place.address+" · "+trip.place.entrance,
+  destinationDetails:()=>displayName()+" · "+values.addressAndEntrance(),
+  pickupName:()=>pickup().name, landmark:()=>pickup().landmark,
+  pickupDetails:()=>pickup().name+" · "+pickup().address+" · "+pickup().metres+" m walk",
+  serviceAndPickup:()=>trip.service+" · "+pickup().name,
+  privacy:()=>trip.shared?"Shared for this ride":"Private for this ride",
+  note:()=>trip.note||"No note", walkTarget,
+  obstruction:()=>campusWalk()?.obstruction || pickupRoute()?.report || "A sidewalk obstruction has been reported ahead.",
+  alternativeCue:()=>campusWalk()?.alternative || pickupRoute()?.alternative || "Follow the pedestrian side street toward "+walkTarget()+".",
+  cue:()=>trip.detour?values.alternativeCue():campusWalk()?.firstCue || "Turn at the next corner toward "+walkTarget()+".",
+  vehicle:vehicleDetails, driverAndVehicle:()=>"Nguyen Van An. "+vehicleDetails(),
+  arrivedPlace:()=>displayName()+" · "+trip.place.entrance, dropDetails:()=>displayName()+". "+trip.place.address,
+  barrier:()=>trip.barrier, reportPlace:()=>trip.reportPlace, reportedObstacle:()=>trip.barrier+" · "+trip.reportPlace
+};
+function bindText(){for(const n of document.querySelectorAll("[data-text]"))n.textContent=values[n.dataset.text]();}
+function speak(message){
+  el("status").textContent="";
+  requestAnimationFrame(()=>{el("status").textContent=message;});
+  if(window.hanoiGestures?.enabled){window.hanoiGestures.announce(message);return;}
+  if(window.speechSynthesis){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(message);u.lang="en";speechSynthesis.speak(u);}
+}
+function notifyScreen(){document.dispatchEvent(new Event("hanoipath-screen"));}
+const sharedActions={
+  restart:()=>navigate("search",[],newTrip(),null),
+  reject:()=>{trip.riderOK=false;trip.driverOK=false;go("rejected");},
+  driverMatch:()=>{trip.driverOK=true;if(trip.riderOK)boundary("matched");else go("verify");},
+  call:()=>{trip.callFrom=current;go("call");},
+  report:()=>{trip.reportReturn=current;trip.reportPlace=current==="blocked" && campusWalk()?campusWalk().obstaclePlace:walkTarget();trip.barrier="Parked motorbikes";trip.counts=false;go("report");},
+  returnToWalk:()=>go(trip.reportReturn)
+};
+document.addEventListener("click",event=>{
+  const b=event.target.closest("button");
+  if(!b||b.disabled)return;
+  const d=b.dataset;
+  if(d.go)go(d.go);
+  else if(d.boundary)boundary(d.boundary);
+  else if(d.walk)beginWalk(d.walk);
+  else if(d.say)speak(values[d.say]());
+  else if(d.action)sharedActions[d.action]();
+});
+for(const input of document.querySelectorAll("[data-field]")){
+  const key=input.dataset.field;
+  input.value=trip[key];
+  input.addEventListener("input",()=>{trip[key]=input.value;});
+}
+function navButton(text,action){
+  const b=document.createElement("button");b.className="back";b.textContent=text;b.onclick=action;el("top").append(b);
+}
+if(trail.length||reviewEdit)navButton("‹ Back",back);
+if(reviewEdit&&trail.length)navButton("Cancel edit",()=>returnToReview(false));
+const ref=document.createElement("span");ref.className="screen-ref";
+ref.textContent="Screen "+routes[current].split("-")[0];el("top").append(ref);
+bindText();
+remember();
+el("title").focus({preventScroll:true});

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Awaiting verification · HanoiPath</title>
+  <link rel="stylesheet" href="../assets/trip.css">
+  <link rel="stylesheet" href="../talkback-demo.css">
+</head>
+<body data-screen="waiting">
+<div class="shell">
+  <main class="phone" aria-label="HanoiPath rider prototype">
+    <div class="statusbar" aria-hidden="true"><span>9:41</span><span>4G</span></div>
+    <div class="top" id="top"></div>
+    <h1 id="title" tabindex="-1">Awaiting verification</h1>
+    <div id="cards">
+      <div class="wf box"><b>Rider confirmed</b><span>Driver confirmation pending.</span></div>
+      <p class="wf line">Wait until both checks match.</p>
+    </div>
+    <div id="actions">
+      <button class="action soft" data-say="driverAndVehicle">Replay</button>
+      <button class="action soft" data-action="call">Call</button>
+      <button class="action primary" id="check-status">Check status</button>
+    </div>
+  </main>
+  <aside class="demo-events" aria-label="Driver demo controls">
+    <h2>Simulate driver response</h2>
+    <p>Check the passenger’s name and destination against the booking: Lan · <span data-text="destination"></span>.</p>
+    <button class="action" data-action="driverMatch">Driver confirms passenger</button>
+    <button class="action soft" data-action="reject">Driver reports a mismatch</button>
+  </aside>
+</div>
+<div id="status" class="sr" role="status"></div>
+<script src="../assets/trip.js"></script>
+<script>
+el("check-status").onclick = () => speak("Driver confirmation pending.");
+</script>
+<script src="../talkback-demo.js"></script>
+</body>
+</html>

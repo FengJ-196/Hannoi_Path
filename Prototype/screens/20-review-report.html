@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Review report · HanoiPath</title>
+  <link rel="stylesheet" href="../assets/trip.css">
+  <link rel="stylesheet" href="../talkback-demo.css">
+</head>
+<body data-screen="reportReview">
+<div class="shell">
+  <main class="phone" aria-label="HanoiPath rider prototype">
+    <div class="statusbar" aria-hidden="true"><span>9:41</span><span>4G</span></div>
+    <div class="top" id="top"></div>
+    <h1 id="title" tabindex="-1">Review report</h1>
+    <div id="cards">
+      <div class="wf box"><b><span data-text="barrier"></span></b><span><span data-text="reportPlace"></span></span></div>
+      <div class="wf box"><b>Anonymous report</b><span>Separate from your account and trip history.</span></div>
+    </div>
+    <div id="actions">
+      <button class="action soft" data-go="report">Edit details</button>
+      <button class="action soft" id="counts" role="switch">Aggregate sharing</button>
+      <button class="action soft" data-action="returnToWalk">Cancel</button>
+      <button class="action primary" data-go="receipt">Send report</button>
+    </div>
+  </main>
+</div>
+<div id="status" class="sr" role="status"></div>
+<script src="../assets/trip.js"></script>
+<script>
+const counts=el("counts");
+function updateCounts(){counts.textContent="Aggregate sharing · "+(trip.counts?"On":"Off");counts.setAttribute("aria-checked",String(trip.counts));}
+counts.onclick=()=>{trip.counts=!trip.counts;updateCounts();};updateCounts();
+</script>
+<script src="../talkback-demo.js"></script>
+</body>
+</html>

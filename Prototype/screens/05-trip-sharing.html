@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Trip sharing · HanoiPath</title>
+  <link rel="stylesheet" href="../assets/trip.css">
+  <link rel="stylesheet" href="../talkback-demo.css">
+</head>
+<body data-screen="sharing">
+<div class="shell">
+  <main class="phone" aria-label="HanoiPath rider prototype">
+    <div class="statusbar" aria-hidden="true"><span>9:41</span><span>4G</span></div>
+    <div class="top" id="top"></div>
+    <h1 id="title" tabindex="-1">Trip sharing</h1>
+    <div id="cards">
+      <div class="wf box"><b>Pickup note</b><span><span data-text="note"></span></span></div>
+      <button class="sharing-control" id="sharing" role="switch" aria-label="Share vision status with the driver">
+        <span><strong>Share vision status with the driver</strong><small id="sharing-value"></small></span>
+        <span class="switch-track" aria-hidden="true"></span>
+      </button>
+    </div>
+    <div id="actions">
+      <button class="action primary" id="continue">Continue</button>
+    </div>
+  </main>
+</div>
+<div id="status" class="sr" role="status"></div>
+<script src="../assets/trip.js"></script>
+<script>
+const toggle=el("sharing");
+function updateSharing(){
+  toggle.setAttribute("aria-checked",String(trip.shared));
+  el("sharing-value").textContent=trip.shared?"On · Shared for this ride":"Off · Private for this ride";
+}
+toggle.onclick=()=>{trip.shared=!trip.shared;updateSharing();};
+if(reviewEdit)el("continue").textContent="Save sharing";
+el("continue").onclick=()=>completeSetting("review");
+updateSharing();
+</script>
+<script src="../talkback-demo.js"></script>
+</body>
+</html>
