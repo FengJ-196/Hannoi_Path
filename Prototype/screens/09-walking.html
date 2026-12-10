@@ -12,7 +12,7 @@
   <main class="phone" aria-label="HanoiPath rider prototype">
     <div class="statusbar" aria-hidden="true"><span>9:41</span><span>4G</span></div>
     <div class="top" id="top"></div>
-    <h1 id="title" tabindex="-1" aria-describedby="walk-now walk-safety">Walking directions</h1>
+    <h1 id="title" tabindex="-1" aria-describedby="walk-now">Walking directions</h1>
     <div id="cards">
       <div class="wf box walk-direction" aria-label="Direction">
         <span class="direction-icon" id="direction-icon" aria-hidden="true" data-text="directionIcon"></span>
@@ -22,20 +22,14 @@
         </span>
       </div>
       <div class="wf box"><b>Now</b><span id="walk-now"><span data-text="cue"></span></span></div>
-      <div class="wf box"><b>Next</b><span id="walk-next"><span data-text="nextCue"></span></span></div>
       <div class="walk-progress-bar" aria-hidden="true"><span id="walk-progress-fill"></span></div>
-      <p class="wf hint walk-caution" id="walk-safety">Stay on the sidewalk. Follow landmark cues and listen to traffic. Never step into the road to pass a blockage.</p>
       <p class="wf line">Destination: <span data-text="walkTarget"></span>.</p>
     </div>
     <div id="actions">
-      <button class="action soft" data-say="cue" aria-describedby="repeat-help">Repeat cue</button>
-      <button class="action soft" id="preview-next" aria-describedby="preview-help">Preview next turn</button>
       <button class="action soft" data-action="pause" aria-describedby="pause-help">Pause guidance</button>
       <button class="action soft" data-action="report" aria-describedby="report-help">Report obstacle</button>
       <button class="action primary" id="arrive-button" data-go="arrivedWalk" aria-describedby="arrive-help" hidden>I've reached the landmark</button>
     </div>
-    <p class="sr" id="repeat-help">Repeats the current direction and landmark cue.</p>
-    <p class="sr" id="preview-help">Reads the next turn or landmark before you reach it.</p>
     <p class="sr" id="pause-help">Stops spoken cues and keeps your place on the route.</p>
     <p class="sr" id="report-help">Opens the report form. Guidance stays paused.</p>
     <p class="sr" id="arrive-help">Confirms arrival at the landmark.</p>
@@ -61,7 +55,6 @@ function refreshWalk(){
   const last=trip.walkStep >= steps.length-1;
   el("walk-progress-fill").style.width=Math.round(((trip.walkStep||0)/(steps.length-1))*100)+"%";
   arrive.hidden=!step.arrival;
-  el("walk-next").parentElement.hidden=step.arrival || !step.next;
   approachBtn.hidden=last;
   nextBtn.hidden=last;
   nextBtn.textContent=step.reportable && !trip.detour ? "I reached the bicycle rack" : "I reached the next point / turn completed";
@@ -77,7 +70,6 @@ function refreshWalk(){
   }
 }
 el("title").textContent=trip.walking==="pickup"?"Walk to pickup":"Walk to "+displayName();
-el("preview-next").onclick=()=>speak("Next. "+(values.nextCue()||"You are near the destination landmark."));
 approachBtn.onclick=()=>{
   const step=walkStep();
   speak("Approaching. "+(step.next||step.now)+" Direction: "+values.direction()+".");

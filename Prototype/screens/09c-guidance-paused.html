@@ -15,11 +15,10 @@
     <h1 id="title" tabindex="-1" aria-describedby="pause-reason pause-where">Guidance paused</h1>
     <div id="cards">
       <p class="wf box pause-reason" id="pause-reason">You paused guidance. No new cues will play until you resume.</p>
-      <p class="wf line small-note">When you resume, guidance continues from the same step.</p>
+      <p class="wf line small-note" id="resume-note">When you resume, guidance continues from the same step.</p>
       <div class="wf box"><b id="where-label">Paused at</b><span id="pause-where"><span data-text="lastCue"></span></span></div>
     </div>
     <div id="actions">
-      <button class="action soft" data-say="lastCue">Repeat last cue</button>
       <button class="action soft" data-go="alternative">Check alternatives</button>
       <button class="action soft" data-action="report">Report obstacle</button>
       <button class="action primary" id="resume" data-go="walking">Resume from here</button>
@@ -35,11 +34,13 @@ if(trip.pauseReason==="blocked"){
   el("where-label").textContent="Stopped at";
   el("pause-where").textContent=values.obstruction();
   el("resume").hidden=true;
+  el("resume-note").hidden=true;
 }else if(trip.pauseReason==="declined"){
   reason.textContent="You chose not to take the alternative. The original path is still blocked.";
   el("where-label").textContent="Blocked at";
   el("pause-where").textContent=values.obstruction();
   el("resume").hidden=true;
+  el("resume-note").hidden=true;
 }else{
   reason.textContent="You paused guidance. No new cues will play until you resume.";
   el("pause-where").textContent=values.lastCue();

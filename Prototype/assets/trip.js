@@ -174,8 +174,7 @@ function advanceWalkStep(){
     speak(values.direction()+". "+values.cue());
     if(typeof bindText==="function")bindText();
     const fill=document.getElementById("walk-progress-fill"); if(fill)fill.style.width=Math.round((trip.walkStep/(steps.length-1))*100)+"%";
-    const next=document.getElementById("walk-next"); const arrive=document.getElementById("arrive-button");
-    if(next) next.hidden=!!walkStep().arrival;
+    const arrive=document.getElementById("arrive-button");
     if(arrive){arrive.hidden=!walkStep().arrival; if(!arrive.hidden && arrive.dataset.go==="blocked"){arrive.dataset.go="arrivedWalk";}}
     const title=document.getElementById("title"); if(title)title.focus({preventScroll:true});
     return;
@@ -196,7 +195,6 @@ const values={
   obstruction:()=>campusWalk()?.obstruction || pickupRoute()?.report || "A sidewalk obstruction has been reported ahead.",
   alternativeCue:()=>campusWalk()?.alternative || pickupRoute()?.alternative || "Follow the pedestrian side street toward "+walkTarget()+".",
   cue:()=>walkStep().now,
-  nextCue:()=>walkStep().next || "",
   direction:()=>walkStep().direction + (walkStep().phase ? ". " + walkStep().phase : ""),
   directionIcon:()=>walkStep().icon || "↑",
   walkProgress:()=>{const steps=walkSteps(); return "Step "+((trip.walkStep||0)+1)+" of "+steps.length;},
