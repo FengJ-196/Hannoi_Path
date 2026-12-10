@@ -12,27 +12,34 @@
   <main class="phone" aria-label="HanoiPath rider prototype">
     <div class="statusbar" aria-hidden="true"><span>9:41</span><span>4G</span></div>
     <div class="top" id="top"></div>
-    <h1 id="title" tabindex="-1">Sidewalk blocked</h1>
+    <h1 id="title" tabindex="-1" aria-describedby="blocked-source blocked-obstruction blocked-source-note blocked-safety blocked-status">Sidewalk blocked ahead</h1>
     <div id="cards">
-      <div class="wf box"><b>Obstruction reported</b><span data-text="obstruction"></span></div>
-      <p class="wf line">Guidance paused. Check whether another pedestrian route is available.</p>
+      <div class="wf box"><b id="blocked-source">Reported blockage</b><span id="blocked-obstruction"><span data-text="obstruction"></span></span></div>
+      <p class="wf line walk-source" id="blocked-source-note">Community report. Sidewalk conditions change daily.</p>
+      <p class="wf hint walk-caution" id="blocked-safety">Do not step into the road. Stay on the sidewalk while you decide.</p>
+      <p class="wf line" id="blocked-status">Guidance is paused. Check whether a pedestrian alternative is available.</p>
     </div>
     <div id="actions">
-      <button class="action primary" data-go="alternative">Check alternatives</button>
+      <button class="action primary" data-go="alternative" aria-describedby="alternative-help">Check pedestrian alternatives</button>
+      <button class="action soft" data-action="stayPaused" aria-describedby="stay-help">Stay paused</button>
+      <button class="action soft" data-action="report" aria-describedby="blocked-report-help">Report obstacle</button>
     </div>
+    <p class="sr" id="alternative-help">Shows a known pedestrian route to the same destination.</p>
+    <p class="sr" id="stay-help">Keeps guidance stopped so you can choose an alternative later.</p>
+    <p class="sr" id="blocked-report-help">Opens the report form. The blockage stays paused.</p>
   </main>
 </div>
 <div id="status" class="sr" role="status"></div>
 <script src="../assets/trip.js"></script>
 <script>
 if (campusWalk()) {
-  document.querySelector("#cards b").textContent = trip.communityWarning ? "New community report" : "Obstacle at the bicycle rack";
-  const report = document.createElement("button");
-  report.className = "action soft";
-  report.textContent = "Report obstacle";
-  report.dataset.action = "report";
-  el("actions").prepend(report);
+  el("blocked-source").textContent = trip.communityWarning ? "New community report" : "Obstacle at the bicycle rack";
+} else if (pickupRoute()?.report) {
+  el("blocked-source").textContent = "Reported by another pedestrian";
 }
+el("blocked-status").textContent = trail.includes("walking")
+  ? "Guidance is paused. Check whether a pedestrian alternative is available."
+  : "Guidance has not started. Check whether a pedestrian alternative is available.";
 </script>
 <script src="../talkback-demo.js"></script>
 </body>

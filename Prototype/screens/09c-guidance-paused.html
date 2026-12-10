@@ -12,23 +12,36 @@
   <main class="phone" aria-label="HanoiPath rider prototype">
     <div class="statusbar" aria-hidden="true"><span>9:41</span><span>4G</span></div>
     <div class="top" id="top"></div>
-    <h1 id="title" tabindex="-1">Guidance paused</h1>
+    <h1 id="title" tabindex="-1" aria-describedby="pause-reason pause-where">Guidance paused</h1>
     <div id="cards">
-      <p class="wf line">Guidance is paused. Resume when you are ready.</p>
+      <p class="wf box pause-reason" id="pause-reason">You paused guidance. No new cues will play until you resume.</p>
+      <div class="wf box"><b id="where-label">Paused at</b><span id="pause-where"><span data-text="lastCue"></span></span></div>
     </div>
     <div id="actions">
+      <button class="action soft" data-say="lastCue">Repeat last cue</button>
       <button class="action soft" data-go="alternative">Check alternatives</button>
       <button class="action soft" data-action="report">Report obstacle</button>
-      <button class="action primary" data-go="walking">Resume walking</button>
+      <button class="action primary" id="resume" data-go="walking">Resume from here</button>
     </div>
   </main>
 </div>
 <div id="status" class="sr" role="status"></div>
 <script src="../assets/trip.js"></script>
 <script>
-if (pickupRoute()?.report && !trip.detour) {
-  document.querySelector('[data-go="walking"]').hidden = true;
-  document.querySelector(".wf.line").textContent = "Guidance is paused. Review the pedestrian alternative before resuming.";
+const reason=el("pause-reason");
+if(trip.pauseReason==="blocked"){
+  reason.textContent="Guidance is paused because the sidewalk ahead is blocked. Choose a pedestrian alternative to continue.";
+  el("where-label").textContent="Stopped at";
+  el("pause-where").textContent=values.obstruction();
+  el("resume").hidden=true;
+}else if(trip.pauseReason==="declined"){
+  reason.textContent="You chose not to take the alternative. The original path is still blocked.";
+  el("where-label").textContent="Blocked at";
+  el("pause-where").textContent=values.obstruction();
+  el("resume").hidden=true;
+}else{
+  reason.textContent="You paused guidance. No new cues will play until you resume.";
+  el("pause-where").textContent=values.lastCue();
 }
 </script>
 <script src="../talkback-demo.js"></script>

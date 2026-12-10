@@ -39,21 +39,29 @@ const transferKey = "hanoipath:d9:next:" + rootUrl.pathname;
 const stateKey = "hanoipathD9Page";
 const places = [
   // The cinema stays first for the existing ride and voice previews.
-  {name: "Rạp Chiếu phim Quốc gia", address: "87 Láng Hạ, Hà Nội", entrance: "Main entrance", aliases: ["Trung tâm Chiếu phim Quốc gia", "National Cinema Center"]},
-  {name: "Hanoi Opera House", address: "1 Trang Tien St", entrance: "Main entrance"},
-  {name: "Opera House Hotel", address: "Hoan Kiem, Hanoi", entrance: "Hotel entrance"},
+  {name: "Rạp Chiếu phim Quốc gia", address: "87 Láng Hạ, Hà Nội", entrance: "Main entrance", aliases: ["Trung tâm Chiếu phim Quốc gia", "National Cinema Center"],
+    entranceCue: "From the drop-off point, follow the covered walkway to the main entrance doors. Stop beside the ticket counter."},
+  {name: "Hanoi Opera House", address: "1 Trang Tien St", entrance: "Main entrance",
+    entranceCue: "From the drop-off point, follow the paved forecourt to the main entrance steps. Stop beside the ticket office."},
+  {name: "Opera House Hotel", address: "Hoan Kiem, Hanoi", entrance: "Hotel entrance",
+    entranceCue: "From the drop-off point, continue under the portico to the hotel entrance. Stop at the reception desk."},
   {name: "D10", address: "Đại học Bách khoa Hà Nội", entrance: "Main entrance", aliases: ["Building D10", "Tòa D10"],
     demoWalk: {
       firstCue: "Demo route: leave D9 and follow the courtyard path for 40 m to the bicycle rack.",
       obstaclePlace: "Bicycle rack on the courtyard path between D9 and D10",
       obstruction: "Parked motorbikes block the path beside the bicycle rack. Stop here.",
-      alternative: "From the bicycle rack, turn left onto the pedestrian path around the courtyard. Follow it for 90 m, then turn right at the D10 entrance sign."
+      alternative: "From the bicycle rack, turn left onto the pedestrian path around the courtyard. Follow it for 90 m, then turn right at the D10 entrance sign.",
+      alternativeMetres: "90 m",
+      alternativeMinutes: 2,
+      alternativeSafety: "Stays on the pedestrian courtyard path, away from traffic."
     }}
 ];
 const pickups = [
   {name:"Cổng Trần Đại Nghĩa", address:"Trần Đại Nghĩa", metres:220, landmark:"the street side of Cổng Trần Đại Nghĩa", location:[21.0037,105.8473],
     report:"A rider reported parked motorbikes blocking the sidewalk beside the gate sign 10 minutes ago.",
-    alternative:"Turn left at the courtyard, pass the security booth, then follow the pedestrian path to the same gate. 320 m from D9."},
+    alternative:"Turn left at the courtyard, pass the security booth, then follow the pedestrian path to the same gate. 320 m from D9.",
+    alternativeMetres:"320 m", alternativeMinutes:4,
+    alternativeSafety:"Passes the security booth on the pedestrian path, away from traffic."},
   {name:"Cổng Parabol", address:"Giải Phóng", metres:380, landmark:"the street side of Cổng Parabol", location:[21.0046,105.8436]},
   {name:"Cổng A", address:"Đại Cồ Việt", metres:620, landmark:"the street side of Cổng A on Đại Cồ Việt", location:[21.0083,105.8458]},
   {name:"Cổng B", address:"Đại Cồ Việt", metres:710, landmark:"the street side of Cổng B on Đại Cồ Việt", location:[21.0086,105.8478]}
@@ -61,6 +69,7 @@ const pickups = [
 function newTrip() {
   return {query:"", place:null, service:"", pickup:null, shared:false,
     note:"Please say your name and plate when you arrive.", walking:"", detour:false,
+    pauseReason:"", lastCue:"",
     reportPlace:"", barrier:"Parked motorbikes", counts:false, riderOK:false, driverOK:false,
     callFrom:"arrived", reportReturn:"walking"};
 }
@@ -123,7 +132,7 @@ function pickup(){return pickups[trip.pickup];}
 function walkTarget(){return trip.walking==="pickup"?pickup().name:displayName()+", "+trip.place.entrance;}
 function pickupRoute(){return trip.walking === "pickup" ? pickup() : null;}
 function campusWalk(){return trip.walking === "destination" ? trip.place?.demoWalk : null;}
-function beginWalk(purpose){trip.walking=purpose;trip.detour=false;trip.communityWarning=false;go(pickupRoute()?.report ? "blocked" : "walking");}
+function beginWalk(purpose){trip.walking=purpose;trip.detour=false;trip.communityWarning=false;trip.pauseReason="";trip.lastCue="";go(pickupRoute()?.report ? "blocked" : "walking");}
 function vehicleDetails(){return trip.service==="Motorbike taxi"?"Blue Honda Wave · plate 29-B1 123.45":"White taxi · plate 30A 245 18";}
 const values={
   destination:displayName, query:()=>trip.query, service:()=>trip.service,
@@ -136,7 +145,11 @@ const values={
   note:()=>trip.note||"No note", walkTarget,
   obstruction:()=>campusWalk()?.obstruction || pickupRoute()?.report || "A sidewalk obstruction has been reported ahead.",
   alternativeCue:()=>campusWalk()?.alternative || pickupRoute()?.alternative || "Follow the pedestrian side street toward "+walkTarget()+".",
-  cue:()=>trip.detour?values.alternativeCue():campusWalk()?.firstCue || "Turn at the next corner toward "+walkTarget()+".",
+  cue:()=>trip.detour?values.alternativeCue():
+    trip.walking==="pickup"
+      ? "Turn at the next corner toward "+walkTarget()+"."
+      : (campusWalk()?.firstCue || trip.place?.entranceCue || "Continue on the pedestrian path toward "+walkTarget()+"."),
+  lastCue:()=>trip.lastCue || values.cue(),
   vehicle:vehicleDetails, driverAndVehicle:()=>"Nguyen Van An. "+vehicleDetails(),
   arrivedPlace:()=>displayName()+" · "+trip.place.entrance, dropDetails:()=>displayName()+". "+trip.place.address,
   barrier:()=>trip.barrier, reportPlace:()=>trip.reportPlace, reportedObstacle:()=>trip.barrier+" · "+trip.reportPlace
@@ -154,6 +167,8 @@ const sharedActions={
   reject:()=>{trip.riderOK=false;trip.driverOK=false;go("rejected");},
   driverMatch:()=>{trip.driverOK=true;if(trip.riderOK)boundary("matched");else go("verify");},
   call:()=>{trip.callFrom=current;go("call");},
+  pause:()=>{trip.pauseReason="manual";trip.lastCue=values.cue();go("paused");},
+  stayPaused:()=>{trip.pauseReason="blocked";trip.lastCue=values.obstruction();go("paused");},
   report:()=>{trip.reportReturn=current;trip.reportPlace=current==="blocked" && campusWalk()?campusWalk().obstaclePlace:walkTarget();trip.barrier="Parked motorbikes";trip.counts=false;go("report");},
   returnToWalk:()=>go(trip.reportReturn)
 };

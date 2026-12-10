@@ -12,21 +12,43 @@
   <main class="phone" aria-label="HanoiPath rider prototype">
     <div class="statusbar" aria-hidden="true"><span>9:41</span><span>4G</span></div>
     <div class="top" id="top"></div>
-    <h1 id="title" tabindex="-1">Alternative route</h1>
+    <h1 id="title" tabindex="-1" aria-describedby="alt-listen">Alternative route</h1>
     <div id="cards">
       <div class="wf box"><b>Pedestrian alternative</b><span data-text="alternativeCue"></span></div>
-      <div class="wf box"><b>Same destination</b><span><span data-text="walkTarget"></span></span></div>
+      <div class="wf box walk-summary">
+        <b>Before you choose</b>
+        <span>Distance: <span id="alt-distance"></span>, <span id="alt-time"></span>.</span>
+        <span id="alt-safety"></span>
+        <span>Same destination: <span id="alt-target"></span>.</span>
+      </div>
     </div>
     <div id="actions">
-      <button class="action soft" data-go="paused">Keep paused</button>
+      <button class="action soft" id="keep-paused" aria-describedby="keep-help">Keep guidance paused</button>
       <button class="action primary" id="accept">Use this route</button>
     </div>
+    <p class="sr" id="alt-listen"></p>
+    <p class="sr" id="keep-help">Stops the walk at the blockage. You can review the alternative again later.</p>
   </main>
 </div>
 <div id="status" class="sr" role="status"></div>
 <script src="../assets/trip.js"></script>
 <script>
-el("accept").onclick=()=>{trip.detour=true;go("walking");};
+const route = campusWalk() || pickupRoute() || {};
+const metres = route.alternativeMetres || "the same walk";
+const minutes = route.alternativeMinutes;
+const safety = route.alternativeSafety || "Uses the pedestrian path.";
+const time = minutes ? "about "+minutes+" minutes" : "similar time";
+el("alt-distance").textContent=metres;
+el("alt-time").textContent=time;
+el("alt-safety").textContent=safety;
+el("alt-target").textContent=walkTarget();
+el("alt-listen").textContent="Known pedestrian alternative. "+metres+", "+time+". "+safety+" It still goes to "+walkTarget()+".";
+el("keep-paused").onclick=()=>{
+  trip.pauseReason="declined";
+  trip.lastCue=values.obstruction();
+  go("paused");
+};
+el("accept").onclick=()=>{trip.detour=true;trip.pauseReason="";go("walking");};
 </script>
 <script src="../talkback-demo.js"></script>
 </body>
