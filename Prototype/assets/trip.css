@@ -482,3 +482,19 @@ body[data-screen="review"] .summary-row {
 .request-summary > span + span {
   margin-top: 4px;
 }
+
+/* Flow 4 demo: visible stand-in for the phone's vibration on 07a and 08. */
+.vibration-cue {
+  font: bold 13px/1.1 Arial,sans-serif;
+  background: #18181b;
+  color: #fff;
+  padding: 3px 8px;
+  border-radius: 10px;
+}
+.phone.vibrating { animation: buzz .12s linear 6; }
+@keyframes buzz {
+  0%,100% { transform: translateX(0); }
+  25% { transform: translateX(-3px); }
+  75% { transform: translateX(3px); }
+}
+@media (prefers-reduced-motion: reduce) { .phone.vibrating { animation: none; } }

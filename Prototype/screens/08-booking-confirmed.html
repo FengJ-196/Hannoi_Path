@@ -32,15 +32,8 @@
 const p=pickup();
 el("walk-line").textContent=p.metres+" m walk from D9. "+(p.report?"Sidewalk report on the way: "+p.report+" Guidance starts with it.":"No recent sidewalk report.");
 el("listen-pickup").onclick=()=>speak("Driver "+values.driverAndVehicle()+". Meet at "+p.landmark+". "+el("walk-line").textContent+" The driver will call you on arrival.");
-// Notification: a short two-tone sound and a vibration, so acceptance is noticed without looking (professor's notes: sounds and notifications).
-(function notify(){
-  try{navigator.vibrate?.([120,80,120]);}catch{}
-  try{
-    const ctx=new (window.AudioContext||window.webkitAudioContext)();
-    [660,880].forEach((f,i)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f;g.gain.value=.08;
-      o.connect(g).connect(ctx.destination);o.start(ctx.currentTime+i*.18);o.stop(ctx.currentTime+i*.18+.14);});
-  }catch{}
-})();
+// The acceptance sound plays on 07. Here the demo shows the vibration that a phone would make.
+if(trip.vibrate){delete trip.vibrate;remember();showVibration();}
 </script>
 <script src="../talkback-demo.js"></script>
 </body>

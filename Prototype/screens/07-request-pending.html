@@ -30,8 +30,8 @@
   </main>
   <aside class="demo-events" aria-label="Booking demo controls">
     <h2>Simulate booking response</h2>
-    <button class="action" data-boundary="confirmed">Driver accepts ride</button>
-    <button class="action soft" data-boundary="failed">Booking service reports failure</button>
+    <button class="action" id="sim-accept">Driver accepts ride</button>
+    <button class="action soft" id="sim-fail">Booking service reports failure</button>
   </aside>
 </div>
 <div id="status" class="sr" role="status"></div>
@@ -45,6 +45,24 @@ function elapsedText(){
 setInterval(()=>{el("elapsed").textContent=elapsedText();},5000);
 el("elapsed").textContent=elapsedText();
 el("check-status").onclick = () => speak("Still waiting for a driver to accept. "+elapsedText()+" No ride is booked yet. You do not need to send the request again.");
+// Notification design: a rising two-tone for "accepted", one low tone for "not booked".
+// Different sounds let the rider know the outcome before any speech starts (professor's notes: sounds and notifications).
+function tone(freqs){
+  try{
+    const ctx=new (window.AudioContext||window.webkitAudioContext)();
+    freqs.forEach((f,i)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f;g.gain.value=.12;
+      o.connect(g).connect(ctx.destination);o.start(ctx.currentTime+i*.2);o.stop(ctx.currentTime+i*.2+.16);});
+  }catch{}
+  try{navigator.vibrate?.(freqs.length>1?[120,80,120]:[400]);}catch{}
+}
+function respond(screen,freqs){
+  for(const b of document.querySelectorAll(".demo-events button"))b.disabled=true;
+  tone(freqs);
+  trip.vibrate=true;
+  setTimeout(()=>boundary(screen),600);   // let the sound finish before the next screen speaks
+}
+el("sim-accept").onclick=()=>respond("confirmed",[660,880]);
+el("sim-fail").onclick=()=>respond("failed",[330]);
 // Leaving is always possible: cancelling returns to Review ride with every choice kept.
 el("cancel-request").onclick = () => {trip.notice="Request cancelled. No ride was booked. Your choices are kept.";boundary("review");};
 </script>

@@ -158,6 +158,14 @@ function speak(message){
   if(window.hanoiGestures?.enabled){window.hanoiGestures.announce(message);return;}
   if(window.speechSynthesis){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(message);u.lang="en";speechSynthesis.speak(u);}
 }
+// Flow 4 demo: show a phone vibration on screen, because the demo runs on a laptop.
+function showVibration(){
+  const tag=document.createElement("span");tag.className="vibration-cue";tag.setAttribute("aria-hidden","true");
+  tag.textContent="Phone vibrates";
+  document.querySelector(".phone").classList.add("vibrating");
+  const bar=document.querySelector(".statusbar");bar.insertBefore(tag,bar.lastElementChild);
+  setTimeout(()=>{document.querySelector(".phone").classList.remove("vibrating");tag.remove();},1600);
+}
 function notifyScreen(){document.dispatchEvent(new Event("hanoipath-screen"));}
 const sharedActions={
   restart:()=>navigate("search",[],newTrip(),null),

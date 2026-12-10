@@ -32,6 +32,7 @@
 <script>
 // Task 4, plan 2: after a confirmed failure the rider can retry, revise or leave. Retry sends one new request.
 el("retry").onclick=()=>{el("retry").disabled=true;trip.attempt=(trip.attempt||1)+1;trip.sentAt=Date.now();boundary("pending");};
+if(trip.vibrate){delete trip.vibrate;remember();showVibration();}
 el("change").onclick=()=>{trip.notice="No ride was booked. Change any detail, then book again.";boundary("review");};
 </script>
 <script src="../talkback-demo.js"></script>
