@@ -15,7 +15,7 @@
     <h1 id="title" tabindex="-1" aria-describedby="walk-now">Walking directions</h1>
     <div id="cards">
       <div class="wf box walk-direction" aria-label="Direction">
-        <span class="direction-icon" id="direction-icon" aria-hidden="true" data-text="directionIcon"></span>
+        <span class="direction-icon" id="direction-icon" aria-hidden="true"></span>
         <span class="direction-text">
           <b id="direction-label" data-text="direction"></b>
           <span class="walk-progress" id="walk-progress" data-text="walkProgress"></span>
@@ -46,11 +46,21 @@
 const arrive=el("arrive-button");
 const nextBtn=el("sim-advance");
 const approachBtn=el("sim-approach");
+const iconPaths={
+  "↑":'<path d="M12 20V5m0 0-6.5 6.5M12 5l6.5 6.5"/>',
+  "↰":'<path d="M17 19v-7H6m0 0 4-4m-4 4 4 4"/>',
+  "↱":'<path d="M7 19v-7h11m0 0-4-4m4 4-4 4"/>',
+  "●":'<circle cx="12" cy="12" r="4.5" fill="currentColor" stroke="none"/>'
+};
+function paintDirectionIcon(icon){
+  el("direction-icon").innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+(iconPaths[icon]||iconPaths["↑"])+'</svg>';
+}
 function refreshWalk(){
   bindText();
   const step=walkStep();
   const steps=walkSteps();
   const last=trip.walkStep >= steps.length-1;
+  paintDirectionIcon(step.icon);
   el("walk-progress-fill").style.width=Math.round(((trip.walkStep||0)/(steps.length-1))*100)+"%";
   arrive.hidden=!step.arrival;
   approachBtn.hidden=last;

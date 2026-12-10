@@ -196,7 +196,6 @@ const values={
   alternativeCue:()=>campusWalk()?.alternative || pickupRoute()?.alternative || "Follow the pedestrian side street toward "+walkTarget()+".",
   cue:()=>walkStep().now,
   direction:()=>walkStep().direction + (walkStep().phase ? ". " + walkStep().phase : ""),
-  directionIcon:()=>walkStep().icon || "↑",
   walkProgress:()=>{const steps=walkSteps(); return "Step "+((trip.walkStep||0)+1)+" of "+steps.length;},
   lastCue:()=>trip.lastCue || values.cue(),
   vehicle:vehicleDetails, driverAndVehicle:()=>"Nguyen Van An. "+vehicleDetails(),

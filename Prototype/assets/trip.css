@@ -465,7 +465,7 @@ button,summary {
   border: 2px solid #17171a;
 }
 
-.direction-icon {
+.walk-direction > .direction-icon {
   width: 56px;
   height: 56px;
   border-radius: 14px;
@@ -473,9 +473,13 @@ button,summary {
   color: #141416;
   display: grid;
   place-items: center;
-  font-size: 34px;
-  font-weight: 700;
   flex: none;
+}
+
+.walk-direction > .direction-icon svg {
+  display: block;
+  width: 34px;
+  height: 34px;
 }
 
 .direction-text b {
