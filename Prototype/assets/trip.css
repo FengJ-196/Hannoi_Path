@@ -436,54 +436,52 @@ button,summary {
 
 
 /* Flow 4 — ride review, privacy and booking recovery (screens 05–08) */
-.small-note {
-  font-size: 15px;
-  color: #44473f;
+.sharing-control { min-height: 64px; }
+.sharing-control strong { font-weight: bold; }
+.note-field[hidden] { display: none; }
+.note-field textarea { min-height: 84px; }
+
+.summary-row { min-height: 60px; padding-right: 38px; position: relative; }
+.summary-row::after {            /* chevron: the row opens a screen */
+  content: "›";
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 28px;
+  color: #3e423b;
 }
 
-.driver-preview {
-  background: #f7f7f2;
-  border: 1.5px dashed #66685e;
+/* Status screens 07, 07a, 08: icon + heading + one line. Shape differs too, not only colour. */
+.status-icon {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  margin: 48px auto 8px;
+  display: grid;
+  place-items: center;
 }
-
-.driver-preview > b {
-  margin-bottom: 4px;
+.status-icon svg {
+  width: 52px;
+  height: 52px;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
-
-/* The switch state is written as a word, not shown by colour and knob position alone. */
-.switch-word {
-  margin-left: auto;
-  font-weight: bold;
-  min-width: 2.2em;
-  text-align: right;
+.status-ok { background: #16583d; }
+.status-failed { background: #a1261b; }
+.status-pending {
+  border: 9px solid #e2e1db;
+  border-top-color: #18181b;
+  animation: spin 1s linear infinite;
 }
+@keyframes spin { to { transform: rotate(360deg); } }
+.phone h1.status-title { text-align: center; margin-bottom: 0; }
+.status-line { text-align: center; margin: 0; font-size: 18px; }
 
-.sharing-control {
-  min-height: 64px;
-}
-
-body[data-screen="review"] .note-editor button {
-  width: 100%;
-  margin: 6px 0 0;
-  min-height: 52px;
-}
-
-body[data-screen="review"] .note-editor small,
-.book-help {
-  display: block;
-  font-size: 15px;
-  color: #44473f;
-}
-
-body[data-screen="review"] .summary-row {
-  min-height: 56px;
-}
-
-.request-summary > span + span {
-  margin-top: 4px;
-}
-
-/* Flow 4 demo: visible stand-in for the phone's vibration on 07a and 08. */
+/* Demo stand-in for phone vibration on 07a and 08. */
 .vibration-cue {
   font: bold 13px/1.1 Arial,sans-serif;
   background: #18181b;
@@ -492,9 +490,8 @@ body[data-screen="review"] .summary-row {
   border-radius: 10px;
 }
 .phone.vibrating { animation: buzz .12s linear 6; }
-@keyframes buzz {
-  0%,100% { transform: translateX(0); }
-  25% { transform: translateX(-3px); }
-  75% { transform: translateX(3px); }
+@keyframes buzz { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+@media (prefers-reduced-motion: reduce) {
+  .phone.vibrating { animation: none; }
+  .status-pending { animation-duration: 3s; }
 }
-@media (prefers-reduced-motion: reduce) { .phone.vibrating { animation: none; } }

@@ -12,28 +12,22 @@
   <main class="phone" aria-label="HanoiPath rider prototype">
     <div class="statusbar" aria-hidden="true"><span>9:41</span><span>4G</span></div>
     <div class="top" id="top"></div>
-    <h1 id="title" tabindex="-1" aria-describedby="failed-line">Ride not booked</h1>
-    <div id="cards">
-      <p class="wf hint" id="failed-line">No driver accepted this request, so no driver is coming. Your destination, pickup and sharing choices are saved.</p>
-      <div class="wf box request-summary">
-        <b><span data-text="serviceAndPickup"></span><span class="sr">. </span></b>
-        <span>To <span data-text="destination"></span>. Vision status: <span data-text="privacy"></span>.</span>
-      </div>
-    </div>
+    <div class="status-icon status-failed" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></div>
+    <h1 id="title" tabindex="-1" class="status-title" aria-describedby="failed-line">Ride not booked</h1>
+    <p class="wf status-line" id="failed-line" aria-hidden="true">No driver is coming. Your choices are saved.</p>
     <div id="actions">
-      <button class="action primary" id="retry">Send the same request again</button>
-      <button class="action" id="change">Change ride details</button>
-      <button class="action soft" data-action="restart">Leave without booking</button>
+      <button class="action primary" id="retry">Try again</button>
+      <button class="action" id="change">Change details</button>
+      <button class="action soft" data-action="restart">Cancel trip</button>
     </div>
   </main>
 </div>
 <div id="status" class="sr" role="status"></div>
 <script src="../assets/trip.js"></script>
 <script>
-// Task 4, plan 2: after a confirmed failure the rider can retry, revise or leave. Retry sends one new request.
-el("retry").onclick=()=>{el("retry").disabled=true;trip.attempt=(trip.attempt||1)+1;trip.sentAt=Date.now();boundary("pending");};
 if(trip.vibrate){delete trip.vibrate;remember();showVibration();}
-el("change").onclick=()=>{trip.notice="No ride was booked. Change any detail, then book again.";boundary("review");};
+el("retry").onclick=()=>{el("retry").disabled=true;trip.sentAt=Date.now();boundary("pending");};
+el("change").onclick=()=>{boundary("review");};
 </script>
 <script src="../talkback-demo.js"></script>
 </body>

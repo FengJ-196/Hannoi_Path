@@ -16,26 +16,15 @@
     <div id="cards">
       <p class="wf hint" id="review-notice" hidden></p>
       <div class="summary-list">
-        <button class="summary-row" data-edit="search"><span class="summary-key">Destination</span><span class="summary-value" data-text="destinationDetails"></span><span class="summary-edit">Edit</span></button>
-        <button class="summary-row" data-edit="transport"><span class="summary-key">Transport</span><span class="summary-value" data-text="service"></span><span class="summary-edit">Edit</span></button>
-        <button class="summary-row" data-edit="pickup"><span class="summary-key">Pickup</span><span class="summary-value" data-text="pickupDetails"></span><span class="summary-edit">Edit</span></button>
-        <button class="summary-row" data-edit="sharing"><span class="summary-key">Vision status</span><span class="summary-value" data-text="privacy"></span><span class="summary-edit">Edit</span></button>
+        <button class="summary-row" data-edit="search"><span class="summary-key">Destination</span><span class="summary-value" data-text="arrivedPlace"></span></button>
+        <button class="summary-row" data-edit="transport"><span class="summary-key">Transport</span><span class="summary-value" data-text="service"></span></button>
+        <button class="summary-row" data-edit="pickup"><span class="summary-key">Pickup</span><span class="summary-value" id="pickup-value"></span></button>
+        <button class="summary-row" data-edit="sharing"><span class="summary-key">Vision status</span><span class="summary-value" data-text="privacy"></span></button>
+        <button class="summary-row" data-edit="sharing"><span class="summary-key">Note</span><span class="summary-value" data-text="note"></span></button>
       </div>
-      <button class="summary-row note-row" id="note-row"><span class="summary-key">Pickup note</span><span class="summary-value" data-text="note"></span><span class="summary-edit">Edit</span></button>
-      <div class="box note-editor" id="editor" hidden>
-        <label>Pickup note<textarea maxlength="240" id="note" aria-describedby="note-help"></textarea></label>
-        <small id="note-help">Sent to the driver as written. Up to 240 characters.</small>
-        <button class="action" id="save">Save note</button><button class="action soft" id="cancel">Cancel</button>
-      </div>
-      <section class="wf box driver-preview" aria-labelledby="sees-title">
-        <b id="sees-title">The driver will receive:</b>
-        <span data-text="driverSees"></span>
-      </section>
     </div>
     <div id="actions">
-      <button class="action soft" id="listen">Listen to summary</button>
-      <button class="action primary" id="book" aria-describedby="book-help">Book ride</button>
-      <small class="book-help" id="book-help">Sends one request. You will hear when a driver accepts.</small>
+      <button class="action primary" id="book">Book ride</button>
     </div>
   </main>
 </div>
@@ -43,41 +32,23 @@
 <script src="../assets/trip.js"></script>
 <script>
 const rows=[...document.querySelectorAll(".summary-row")];
-function describeRow(row){
-  return [row.querySelector(".summary-key").textContent,row.querySelector(".summary-value").textContent];
+el("pickup-value").textContent=pickup().name+" · "+pickup().metres+" m";
+for(const row of rows){
+  row.setAttribute("aria-label",row.querySelector(".summary-key").textContent+": "+row.querySelector(".summary-value").textContent.replace(/[.\s]+$/,""));
+  row.onclick=()=>editFromReview(row.dataset.edit);
 }
-// Value first, action last: the rider hears what is booked before hearing that it can be changed.
-function labelRows(){
-  for(const row of rows){const [key,value]=describeRow(row);row.setAttribute("aria-label",key+": "+value.replace(/[.\s]+$/,"")+". Edit");}
-}
-// Say what changed after an edit, so the rider knows the other choices were kept.
-function showNotice(text){
-  const notice=el("review-notice");
-  notice.textContent=text||"";notice.hidden=!text;
-  if(text)setTimeout(()=>{if(!window.hanoiGestures?.enabled)el("status").textContent=text;},700);
-}
-for(const row of rows.filter(row=>row.dataset.edit))row.onclick=()=>editFromReview(row.dataset.edit);
-el("listen").onclick=()=>speak(rows.map(row=>describeRow(row).join(": ")).join(". ")+". The driver will receive: "+values.driverSees());
-// Submit once: a second tap, or a double-tap that lands twice, cannot send a second request.
+// After an edit, the heading is read with one short line: "Pickup updated." / "No changes made."
+if(trip.notice){el("review-notice").textContent=trip.notice;el("review-notice").hidden=false;delete trip.notice;remember();}
+// Submit once: a repeated double-tap cannot send a second request (HTA 4.3).
 let sending=false;
 el("book").onclick=()=>{
   if(sending)return;
   sending=true;
-  for(const b of document.querySelectorAll("#cards button,#actions button"))b.disabled=true;
-  el("book").textContent="Sending one request…";
-  trip.attempt=(trip.attempt||0)+1;trip.sentAt=Date.now();delete trip.notice;
+  for(const b of document.querySelectorAll(".phone button"))b.disabled=true;
+  el("book").textContent="Sending…";
+  trip.sentAt=Date.now();
   setTimeout(()=>boundary("pending"),400);
 };
-function showEditor(open){
-  el("editor").hidden=!open;el("note-row").hidden=open;el("book").disabled=open;el("listen").disabled=open;
-  (open?el("note"):el("note-row")).focus();
-}
-el("note-row").onclick=()=>{el("note").value=trip.note;showEditor(true);};
-el("save").onclick=()=>{trip.note=el("note").value.trim();bindText();labelRows();showEditor(false);showNotice("Pickup note saved. Your other choices are unchanged.");};
-el("cancel").onclick=()=>{showEditor(false);showNotice("Note unchanged.");};
-labelRows();
-showNotice(trip.notice);
-delete trip.notice;remember();
 </script>
 <script src="../talkback-demo.js"></script>
 </body>

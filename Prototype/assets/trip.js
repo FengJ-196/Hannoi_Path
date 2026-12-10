@@ -60,7 +60,7 @@ const pickups = [
 ];
 function newTrip() {
   return {query:"", place:null, service:"", pickup:null, shared:false,
-    note:"Please say your name and plate when you arrive.", walking:"", detour:false,
+    note:"", addNote:false, walking:"", detour:false,
     reportPlace:"", barrier:"Parked motorbikes", counts:false, riderOK:false, driverOK:false,
     callFrom:"arrived", reportReturn:"walking"};
 }
@@ -115,12 +115,11 @@ function editFromReview(screen){
   if(screen==="search")draft.query=displayName();
   navigate(screen,[],draft,{original:trip,trail,screen});
 }
-// Flow 4: Review ride says which detail changed, so the rider knows the other choices were kept.
-const reviewLabels={search:"Destination",destination:"Destination",transport:"Transport",pickup:"Pickup",sharing:"Vision status"};
+// Flow 4: one short line on Review ride confirms what changed and that nothing else was lost.
+const reviewLabels={search:"Destination",transport:"Transport",pickup:"Pickup",sharing:"Sharing"};
 function returnToReview(save){
   const result=save?trip:reviewEdit.original;
-  const label=reviewLabels[reviewEdit.screen]||"Detail";
-  result.notice=save?label+" saved. Your other choices are unchanged.":"Edit cancelled. Nothing changed.";
+  result.notice=save?(reviewLabels[reviewEdit.screen]||"Detail")+" updated.":"No changes made.";
   navigate("review",reviewEdit.trail,result,null);
 }
 function completeSetting(screen){if(reviewEdit)returnToReview(true);else go(screen);}
@@ -141,9 +140,7 @@ const values={
   pickupDetails:()=>pickup().name+" · "+pickup().address+" · "+pickup().metres+" m walk",
   serviceAndPickup:()=>trip.service+" · "+pickup().name,
   privacy:()=>trip.shared?"Shared for this ride":"Private for this ride",
-  // Flow 4: the exact text the driver receives, shown on 05, 06 and 07.
-  driverSees:()=>"Pickup: "+pickup().landmark+". Note: "+(trip.note||"No note")+(trip.shared?" Vision status: blind or low vision. Please call on arrival and stop at the pickup landmark.":" Vision status: not shared."),
-  note:()=>trip.note||"No note", walkTarget,
+  note:()=>trip.addNote&&trip.note.trim()?trip.note.trim():"No note", walkTarget,
   obstruction:()=>campusWalk()?.obstruction || pickupRoute()?.report || "A sidewalk obstruction has been reported ahead.",
   alternativeCue:()=>campusWalk()?.alternative || pickupRoute()?.alternative || "Follow the pedestrian side street toward "+walkTarget()+".",
   cue:()=>trip.detour?values.alternativeCue():campusWalk()?.firstCue || "Turn at the next corner toward "+walkTarget()+".",
@@ -158,13 +155,12 @@ function speak(message){
   if(window.hanoiGestures?.enabled){window.hanoiGestures.announce(message);return;}
   if(window.speechSynthesis){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(message);u.lang="en";speechSynthesis.speak(u);}
 }
-// Flow 4 demo: show a phone vibration on screen, because the demo runs on a laptop.
+// Flow 4 demo: the laptop cannot vibrate, so the phone frame shakes and says so.
 function showVibration(){
+  const phone=document.querySelector(".phone"),bar=document.querySelector(".statusbar");
   const tag=document.createElement("span");tag.className="vibration-cue";tag.setAttribute("aria-hidden","true");
-  tag.textContent="Phone vibrates";
-  document.querySelector(".phone").classList.add("vibrating");
-  const bar=document.querySelector(".statusbar");bar.insertBefore(tag,bar.lastElementChild);
-  setTimeout(()=>{document.querySelector(".phone").classList.remove("vibrating");tag.remove();},1600);
+  tag.textContent="Phone vibrates";bar.insertBefore(tag,bar.lastElementChild);phone.classList.add("vibrating");
+  setTimeout(()=>{phone.classList.remove("vibrating");tag.remove();},1600);
 }
 function notifyScreen(){document.dispatchEvent(new Event("hanoipath-screen"));}
 const sharedActions={
