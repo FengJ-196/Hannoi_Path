@@ -12,13 +12,20 @@
   <main class="phone" aria-label="HanoiPath rider prototype">
     <div class="statusbar" aria-hidden="true"><span>9:41</span><span>4G</span></div>
     <div class="top" id="top"></div>
-    <h1 id="title" tabindex="-1">Ride not booked yet</h1>
+    <h1 id="title" tabindex="-1" aria-describedby="pending-line">Ride not booked yet</h1>
     <div id="cards">
-      <p class="wf hint">Request sent. Waiting for a driver to accept.</p>
-      <div class="wf box"><b><span data-text="pickupName"></span></b><span>Pickup is held in this request.</span></div>
+      <p class="wf hint" id="pending-line">Request sent. Waiting for a driver to accept. You do not need to send it again.</p>
+      <div class="wf box request-summary">
+        <b><span data-text="serviceAndPickup"></span><span class="sr">. </span></b>
+        <span>To <span data-text="destination"></span>. Vision status: <span data-text="privacy"></span>.</span>
+        <span>Pickup is held in this request.</span>
+      </div>
+      <p class="wf line" id="elapsed">Sent just now.</p>
+      <p class="wf line small-note">When a driver accepts, the phone plays a short sound, vibrates and opens Booking confirmed.</p>
     </div>
     <div id="actions">
       <button class="action primary" id="check-status">Check status</button>
+      <button class="action soft" id="cancel-request">Cancel request</button>
     </div>
   </main>
   <aside class="demo-events" aria-label="Booking demo controls">
@@ -30,7 +37,16 @@
 <div id="status" class="sr" role="status"></div>
 <script src="../assets/trip.js"></script>
 <script>
-el("check-status").onclick = () => speak("Ride not booked yet. Waiting for a driver to accept.");
+// Status is spoken on demand, and says how long the same request has been waiting (Task 4: check before resending).
+function elapsedText(){
+  const s=Math.max(0,Math.round((Date.now()-(trip.sentAt||Date.now()))/1000));
+  return s<10?"Sent just now.":s<60?"Sent "+s+" seconds ago.":"Sent "+Math.floor(s/60)+" minute"+(s>=120?"s":"")+" ago.";
+}
+setInterval(()=>{el("elapsed").textContent=elapsedText();},5000);
+el("elapsed").textContent=elapsedText();
+el("check-status").onclick = () => speak("Still waiting for a driver to accept. "+elapsedText()+" No ride is booked yet. You do not need to send the request again.");
+// Leaving is always possible: cancelling returns to Review ride with every choice kept.
+el("cancel-request").onclick = () => {trip.notice="Request cancelled. No ride was booked. Your choices are kept.";boundary("review");};
 </script>
 <script src="../talkback-demo.js"></script>
 </body>

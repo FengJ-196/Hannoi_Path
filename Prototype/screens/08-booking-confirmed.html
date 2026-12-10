@@ -12,18 +12,36 @@
   <main class="phone" aria-label="HanoiPath rider prototype">
     <div class="statusbar" aria-hidden="true"><span>9:41</span><span>4G</span></div>
     <div class="top" id="top"></div>
-    <h1 id="title" tabindex="-1">Booking confirmed</h1>
+    <h1 id="title" tabindex="-1" aria-describedby="confirmed-line">Booking confirmed</h1>
     <div id="cards">
-      <div class="wf box"><b><span data-text="serviceAndPickup"></span></b><span>Meet at <span data-text="landmark"></span>.</span></div>
-      <p class="wf line">Listen to the pickup landmark before starting to walk.</p>
+      <p class="wf hint" id="confirmed-line">A driver accepted. The driver will call you on arrival.</p>
+      <div class="wf box"><b><span data-text="driverAndVehicle"></span><span class="sr">. </span></b><span><span data-text="serviceAndPickup"></span></span></div>
+      <div class="wf box"><b>Meet at <span data-text="landmark"></span>.</b><span id="walk-line"></span></div>
+      <p class="wf line small-note">Vision status: <span data-text="privacy"></span>.</p>
     </div>
     <div id="actions">
+      <button class="action soft" id="listen-pickup">Listen to pickup details</button>
       <button class="action primary" data-walk="pickup">Start walking guidance</button>
     </div>
   </main>
 </div>
 <div id="status" class="sr" role="status"></div>
 <script src="../assets/trip.js"></script>
+<script>
+// H5: say before walking whether the way to the pickup has a sidewalk report.
+const p=pickup();
+el("walk-line").textContent=p.metres+" m walk from D9. "+(p.report?"Sidewalk report on the way: "+p.report+" Guidance starts with it.":"No recent sidewalk report.");
+el("listen-pickup").onclick=()=>speak("Driver "+values.driverAndVehicle()+". Meet at "+p.landmark+". "+el("walk-line").textContent+" The driver will call you on arrival.");
+// Notification: a short two-tone sound and a vibration, so acceptance is noticed without looking (professor's notes: sounds and notifications).
+(function notify(){
+  try{navigator.vibrate?.([120,80,120]);}catch{}
+  try{
+    const ctx=new (window.AudioContext||window.webkitAudioContext)();
+    [660,880].forEach((f,i)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f;g.gain.value=.08;
+      o.connect(g).connect(ctx.destination);o.start(ctx.currentTime+i*.18);o.stop(ctx.currentTime+i*.18+.14);});
+  }catch{}
+})();
+</script>
 <script src="../talkback-demo.js"></script>
 </body>
 </html>

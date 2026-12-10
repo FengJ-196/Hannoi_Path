@@ -434,3 +434,51 @@ button,summary {
   gap: 12px;
 }
 
+
+/* Flow 4 — ride review, privacy and booking recovery (screens 05–08) */
+.small-note {
+  font-size: 15px;
+  color: #44473f;
+}
+
+.driver-preview {
+  background: #f7f7f2;
+  border: 1.5px dashed #66685e;
+}
+
+.driver-preview > b {
+  margin-bottom: 4px;
+}
+
+/* The switch state is written as a word, not shown by colour and knob position alone. */
+.switch-word {
+  margin-left: auto;
+  font-weight: bold;
+  min-width: 2.2em;
+  text-align: right;
+}
+
+.sharing-control {
+  min-height: 64px;
+}
+
+body[data-screen="review"] .note-editor button {
+  width: 100%;
+  margin: 6px 0 0;
+  min-height: 52px;
+}
+
+body[data-screen="review"] .note-editor small,
+.book-help {
+  display: block;
+  font-size: 15px;
+  color: #44473f;
+}
+
+body[data-screen="review"] .summary-row {
+  min-height: 56px;
+}
+
+.request-summary > span + span {
+  margin-top: 4px;
+}

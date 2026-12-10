@@ -111,10 +111,18 @@ function back(){
 }
 function editFromReview(screen){
   const draft={...trip};
+  delete draft.notice;
   if(screen==="search")draft.query=displayName();
-  navigate(screen,[],draft,{original:trip,trail});
+  navigate(screen,[],draft,{original:trip,trail,screen});
 }
-function returnToReview(save){navigate("review",reviewEdit.trail,save?trip:reviewEdit.original,null);}
+// Flow 4: Review ride says which detail changed, so the rider knows the other choices were kept.
+const reviewLabels={search:"Destination",destination:"Destination",transport:"Transport",pickup:"Pickup",sharing:"Vision status"};
+function returnToReview(save){
+  const result=save?trip:reviewEdit.original;
+  const label=reviewLabels[reviewEdit.screen]||"Detail";
+  result.notice=save?label+" saved. Your other choices are unchanged.":"Edit cancelled. Nothing changed.";
+  navigate("review",reviewEdit.trail,result,null);
+}
 function completeSetting(screen){if(reviewEdit)returnToReview(true);else go(screen);}
 function displayName(){return trip.place?.name || places[0].name;}
 function normalize(s){return s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().toLowerCase();}
@@ -133,6 +141,8 @@ const values={
   pickupDetails:()=>pickup().name+" · "+pickup().address+" · "+pickup().metres+" m walk",
   serviceAndPickup:()=>trip.service+" · "+pickup().name,
   privacy:()=>trip.shared?"Shared for this ride":"Private for this ride",
+  // Flow 4: the exact text the driver receives, shown on 05, 06 and 07.
+  driverSees:()=>"Pickup: "+pickup().landmark+". Note: "+(trip.note||"No note")+(trip.shared?" Vision status: blind or low vision. Please call on arrival and stop at the pickup landmark.":" Vision status: not shared."),
   note:()=>trip.note||"No note", walkTarget,
   obstruction:()=>campusWalk()?.obstruction || pickupRoute()?.report || "A sidewalk obstruction has been reported ahead.",
   alternativeCue:()=>campusWalk()?.alternative || pickupRoute()?.alternative || "Follow the pedestrian side street toward "+walkTarget()+".",
