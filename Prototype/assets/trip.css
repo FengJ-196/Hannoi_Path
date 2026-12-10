@@ -463,3 +463,51 @@ button,summary {
   margin: 0;
   font-weight: 600;
 }
+
+.walk-direction {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: #f7f7f2;
+  border: 2px solid #17171a;
+}
+
+.direction-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  background: #ffd23f;
+  color: #141416;
+  display: grid;
+  place-items: center;
+  font-size: 34px;
+  font-weight: 700;
+  flex: none;
+}
+
+.direction-text b {
+  display: block;
+  font-size: 22px;
+  line-height: 1.2;
+}
+
+.walk-progress {
+  display: block;
+  font-size: 15px;
+  color: #44473f;
+  margin-top: 4px;
+}
+
+.walk-progress-bar {
+  height: 10px;
+  background: #eae9e5;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+#walk-progress-fill {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: #17171a;
+}

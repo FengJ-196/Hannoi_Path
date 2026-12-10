@@ -12,52 +12,83 @@
   <main class="phone" aria-label="HanoiPath rider prototype">
     <div class="statusbar" aria-hidden="true"><span>9:41</span><span>4G</span></div>
     <div class="top" id="top"></div>
-    <h1 id="title" tabindex="-1" aria-describedby="walk-cue walk-safety">Walking directions</h1>
+    <h1 id="title" tabindex="-1" aria-describedby="walk-now walk-safety">Walking directions</h1>
     <div id="cards">
-      <div class="wf box"><b>Next cue</b><span id="walk-cue"><span data-text="cue"></span></span></div>
-      <p class="wf hint walk-caution" id="walk-safety">Stay on the sidewalk. If the path is blocked, stop and choose an option. Never step into the road to pass it.</p>
-      <p class="wf line">Continue to <span data-text="walkTarget"></span>.</p>
+      <div class="wf box walk-direction" aria-label="Direction">
+        <span class="direction-icon" id="direction-icon" aria-hidden="true" data-text="directionIcon"></span>
+        <span class="direction-text">
+          <b id="direction-label" data-text="direction"></b>
+          <span class="walk-progress" id="walk-progress" data-text="walkProgress"></span>
+        </span>
+      </div>
+      <div class="wf box"><b>Now</b><span id="walk-now"><span data-text="cue"></span></span></div>
+      <div class="wf box"><b>Next</b><span id="walk-next"><span data-text="nextCue"></span></span></div>
+      <div class="walk-progress-bar" aria-hidden="true"><span id="walk-progress-fill"></span></div>
+      <p class="wf hint walk-caution" id="walk-safety">Stay on the sidewalk. Follow landmark cues and listen to traffic. Never step into the road to pass a blockage.</p>
+      <p class="wf line">Destination: <span data-text="walkTarget"></span>.</p>
     </div>
     <div id="actions">
       <button class="action soft" data-say="cue" aria-describedby="repeat-help">Repeat cue</button>
+      <button class="action soft" id="preview-next" aria-describedby="preview-help">Preview next turn</button>
       <button class="action soft" data-action="pause" aria-describedby="pause-help">Pause guidance</button>
       <button class="action soft" data-action="report" aria-describedby="report-help">Report obstacle</button>
-      <button class="action primary" id="arrive-button" data-go="arrivedWalk" aria-describedby="arrive-help">I've reached the landmark</button>
+      <button class="action primary" id="arrive-button" data-go="arrivedWalk" aria-describedby="arrive-help" hidden>I've reached the landmark</button>
     </div>
-    <p class="sr" id="repeat-help">Repeats the next cue aloud.</p>
+    <p class="sr" id="repeat-help">Repeats the current direction and landmark cue.</p>
+    <p class="sr" id="preview-help">Reads the next turn or landmark before you reach it.</p>
     <p class="sr" id="pause-help">Stops spoken cues and keeps your place on the route.</p>
     <p class="sr" id="report-help">Opens the report form. Guidance stays paused.</p>
     <p class="sr" id="arrive-help">Confirms arrival at the landmark.</p>
   </main>
-  <aside class="demo-events" id="walk-events" aria-label="Community demo controls" hidden>
-    <h2>Simulate a community report</h2>
-    <button class="action soft" id="outside-report">Volunteer reports blocked path</button>
+  <aside class="demo-events" id="walk-events" aria-label="Walking demo controls">
+    <h2>Simulate movement</h2>
+    <p>Use these triggers to test guidance updates when there is no GPS.</p>
+    <button class="action soft" id="sim-approach">I'm approaching the next point</button>
+    <button class="action soft" id="sim-advance">I reached the next point / turn completed</button>
+    <button class="action soft" id="outside-report" hidden>Volunteer reports blocked path</button>
   </aside>
 </div>
 <div id="status" class="sr" role="status"></div>
 <script src="../assets/trip.js"></script>
 <script>
-if (campusWalk() && !trip.detour) {
-  el("walk-events").hidden = false;
-  el("outside-report").onclick = () => {
-    trip.communityWarning = true;
-    go("blocked");
-  };
-  el("arrive-button").dataset.go = "blocked";
-}
-</script>
-<script>
-el("title").textContent=trip.walking==="pickup"?"Walk to pickup":"Walk to "+displayName();
 const arrive=el("arrive-button");
-if(arrive.dataset.go==="blocked"){
-  arrive.textContent="I've reached the bicycle rack";
-  el("arrive-help").textContent="Shows the blockage and pauses guidance.";
-}else if(trip.walking==="pickup"){
-  arrive.textContent="I've reached the pickup landmark";
-  el("arrive-help").textContent="Confirms you are at the pickup and tells the driver you are waiting.";
-}else{
-  el("arrive-help").textContent="Confirms arrival and ends walking guidance.";
+const nextBtn=el("sim-advance");
+const approachBtn=el("sim-approach");
+function refreshWalk(){
+  bindText();
+  const step=walkStep();
+  const steps=walkSteps();
+  const last=trip.walkStep >= steps.length-1;
+  el("walk-progress-fill").style.width=Math.round(((trip.walkStep||0)/(steps.length-1))*100)+"%";
+  arrive.hidden=!step.arrival;
+  el("walk-next").parentElement.hidden=step.arrival || !step.next;
+  approachBtn.hidden=last;
+  nextBtn.hidden=last;
+  nextBtn.textContent=step.reportable && !trip.detour ? "I reached the bicycle rack" : "I reached the next point / turn completed";
+  if(step.arrival){
+    arrive.dataset.go="arrivedWalk";
+    if(trip.walking==="pickup"){
+      arrive.textContent="I've reached the pickup landmark";
+      el("arrive-help").textContent="Confirms you are at the pickup and tells the driver you are waiting.";
+    } else {
+      arrive.textContent="I've reached the landmark";
+      el("arrive-help").textContent="Confirms arrival and ends walking guidance.";
+    }
+  }
 }
+el("title").textContent=trip.walking==="pickup"?"Walk to pickup":"Walk to "+displayName();
+el("preview-next").onclick=()=>speak("Next. "+(values.nextCue()||"You are near the destination landmark."));
+approachBtn.onclick=()=>{
+  const step=walkStep();
+  speak("Approaching. "+(step.next||step.now)+" Direction: "+values.direction()+".");
+};
+nextBtn.onclick=()=>{ advanceWalkStep(); refreshWalk(); };
+if (campusWalk() && !trip.detour) {
+  const report=el("outside-report");
+  report.hidden=false;
+  report.onclick=()=>{ trip.communityWarning=true; go("blocked"); };
+}
+refreshWalk();
 </script>
 <script src="../talkback-demo.js"></script>
 </body>

@@ -69,7 +69,7 @@ const pickups = [
 function newTrip() {
   return {query:"", place:null, service:"", pickup:null, shared:false,
     note:"Please say your name and plate when you arrive.", walking:"", detour:false,
-    pauseReason:"", lastCue:"",
+    pauseReason:"", lastCue:"", walkStep:0,
     reportPlace:"", barrier:"Parked motorbikes", counts:false, riderOK:false, driverOK:false,
     callFrom:"arrived", reportReturn:"walking"};
 }
@@ -132,7 +132,57 @@ function pickup(){return pickups[trip.pickup];}
 function walkTarget(){return trip.walking==="pickup"?pickup().name:displayName()+", "+trip.place.entrance;}
 function pickupRoute(){return trip.walking === "pickup" ? pickup() : null;}
 function campusWalk(){return trip.walking === "destination" ? trip.place?.demoWalk : null;}
-function beginWalk(purpose){trip.walking=purpose;trip.detour=false;trip.communityWarning=false;trip.pauseReason="";trip.lastCue="";go(pickupRoute()?.report ? "blocked" : "walking");}
+function walkSteps(){
+  if (trip.walking === "pickup") {
+    const p=pickupRoute() || pickup();
+    if (trip.detour) return [
+      {direction:"Turn left", phase:"Turn now", icon:"↰", now:"Turn left at the courtyard, away from the blocked sidewalk.", next:"Pass the security booth, then continue on the pedestrian path to the same gate.", landmark:"Courtyard and security booth"},
+      {direction:"Ahead", phase:"Keep going", icon:"↑", now:"Follow the pedestrian path toward "+p.name+". Keep the booth behind you.", next:"In about 320 m you will reach "+p.landmark+".", landmark:p.name},
+      {direction:"Arrived area", phase:"Check landmark", icon:"●", now:"You are near "+p.landmark+".", next:"Stop when you recognize it. Confirm only if it matches.", landmark:p.landmark, arrival:true}
+    ];
+    return [
+      {direction:"Ahead", phase:"Start walking", icon:"↑", now:"Leave D9 and turn toward "+p.name+".", next:"In about "+p.metres+" m you will reach the gate area.", landmark:p.name},
+      {direction:"Approaching", phase:"Prepare", icon:"↑", now:"You are approaching "+p.name+".", next:"Slow down and listen for the gate and street. Prepare to stop at the street side.", landmark:p.name},
+      {direction:"Arrived area", phase:"Check landmark", icon:"●", now:"You are at the street side of "+p.name+".", next:"Stop at the sidewalk edge and confirm only if you recognize the landmark.", landmark:p.landmark, arrival:true}
+    ];
+  }
+  const place=trip.place || places[0];
+  const demo=place.demoWalk;
+  if (trip.detour && demo) return [
+    {direction:"Turn left", phase:"Turn now", icon:"↰", now:"Turn left at the bicycle rack onto the pedestrian path around the courtyard.", next:"Follow the path for about 90 m toward the D10 entrance sign.", landmark:"Pedestrian path around the courtyard"},
+    {direction:"Ahead", phase:"Keep going", icon:"↑", now:"Follow the pedestrian courtyard path. Keep away from traffic.", next:"In about 90 m, turn right at the D10 entrance sign.", landmark:"Courtyard path"},
+    {direction:"Turn right", phase:"Prepare to turn", icon:"↱", now:"Approaching the D10 entrance sign.", next:"Turn right at the sign and continue to the main entrance.", landmark:"D10 entrance sign"},
+    {direction:"Arrived area", phase:"Check landmark", icon:"●", now:"You are at "+place.name+", "+place.entrance+".", next:"Confirm only if you recognize the entrance.", landmark:place.name+", "+place.entrance, arrival:true}
+  ];
+  if (demo) return [
+    {direction:"Ahead", phase:"Start walking", icon:"↑", now:demo.firstCue, next:"Ahead: bicycle rack on the courtyard path.", landmark:"Courtyard path beside D9"},
+    {direction:"Approaching", phase:"Prepare to stop", icon:"↑", now:"You are approaching the bicycle rack on the courtyard path.", next:"Slow down and check the path. Stop before the bicycle rack.", landmark:"Bicycle rack", reportable:true},
+    {direction:"Arrived area", phase:"Check landmark", icon:"●", now:"You are at "+place.name+", "+place.entrance+".", next:"Confirm only if you recognize the entrance.", landmark:place.name+", "+place.entrance, arrival:true}
+  ];
+  return [
+    {direction:"Ahead", phase:"Start walking", icon:"↑", now:place.entranceCue || "Continue on the pedestrian path toward "+walkTarget()+".", next:"Listen for the entrance and stop at a safe sidewalk point.", landmark:walkTarget()},
+    {direction:"Approaching", phase:"Prepare to stop", icon:"↑", now:"You are approaching "+walkTarget()+".", next:"Slow down and prepare to confirm the entrance landmark.", landmark:walkTarget()},
+    {direction:"Arrived area", phase:"Check landmark", icon:"●", now:"You are at "+walkTarget()+".", next:"Confirm only if you recognize it.", landmark:walkTarget(), arrival:true}
+  ];
+}
+function walkStep(){const steps=walkSteps();return steps[Math.max(0,Math.min(trip.walkStep||0,steps.length-1))];}
+function advanceWalkStep(){
+  const steps=walkSteps(); const step=walkStep();
+  if (step.reportable && !trip.detour) { trip.communityWarning=true; go("blocked"); return; }
+  if (trip.walkStep < steps.length-1) {
+    trip.walkStep++; trip.lastCue=values.cue(); remember();
+    speak(values.direction()+". "+values.cue());
+    if(typeof bindText==="function")bindText();
+    const fill=document.getElementById("walk-progress-fill"); if(fill)fill.style.width=Math.round((trip.walkStep/(steps.length-1))*100)+"%";
+    const next=document.getElementById("walk-next"); const arrive=document.getElementById("arrive-button");
+    if(next) next.hidden=!!walkStep().arrival;
+    if(arrive){arrive.hidden=!walkStep().arrival; if(!arrive.hidden && arrive.dataset.go==="blocked"){arrive.dataset.go="arrivedWalk";}}
+    const title=document.getElementById("title"); if(title)title.focus({preventScroll:true});
+    return;
+  }
+  go("arrivedWalk");
+}
+function beginWalk(purpose){trip.walking=purpose;trip.detour=false;trip.communityWarning=false;trip.pauseReason="";trip.lastCue="";trip.walkStep=0;go(pickupRoute()?.report ? "blocked" : "walking");}
 function vehicleDetails(){return trip.service==="Motorbike taxi"?"Blue Honda Wave · plate 29-B1 123.45":"White taxi · plate 30A 245 18";}
 const values={
   destination:displayName, query:()=>trip.query, service:()=>trip.service,
@@ -145,10 +195,11 @@ const values={
   note:()=>trip.note||"No note", walkTarget,
   obstruction:()=>campusWalk()?.obstruction || pickupRoute()?.report || "A sidewalk obstruction has been reported ahead.",
   alternativeCue:()=>campusWalk()?.alternative || pickupRoute()?.alternative || "Follow the pedestrian side street toward "+walkTarget()+".",
-  cue:()=>trip.detour?values.alternativeCue():
-    trip.walking==="pickup"
-      ? "Turn at the next corner toward "+walkTarget()+"."
-      : (campusWalk()?.firstCue || trip.place?.entranceCue || "Continue on the pedestrian path toward "+walkTarget()+"."),
+  cue:()=>walkStep().now,
+  nextCue:()=>walkStep().next || "",
+  direction:()=>walkStep().direction + (walkStep().phase ? ". " + walkStep().phase : ""),
+  directionIcon:()=>walkStep().icon || "↑",
+  walkProgress:()=>{const steps=walkSteps(); return "Step "+((trip.walkStep||0)+1)+" of "+steps.length;},
   lastCue:()=>trip.lastCue || values.cue(),
   vehicle:vehicleDetails, driverAndVehicle:()=>"Nguyen Van An. "+vehicleDetails(),
   arrivedPlace:()=>displayName()+" · "+trip.place.entrance, dropDetails:()=>displayName()+". "+trip.place.address,
@@ -168,7 +219,7 @@ const sharedActions={
   driverMatch:()=>{trip.driverOK=true;if(trip.riderOK)boundary("matched");else go("verify");},
   call:()=>{trip.callFrom=current;go("call");},
   pause:()=>{trip.pauseReason="manual";trip.lastCue=values.cue();go("paused");},
-  stayPaused:()=>{trip.pauseReason="blocked";trip.lastCue=values.obstruction();go("paused");},
+  stayPaused:()=>{trip.pauseReason="blocked";trip.lastCue=values.cue();go("paused");},
   report:()=>{trip.reportReturn=current;trip.reportPlace=current==="blocked" && campusWalk()?campusWalk().obstaclePlace:walkTarget();trip.barrier="Parked motorbikes";trip.counts=false;go("report");},
   returnToWalk:()=>go(trip.reportReturn)
 };

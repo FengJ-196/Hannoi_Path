@@ -45,10 +45,10 @@ el("alt-target").textContent=walkTarget();
 el("alt-listen").textContent="Known pedestrian alternative. "+metres+", "+time+". "+safety+" It still goes to "+walkTarget()+".";
 el("keep-paused").onclick=()=>{
   trip.pauseReason="declined";
-  trip.lastCue=values.obstruction();
+  trip.lastCue=values.cue();
   go("paused");
 };
-el("accept").onclick=()=>{trip.detour=true;trip.pauseReason="";go("walking");};
+el("accept").onclick=()=>{trip.detour=true;trip.pauseReason="";trip.walkStep=0;trip.lastCue="";go("walking");};
 </script>
 <script src="../talkback-demo.js"></script>
 </body>

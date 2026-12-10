@@ -37,6 +37,10 @@ if (campusWalk()) {
 } else if (pickupRoute()?.report) {
   el("blocked-source").textContent = "Reported by another pedestrian";
 }
+
+if (trip.communityWarning) {
+  el("blocked-status").textContent = "A community report says the sidewalk ahead may be blocked. Guidance is paused so you can decide before moving.";
+}
 el("blocked-status").textContent = trail.includes("walking")
   ? "Guidance is paused. Check whether a pedestrian alternative is available."
   : "Guidance has not started. Check whether a pedestrian alternative is available.";
