@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Choose location · HanoiPath</title>
+  <link rel="stylesheet" href="../assets/trip.css">
+  <link rel="stylesheet" href="../talkback-demo.css">
+</head>
+<body data-screen="locationSearch">
+<div class="shell">
+  <main class="phone" aria-label="HanoiPath rider prototype">
+    <div class="statusbar" aria-hidden="true"><span>9:41</span><span>4G</span></div>
+    <div class="top" id="top"></div>
+    <h1 id="title" tabindex="-1">Choose a location</h1>
+    <input id="search" class="field" type="search" placeholder="Search" aria-label="Search locations">
+    <div id="cards">
+      <div class="pickup-options" role="group" aria-label="Locations" id="choices"></div>
+    </div>
+  </main>
+</div>
+<div id="status" class="sr" role="status"></div>
+<script src="../assets/trip.js"></script>
+<script>
+const currentLocation = "D9, Đại học Bách khoa Hà Nội";
+const locations = [
+  ...pickups.map(p => ({name: p.name, detail: p.address})),
+  ...(trip.place ? [{name: trip.place.name, detail: trip.place.address}] : []),
+  ...(campusWalk()?.obstaclePlace ? [{name: campusWalk().obstaclePlace, detail: "Courtyard path"}] : [])
+];
+const group = el("choices");
+const rows = [];
+function makeOption(name, detail) {
+  const b = document.createElement("button");
+  b.className = "option";
+  const label = document.createElement("strong");
+  label.className = "pickup-name";
+  label.textContent = name;
+  const sub = document.createElement("span");
+  sub.className = "pickup-address";
+  sub.textContent = " · " + detail;
+  b.append(label, sub);
+  if (trip.reportPlace === name) b.setAttribute("aria-current", "true");
+  b.onclick = () => {
+    trip.reportPlace = name;
+    navigate("report", trail);
+  };
+  group.append(b);
+  return b;
+}
+const currentRow = makeOption("Use current location", currentLocation);
+const spacer = document.createElement("div");
+spacer.className = "list-spacer";
+group.append(spacer);
+for (const place of locations) rows.push({b: makeOption(place.name, place.detail), text: place.name + " " + place.detail});
+const search = el("search");
+search.addEventListener("input", () => {
+  const text = normalize(search.value);
+  currentRow.hidden = !!text;
+  spacer.hidden = !!text;
+  for (const row of rows) row.b.hidden = !!text && !normalize(row.text).includes(text);
+});
+</script>
+<script src="../talkback-demo.js"></script>
+</body>
+</html>

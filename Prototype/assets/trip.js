@@ -29,6 +29,7 @@ const routes = {
   drop: "17-drop-off.html",
   done: "18-trip-complete.html",
   report: "19-report-obstacle.html",
+  locationSearch: "19a-non-blind-location-search.html",
   reportReview: "20-review-report.html",
   receipt: "21-report-received.html"
 };
@@ -61,7 +62,7 @@ const pickups = [
 function newTrip() {
   return {query:"", place:null, service:"", pickup:null, shared:false,
     note:"Please say your name and plate when you arrive.", walking:"", detour:false,
-    reportPlace:"", barrier:"Parked motorbikes", counts:false, riderOK:false, driverOK:false,
+    reportPlace:"", barrier:"Parked motorbikes", reportDetails:"", counts:false, riderOK:false, driverOK:false,
     callFrom:"arrived", reportReturn:"walking"};
 }
 function previewTrip() {
@@ -169,7 +170,7 @@ document.addEventListener("click",event=>{
 });
 for(const input of document.querySelectorAll("[data-field]")){
   const key=input.dataset.field;
-  input.value=trip[key];
+  input.value=trip[key]??"";
   input.addEventListener("input",()=>{trip[key]=input.value;});
 }
 function navButton(text,action){

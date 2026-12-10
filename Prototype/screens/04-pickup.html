@@ -14,15 +14,16 @@
     <div class="top" id="top"></div>
     <h1 id="title" tabindex="-1">Choose a pickup point</h1>
     <div id="cards">
-      <p class="wf hint">From D9, Đại học Bách khoa Hà Nội. Meet your driver outside a gate. Distances and sidewalk reports are simulated.</p>
       <div class="pickup-options" role="group" aria-label="Pickup points" id="choices"></div>
       <template id="pickup-row">
         <button class="option">
           <strong class="pickup-name"></strong><span class="pickup-address"></span>
-          <span class="walk-distance"></span>
-          <span class="sidewalk-status"></span>
+          <span class="walk-distance"><span class="pickup-obstruction"></span></span>
         </button>
       </template>
+    </div>
+    <div id="actions">
+      <button class="action confirm" id="confirm-pickup">Confirm pickup point</button>
     </div>
   </main>
 </div>
@@ -34,21 +35,34 @@ async function showChoices() {
   const gates = await findCampusPickups();
   const group = el("choices");
   group.replaceChildren();
+  const rows = [];
+  function markCurrent() {
+    for (const {i, b} of rows) {
+      if (trip.pickup === i) b.setAttribute("aria-current","true");
+      else b.removeAttribute("aria-current");
+    }
+  }
   for (const i of gates) {
     const p = pickups[i], b = el("pickup-row").content.firstElementChild.cloneNode(true);
-    const nearest = gates[0] === i;
-    const condition = p.report || "No recent report. Sidewalk condition unknown.";
-    b.setAttribute("aria-label", (nearest ? "Nearest pickup. " : "") + "Choose " + p.name + ", " + p.address + ", " + p.metres + " metres on foot. " + condition);
-    if (trip.pickup === i) b.setAttribute("aria-current","true");
+    b.setAttribute("aria-label", p.name + ", " + p.address + ", " + p.metres + " metres on foot." + (p.report ? " Have obstruction." : ""));
     b.querySelector(".pickup-name").textContent=p.name;
     b.querySelector(".pickup-address").textContent=" · "+p.address;
-    b.querySelector(".walk-distance").textContent=(nearest ? "Nearest pickup · " : "") + p.metres+" m walk";
-    b.querySelector(".sidewalk-status").textContent=condition;
-    b.onclick=()=>{trip.pickup=i;completeSetting("sharing");};
+    const walk = b.querySelector(".walk-distance");
+    walk.textContent=p.metres+" m walk";
+    if (p.report) {
+      const flag = document.createElement("span");
+      flag.className = "pickup-obstruction";
+      flag.textContent = " · Have obstruction";
+      walk.append(flag);
+    }
+    b.onclick=()=>{trip.pickup=i;markCurrent();remember();};
+    rows.push({i,b});
     group.append(b);
   }
+  markCurrent();
 }
 showChoices();
+el("confirm-pickup").onclick=()=>completeSetting("sharing");
 </script>
 <script src="../talkback-demo.js"></script>
 </body>

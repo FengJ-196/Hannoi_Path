@@ -15,12 +15,10 @@
     <h1 id="title" tabindex="-1">Review report</h1>
     <div id="cards">
       <div class="wf box"><b><span data-text="barrier"></span></b><span><span data-text="reportPlace"></span></span></div>
-      <div class="wf box"><b>Anonymous report</b><span>Separate from your account and trip history.</span></div>
+      <div class="wf box" id="report-details" hidden></div>
     </div>
     <div id="actions">
       <button class="action soft" data-go="report">Edit details</button>
-      <button class="action soft" id="counts" role="switch">Aggregate sharing</button>
-      <button class="action soft" data-action="returnToWalk">Cancel</button>
       <button class="action primary" data-go="receipt">Send report</button>
     </div>
   </main>
@@ -28,9 +26,9 @@
 <div id="status" class="sr" role="status"></div>
 <script src="../assets/trip.js"></script>
 <script>
-const counts=el("counts");
-function updateCounts(){counts.textContent="Aggregate sharing · "+(trip.counts?"On":"Off");counts.setAttribute("aria-checked",String(trip.counts));}
-counts.onclick=()=>{trip.counts=!trip.counts;updateCounts();};updateCounts();
+const details=el("report-details");
+details.textContent=trip.reportDetails||"";
+details.hidden=!trip.reportDetails;
 </script>
 <script src="../talkback-demo.js"></script>
 </body>

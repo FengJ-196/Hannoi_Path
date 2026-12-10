@@ -14,12 +14,14 @@
     <div class="top" id="top"></div>
     <h1 id="title" tabindex="-1">Choose how to go</h1>
     <div id="cards">
+      <img class="transport-glyph" id="glyph" alt="" hidden>
 
     </div>
     <div id="actions">
       <button class="action transport-choice" data-service="Walk">Walk</button>
       <button class="action transport-choice" data-service="Motorbike taxi">Motorbike taxi</button>
       <button class="action transport-choice" data-service="Taxi">Taxi</button>
+      <button class="action confirm" id="accept">Accept</button>
       <template id="walk-warning">
         <p class="wf hint">Walking to the destination will close this ride draft.</p>
       </template>
@@ -33,27 +35,47 @@
 <div id="status" class="sr" role="status"></div>
 <script src="../assets/trip.js"></script>
 <script>
-for (const choice of document.querySelectorAll("[data-service]")) {
-  const name = choice.dataset.service;
-  if (trip.service === name) {
-    choice.setAttribute("aria-current","true");
-    choice.setAttribute("aria-label",name + ", current choice");
-  }
-  choice.onclick = () => {
-    if (name === "Walk" && reviewEdit) {
-      const controls = el("walk-actions").content.cloneNode(true);
-      el("cards").replaceChildren(el("walk-warning").content.cloneNode(true));
-      el("actions").replaceChildren(controls);
-      el("keep").onclick = () => returnToReview(false);
-      el("walk").onclick = () => { reviewEdit=null; trail=[]; trip.service=name; beginWalk("destination"); };
-      notifyScreen();
-      return;
+const choices = document.querySelectorAll("[data-service]");
+const glyphNames = {"Walk":"glyph-walk.png","Motorbike taxi":"glyph-motorbike.png","Taxi":"glyph-taxi.png"};
+function markCurrent() {
+  for (const choice of choices) {
+    const name = choice.dataset.service;
+    if (trip.service === name) {
+      choice.setAttribute("aria-current","true");
+      choice.setAttribute("aria-label",name + ", current choice");
+      const glyph = el("glyph");
+      glyph.src = "../assets/" + glyphNames[name];
+      glyph.hidden = false;
+    } else {
+      choice.removeAttribute("aria-current");
+      choice.removeAttribute("aria-label");
     }
-    trip.service = name;
-    if (name === "Walk") beginWalk("destination");
-    else completeSetting("pickup");
+  }
+  if (!trip.service) el("glyph").hidden = true;
+}
+for (const choice of choices) {
+  choice.onclick = () => {
+    trip.service = choice.dataset.service;
+    markCurrent();
+    remember();
   };
 }
+markCurrent();
+el("accept").onclick = () => {
+  const name = trip.service;
+  if (!name) { speak("Choose how to go first."); el("title").focus(); return; }
+  if (name === "Walk" && reviewEdit) {
+    const controls = el("walk-actions").content.cloneNode(true);
+    el("cards").replaceChildren(el("walk-warning").content.cloneNode(true));
+    el("actions").replaceChildren(controls);
+    el("keep").onclick = () => returnToReview(false);
+    el("walk").onclick = () => { reviewEdit=null; trail=[]; beginWalk("destination"); };
+    notifyScreen();
+    return;
+  }
+  if (name === "Walk") beginWalk("destination");
+  else completeSetting("pickup");
+};
 </script>
 <script src="../talkback-demo.js"></script>
 </body>
