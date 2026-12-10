@@ -12,15 +12,13 @@
   <main class="phone" aria-label="HanoiPath rider prototype">
     <div class="statusbar" aria-hidden="true"><span>9:41</span><span>4G</span></div>
     <div class="top" id="top"></div>
-    <h1 id="title" tabindex="-1" aria-describedby="blocked-source blocked-obstruction blocked-source-note blocked-safety blocked-status">Sidewalk blocked ahead</h1>
+    <h1 id="title" tabindex="-1" aria-describedby="blocked-source blocked-obstruction blocked-status">Sidewalk blocked ahead</h1>
     <div id="cards">
-      <div class="wf box"><b id="blocked-source">Reported blockage</b><span id="blocked-obstruction"><span data-text="obstruction"></span></span></div>
-      <p class="wf line walk-source" id="blocked-source-note">Community report. Sidewalk conditions change daily.</p>
-      <p class="wf hint walk-caution" id="blocked-safety">Stay on the sidewalk while you decide.</p>
-      <p class="wf line" id="blocked-status">Guidance is paused. Check whether a pedestrian alternative is available.</p>
+      <div class="wf box"><b id="blocked-source">Reported obstacle</b><span id="blocked-obstruction"><span data-text="obstruction"></span></span></div>
+      <p class="wf line" id="blocked-status">Guidance is paused.</p>
     </div>
     <div id="actions">
-      <button class="action primary" data-go="alternative" aria-describedby="alternative-help">Check pedestrian alternatives</button>
+      <button class="action primary" data-go="alternative" aria-describedby="alternative-help">Find pedestrian detour</button>
       <button class="action soft" data-action="stayPaused" aria-describedby="stay-help">Stay paused</button>
       <button class="action soft" data-action="report" aria-describedby="blocked-report-help">Report obstacle</button>
     </div>
@@ -32,18 +30,9 @@
 <div id="status" class="sr" role="status"></div>
 <script src="../assets/trip.js"></script>
 <script>
-if (campusWalk()) {
-  el("blocked-source").textContent = trip.communityWarning ? "New community report" : "Obstacle at the bicycle rack";
-} else if (pickupRoute()?.report) {
-  el("blocked-source").textContent = "Reported by another pedestrian";
-}
-
-if (trip.communityWarning) {
-  el("blocked-status").textContent = "A community report says the sidewalk ahead may be blocked. Guidance is paused so you can decide before moving.";
-}
 el("blocked-status").textContent = trail.includes("walking")
-  ? "Guidance is paused. Check whether a pedestrian alternative is available."
-  : "Guidance has not started. Check whether a pedestrian alternative is available.";
+  ? "Guidance is paused."
+  : "Guidance has not started.";
 </script>
 <script src="../talkback-demo.js"></script>
 </body>

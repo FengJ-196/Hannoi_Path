@@ -51,7 +51,7 @@ button,summary {
 }
 .demo-events h2 { margin: 0 0 8px; font-size: 18px; }
 .demo-events p { margin: 0 0 12px; }
-.demo-events button { width: 100%; min-height: 48px; }
+.demo-events button { width: 100%; min-height: 52px; }
 .demo-events button + button { margin-top: 8px; }
 @media (min-width: 800px) {
   .shell:has(> .demo-events:not([hidden])) {
@@ -436,20 +436,9 @@ button,summary {
 
 
 /* Flow 1 — walking cues and obstacle recovery (screens 09–10) */
-.walk-caution {
-  background: #fff8e6;
-  border-left-color: #8a5a00;
-  font-weight: 600;
-}
-
-.walk-source {
-  font-size: 15px;
-  color: #44473f;
-}
-
 .walk-summary {
   background: #f7f7f2;
-  border: 1.5px dashed #66685e;
+  border: 1.5px solid #c9c7bf;
 }
 
 .walk-summary > span {
@@ -457,9 +446,13 @@ button,summary {
   margin-top: 4px;
 }
 
+.walk-summary > span > b {
+  display: inline;
+}
+
 .pause-reason {
-  background: #fff8e6;
-  border: 1.5px solid #8a5a00;
+  background: #f7f7f2;
+  border: 1.5px solid #c9c7bf;
   margin: 0;
   font-weight: 600;
 }

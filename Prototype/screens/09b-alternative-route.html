@@ -14,20 +14,20 @@
     <div class="top" id="top"></div>
     <h1 id="title" tabindex="-1" aria-describedby="alt-listen">Alternative route</h1>
     <div id="cards">
-      <div class="wf box"><b>Pedestrian alternative</b><span data-text="alternativeCue"></span></div>
+      <div class="wf box"><b>Route</b><span data-text="alternativeCue"></span></div>
       <div class="wf box walk-summary">
-        <b>Before you choose</b>
-        <span>Distance: <span id="alt-distance"></span>, <span id="alt-time"></span>.</span>
-        <span id="alt-safety"></span>
-        <span>Same destination: <span id="alt-target"></span>.</span>
+        <span><b>Distance</b> <span id="alt-distance"></span></span>
+        <span><b>Time</b> <span id="alt-time"></span></span>
+        <span><b>Safety</b> <span id="alt-safety"></span></span>
+        <span><b>Destination</b> <span id="alt-target"></span></span>
       </div>
     </div>
     <div id="actions">
-      <button class="action soft" id="keep-paused" aria-describedby="keep-help">Keep guidance paused</button>
+      <button class="action soft" id="keep-paused" aria-describedby="keep-help">Keep paused</button>
       <button class="action primary" id="accept">Use this route</button>
     </div>
     <p class="sr" id="alt-listen"></p>
-    <p class="sr" id="keep-help">Stops the walk at the blockage. You can review the alternative again later.</p>
+    <p class="sr" id="keep-help">Stops the walk at the blockage.</p>
   </main>
 </div>
 <div id="status" class="sr" role="status"></div>
@@ -42,7 +42,7 @@ el("alt-distance").textContent=metres;
 el("alt-time").textContent=time;
 el("alt-safety").textContent=safety;
 el("alt-target").textContent=walkTarget();
-el("alt-listen").textContent="Known pedestrian alternative. "+metres+", "+time+". "+safety+" It still goes to "+walkTarget()+".";
+el("alt-listen").textContent="Pedestrian detour. "+metres+", "+time+". "+safety+" Destination: "+walkTarget()+".";
 el("keep-paused").onclick=()=>{
   trip.pauseReason="declined";
   trip.lastCue=values.cue();

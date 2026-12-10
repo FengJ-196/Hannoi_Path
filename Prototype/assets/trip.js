@@ -168,7 +168,7 @@ function walkSteps(){
 function walkStep(){const steps=walkSteps();return steps[Math.max(0,Math.min(trip.walkStep||0,steps.length-1))];}
 function advanceWalkStep(){
   const steps=walkSteps(); const step=walkStep();
-  if (step.reportable && !trip.detour) { trip.communityWarning=true; go("blocked"); return; }
+  if (step.reportable && !trip.detour) { go("blocked"); return; }
   if (trip.walkStep < steps.length-1) {
     trip.walkStep++; trip.lastCue=values.cue(); remember();
     speak(values.direction()+". "+values.cue());
@@ -181,7 +181,7 @@ function advanceWalkStep(){
   }
   go("arrivedWalk");
 }
-function beginWalk(purpose){trip.walking=purpose;trip.detour=false;trip.communityWarning=false;trip.pauseReason="";trip.lastCue="";trip.walkStep=0;go(pickupRoute()?.report ? "blocked" : "walking");}
+function beginWalk(purpose){trip.walking=purpose;trip.detour=false;trip.pauseReason="";trip.lastCue="";trip.walkStep=0;go(pickupRoute()?.report ? "blocked" : "walking");}
 function vehicleDetails(){return trip.service==="Motorbike taxi"?"Blue Honda Wave · plate 29-B1 123.45":"White taxi · plate 30A 245 18";}
 const values={
   destination:displayName, query:()=>trip.query, service:()=>trip.service,

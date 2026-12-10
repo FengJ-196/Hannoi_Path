@@ -21,9 +21,8 @@
           <span class="walk-progress" id="walk-progress" data-text="walkProgress"></span>
         </span>
       </div>
-      <div class="wf box"><b>Now</b><span id="walk-now"><span data-text="cue"></span></span></div>
       <div class="walk-progress-bar" aria-hidden="true"><span id="walk-progress-fill"></span></div>
-      <p class="wf line">Destination: <span data-text="walkTarget"></span>.</p>
+      <div class="wf box"><b>Now</b><span id="walk-now"><span data-text="cue"></span></span></div>
     </div>
     <div id="actions">
       <button class="action soft" data-action="pause" aria-describedby="pause-help">Pause guidance</button>
@@ -36,9 +35,8 @@
   </main>
   <aside class="demo-events" id="walk-events" aria-label="Walking demo controls">
     <h2>Simulate movement</h2>
-    <p>Use these triggers to test guidance updates when there is no GPS.</p>
-    <button class="action soft" id="sim-approach">I'm approaching the next point</button>
-    <button class="action soft" id="sim-advance">I reached the next point / turn completed</button>
+    <button class="action soft" id="sim-approach">Approach next point</button>
+    <button class="action soft" id="sim-advance">Reached next point</button>
     <button class="action soft" id="outside-report" hidden>Volunteer reports blocked path</button>
   </aside>
 </div>
@@ -57,7 +55,7 @@ function refreshWalk(){
   arrive.hidden=!step.arrival;
   approachBtn.hidden=last;
   nextBtn.hidden=last;
-  nextBtn.textContent=step.reportable && !trip.detour ? "I reached the bicycle rack" : "I reached the next point / turn completed";
+  nextBtn.textContent=step.reportable && !trip.detour ? "Reached bicycle rack" : "Reached next point";
   if(step.arrival){
     arrive.dataset.go="arrivedWalk";
     if(trip.walking==="pickup"){
@@ -69,7 +67,7 @@ function refreshWalk(){
     }
   }
 }
-el("title").textContent=trip.walking==="pickup"?"Walk to pickup":"Walk to "+displayName();
+el("title").textContent="Walk to "+walkTarget();
 approachBtn.onclick=()=>{
   const step=walkStep();
   speak("Approaching. "+(step.next||step.now)+" Direction: "+values.direction()+".");
@@ -78,7 +76,7 @@ nextBtn.onclick=()=>{ advanceWalkStep(); refreshWalk(); };
 if (campusWalk() && !trip.detour) {
   const report=el("outside-report");
   report.hidden=false;
-  report.onclick=()=>{ trip.communityWarning=true; go("blocked"); };
+  report.onclick=()=>go("blocked");
 }
 refreshWalk();
 </script>
