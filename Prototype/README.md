@@ -8,8 +8,7 @@ Open a screen directly to review it with sample trip data. To test real selectio
 
 | Screen | Editable HTML |
 |---|---|
-| 01 | [Where would you like to go?](screens/01-search.html) |
-| 01a | [Speak destination](screens/01a-voice-entry.html) |
+| 01 | [Search](screens/01-search.html) |
 | 01b | [No destination found](screens/01b-no-match.html) |
 | 02 | [Confirm destination](screens/02-destination.html) |
 | 03 | [Choose how to go](screens/03-transport.html) |
@@ -35,7 +34,8 @@ Open a screen directly to review it with sample trip data. To test real selectio
 | 17 | [Drop-off reached](screens/17-drop-off.html) |
 | 18 | [Trip complete](screens/18-trip-complete.html) |
 | 19 | [Report obstacle](screens/19-report-obstacle.html) |
-| 20 | [Review report](screens/20-review-report.html) |
+| 19a | [Choose a location](screens/19a-non-blind-location-search.html) |
+| 19b | [Report obstacle, blind path](screens/19b-blind-obstacle-report.html) |
 | 21 | [Report received](screens/21-report-received.html) |
 
 ## Shared code

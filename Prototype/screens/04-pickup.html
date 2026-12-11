@@ -22,9 +22,6 @@
         </button>
       </template>
     </div>
-    <div id="actions">
-      <button class="action confirm" id="confirm-pickup">Confirm pickup point</button>
-    </div>
   </main>
 </div>
 <div id="status" class="sr" role="status"></div>
@@ -55,7 +52,7 @@ async function showChoices() {
       flag.textContent = " · Have obstruction";
       walk.append(flag);
     }
-    b.onclick=()=>{trip.pickup=i;markCurrent();remember();};
+    b.onclick=()=>{trip.pickup=i;completeSetting("sharing");};
     rows.push({i,b});
     group.append(b);
   }

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Report obstacle · HanoiPath</title>
+  <link rel="stylesheet" href="../assets/trip.css">
+  <link rel="stylesheet" href="../talkback-demo.css">
+</head>
+<body data-screen="reportBlind">
+<div class="shell">
+  <main class="phone" aria-label="HanoiPath rider prototype">
+    <div class="statusbar" aria-hidden="true"><span>9:41</span><span>4G</span></div>
+    <div class="top" id="top"></div>
+    <h1 id="title" tabindex="-1">Report obstacle</h1>
+    <div id="cards">
+      <div class="wf box"><span data-text="reportPlace"></span></div>
+      <button class="action primary voice-record" id="speak">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4m-4 0h8"/></svg>
+        <span id="speak-label">Speak</span>
+      </button>
+      <div class="voice-take" id="take" hidden>
+        <span class="take-meta">Voice recording · <span id="rec-time">0:00</span></span>
+        <p class="subtitle" id="subtitle" aria-live="polite"></p>
+      </div>
+    </div>
+    <div id="actions">
+      <button class="action confirm" id="send">Submit report</button>
+    </div>
+  </main>
+</div>
+<div id="status" class="sr" role="status"></div>
+<script src="../assets/trip.js"></script>
+<script>
+const here = "D9, Đại học Bách khoa Hà Nội";
+trip.reportPlace = here;
+bindText();
+
+const mic = el("speak"), micLabel = el("speak-label"), take = el("take");
+const recTime = el("rec-time"), subtitle = el("subtitle");
+
+// Demo: no real microphone. Simulate a recording and caption it word by word.
+const demoWords = "Parked motorbikes block the sidewalk here. A wheelchair cannot pass.".split(/\s+/);
+let recordTimer = null, captionTimer = null, seconds = 0;
+
+const stamp = s => Math.floor(s/60) + ":" + String(s%60).padStart(2,"0");
+
+function stopRecording() {
+  clearInterval(recordTimer); clearTimeout(captionTimer);
+  recordTimer = captionTimer = null;
+  mic.classList.remove("listening");
+  micLabel.textContent = "Speak";
+  recTime.textContent = stamp(seconds);
+  trip.voiceSeconds = seconds;
+}
+
+function captionWord(i) {
+  if (i >= demoWords.length) { captionTimer = setTimeout(stopRecording, 900); return; }
+  subtitle.textContent = demoWords.slice(0, i + 1).join(" ");
+  trip.reportDetails = subtitle.textContent;
+  captionTimer = setTimeout(() => captionWord(i + 1), 620);
+}
+
+mic.onclick = () => {
+  if (recordTimer) { stopRecording(); return; }
+  seconds = 1;
+  take.hidden = false;
+  subtitle.textContent = "";
+  trip.reportDetails = "";
+  recTime.textContent = stamp(seconds);
+  mic.classList.add("listening");
+  micLabel.textContent = "Listening…";
+  speak("Listening. Describe the obstruction.");
+  recordTimer = setInterval(() => { seconds += 1; recTime.textContent = stamp(seconds); }, 1000);
+  captionTimer = setTimeout(() => captionWord(0), 900);
+};
+
+el("send").onclick = () => {
+  if (!trip.reportDetails.trim()) { speak("Record the obstruction first."); el("title").focus(); return; }
+  go("receipt");
+};
+</script>
+<script src="../talkback-demo.js"></script>
+</body>
+</html>

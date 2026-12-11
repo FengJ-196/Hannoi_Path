@@ -31,7 +31,7 @@
     </div>
     <div id="actions">
       <button class="action soft" data-action="returnToWalk">Cancel</button>
-      <button class="action primary" id="review">Review report</button>
+      <button class="action primary" id="submit">Submit report</button>
     </div>
   </main>
 </div>
@@ -45,9 +45,9 @@ if (placeInput.value.trim() === "Use current location") {
 const counts=el("counts");
 function updateCounts(){counts.setAttribute("aria-checked",String(trip.counts));}
 counts.onclick=()=>{trip.counts=!trip.counts;updateCounts();};updateCounts();
-el("review").onclick=()=>{
+el("submit").onclick=()=>{
   if(!trip.reportPlace.trim()||!trip.barrier.trim()){speak("Enter a place and obstruction.");return;}
-  go("reportReview");
+  go("receipt");
 };
 </script>
 <script src="../talkback-demo.js"></script>

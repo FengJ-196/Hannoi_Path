@@ -224,6 +224,57 @@ body[data-screen="search"] #cards {
   align-content: center;
 }
 
+.voice-record {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 68px;
+  font-size: 21px;
+  font-weight: 700;
+}
+
+.voice-record svg {
+  width: 30px;
+  height: 30px;
+}
+
+.voice-record.listening {
+  outline: 3px solid #2450cd;
+  animation: listening-pulse 1.2s ease-in-out infinite;
+}
+
+.voice-take {
+  border: 1.5px solid #cecec5;
+  border-radius: 12px;
+  background: #f6f6f1;
+  padding: 12px 14px;
+}
+
+.take-meta {
+  font-size: 14px;
+  font-weight: 700;
+  color: #484940;
+}
+
+.subtitle {
+  margin: 6px 0 0;
+  font-size: 19px;
+  line-height: 1.35;
+}
+
+body[data-screen="receipt"] #cards {
+  flex: 1;
+  align-content: center;
+  justify-items: center;
+}
+
+.big-icon {
+  width: 200px;
+  height: 200px;
+  color: #16583d;
+}
+
 .back {
   background: transparent;
   border: 0;
@@ -289,23 +340,28 @@ body[data-screen="search"] #cards {
 }
 
 .transport-choice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   background: white;
   border: 1.5px solid #66685e;
-  text-align: left;
-  padding: 14px 18px;
+  text-align: center;
+  padding: 12px 16px;
 }
 
-.transport-glyph {
-  display: block;
-  max-height: 170px;
-  max-width: 260px;
-  height: auto;
-  margin: 4px auto 8px;
+.transport-choice img {
+  width: 80px;
+  height: 80px;
+  object-fit: contain;
+  mix-blend-mode: multiply;
 }
 
-.transport-choice[aria-current=true] {
-  border: 2px solid #272923;
-  background: #f3f3ed;
+.transport-choice span {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.1;
 }
 
 .pickup-name {
@@ -486,5 +542,15 @@ body[data-screen="search"] #cards {
 
 .switch[aria-checked=true] .switch-track::before {
   transform: translateX(20px);
+}
+
+body[data-screen="transport"] h1 {
+  text-align: center;
+}
+
+body[data-screen="transport"] #actions {
+  gap: 6px;
+  margin-top: 0;
+  padding-top: 0;
 }
 

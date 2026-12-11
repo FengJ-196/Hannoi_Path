@@ -13,15 +13,17 @@
     <div class="statusbar" aria-hidden="true"><span>9:41</span><span>4G</span></div>
     <div class="top" id="top"></div>
     <h1 id="title" tabindex="-1">Choose how to go</h1>
-    <div id="cards">
-      <img class="transport-glyph" id="glyph" alt="" hidden>
-
-    </div>
+    <div id="cards"></div>
     <div id="actions">
-      <button class="action transport-choice" data-service="Walk">Walk</button>
-      <button class="action transport-choice" data-service="Motorbike taxi">Motorbike taxi</button>
-      <button class="action transport-choice" data-service="Taxi">Taxi</button>
-      <button class="action confirm" id="accept">Accept</button>
+      <button class="action transport-choice" data-service="Walk">
+        <img src="../assets/glyph-walk.png" alt=""><span>Walk</span>
+      </button>
+      <button class="action transport-choice" data-service="Motorbike taxi">
+        <img src="../assets/glyph-motorbike.png" alt=""><span>Motorbike taxi</span>
+      </button>
+      <button class="action transport-choice" data-service="Taxi">
+        <img src="../assets/glyph-taxi.png" alt=""><span>Taxi</span>
+      </button>
       <template id="walk-warning">
         <p class="wf hint">Walking to the destination will close this ride draft.</p>
       </template>
@@ -36,46 +38,23 @@
 <script src="../assets/trip.js"></script>
 <script>
 const choices = document.querySelectorAll("[data-service]");
-const glyphNames = {"Walk":"glyph-walk.png","Motorbike taxi":"glyph-motorbike.png","Taxi":"glyph-taxi.png"};
-function markCurrent() {
-  for (const choice of choices) {
-    const name = choice.dataset.service;
-    if (trip.service === name) {
-      choice.setAttribute("aria-current","true");
-      choice.setAttribute("aria-label",name + ", current choice");
-      const glyph = el("glyph");
-      glyph.src = "../assets/" + glyphNames[name];
-      glyph.hidden = false;
-    } else {
-      choice.removeAttribute("aria-current");
-      choice.removeAttribute("aria-label");
-    }
-  }
-  if (!trip.service) el("glyph").hidden = true;
-}
 for (const choice of choices) {
   choice.onclick = () => {
-    trip.service = choice.dataset.service;
-    markCurrent();
-    remember();
+    const name = choice.dataset.service;
+    trip.service = name;
+    if (name === "Walk" && reviewEdit) {
+      const controls = el("walk-actions").content.cloneNode(true);
+      el("cards").replaceChildren(el("walk-warning").content.cloneNode(true));
+      el("actions").replaceChildren(controls);
+      el("keep").onclick = () => returnToReview(false);
+      el("walk").onclick = () => { reviewEdit=null; trail=[]; beginWalk("destination"); };
+      notifyScreen();
+      return;
+    }
+    if (name === "Walk") beginWalk("destination");
+    else completeSetting("pickup");
   };
 }
-markCurrent();
-el("accept").onclick = () => {
-  const name = trip.service;
-  if (!name) { speak("Choose how to go first."); el("title").focus(); return; }
-  if (name === "Walk" && reviewEdit) {
-    const controls = el("walk-actions").content.cloneNode(true);
-    el("cards").replaceChildren(el("walk-warning").content.cloneNode(true));
-    el("actions").replaceChildren(controls);
-    el("keep").onclick = () => returnToReview(false);
-    el("walk").onclick = () => { reviewEdit=null; trail=[]; beginWalk("destination"); };
-    notifyScreen();
-    return;
-  }
-  if (name === "Walk") beginWalk("destination");
-  else completeSetting("pickup");
-};
 </script>
 <script src="../talkback-demo.js"></script>
 </body>

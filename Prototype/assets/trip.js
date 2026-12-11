@@ -3,7 +3,6 @@
 // Screen IDs are used in the HTML data-go attributes and the in-app Back trail.
 const routes = {
   search: "01-search.html",
-  listening: "01a-voice-entry.html",
   noMatch: "01b-no-match.html",
   destination: "02-destination.html",
   transport: "03-transport.html",
@@ -29,8 +28,8 @@ const routes = {
   drop: "17-drop-off.html",
   done: "18-trip-complete.html",
   report: "19-report-obstacle.html",
+  reportBlind: "19b-blind-obstacle-report.html",
   locationSearch: "19a-non-blind-location-search.html",
-  reportReview: "20-review-report.html",
   receipt: "21-report-received.html"
 };
 const el = id => document.getElementById(id);
@@ -62,7 +61,7 @@ const pickups = [
 function newTrip() {
   return {query:"", place:null, service:"", pickup:null, shared:false,
     note:"Please say your name and plate when you arrive.", walking:"", detour:false,
-    reportPlace:"", barrier:"Parked motorbikes", reportDetails:"", counts:false, riderOK:false, driverOK:false,
+    reportPlace:"", barrier:"Parked motorbikes", reportDetails:"", voiceSeconds:0, counts:false, riderOK:false, driverOK:false,
     callFrom:"arrived", reportReturn:"walking"};
 }
 function previewTrip() {
@@ -140,7 +139,7 @@ const values={
   cue:()=>trip.detour?values.alternativeCue():campusWalk()?.firstCue || "Turn at the next corner toward "+walkTarget()+".",
   vehicle:vehicleDetails, driverAndVehicle:()=>"Nguyen Van An. "+vehicleDetails(),
   arrivedPlace:()=>displayName()+" · "+trip.place.entrance, dropDetails:()=>displayName()+". "+trip.place.address,
-  barrier:()=>trip.barrier, reportPlace:()=>trip.reportPlace, reportedObstacle:()=>trip.barrier+" · "+trip.reportPlace
+  barrier:()=>trip.barrier, reportPlace:()=>trip.reportPlace
 };
 function bindText(){for(const n of document.querySelectorAll("[data-text]"))n.textContent=values[n.dataset.text]();}
 function speak(message){
@@ -155,7 +154,7 @@ const sharedActions={
   reject:()=>{trip.riderOK=false;trip.driverOK=false;go("rejected");},
   driverMatch:()=>{trip.driverOK=true;if(trip.riderOK)boundary("matched");else go("verify");},
   call:()=>{trip.callFrom=current;go("call");},
-  report:()=>{trip.reportReturn=current;trip.reportPlace=current==="blocked" && campusWalk()?campusWalk().obstaclePlace:walkTarget();trip.barrier="Parked motorbikes";trip.counts=false;go("report");},
+  report:()=>{trip.reportReturn=current;trip.reportPlace=current==="blocked" && campusWalk()?campusWalk().obstaclePlace:walkTarget();trip.barrier="Parked motorbikes";trip.counts=false;go("reportBlind");},
   returnToWalk:()=>go(trip.reportReturn)
 };
 document.addEventListener("click",event=>{
