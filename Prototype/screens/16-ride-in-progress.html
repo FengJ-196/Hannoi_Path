@@ -12,20 +12,33 @@
   <main class="phone" aria-label="HanoiPath rider prototype">
     <div class="statusbar" aria-hidden="true"><span>9:41</span><span>4G</span></div>
     <div class="top" id="top"></div>
-    <h1 id="title" tabindex="-1">Ride in progress</h1>
+    <div class="status-icon status-transit" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M12 19V5m0 0-6 6m6-6 6 6"/></svg>
+    </div>
+    <h1 id="title" tabindex="-1" class="status-title" aria-describedby="ride-sr">On the way</h1>
+    <p class="sr" id="ride-sr"></p>
     <div id="cards">
-      <div class="wf box"><b>Drop-off</b><span><span data-text="addressAndEntrance"></span></span></div>
+      <div class="wf box spot-card">
+        <b>Drop-off<span class="sr">: </span></b>
+        <span><span data-text="destination"></span> · <span data-text="addressAndEntrance"></span></span>
+      </div>
     </div>
     <div id="actions">
-      <button class="action soft" data-say="dropDetails">Repeat drop-off details</button>
-      <button class="action primary" data-go="drop">Check arrival status</button>
+      <button class="action primary" id="ride-status">Check ride status</button>
     </div>
   </main>
+  <aside class="demo-events" aria-label="Ride progress demo controls">
+    <h2>Simulate ride progress</h2>
+    <p>Trigger arrival at <span data-text="destination"></span>.</p>
+    <button class="action" id="reach-dropoff">Vehicle reaches drop-off</button>
+  </aside>
 </div>
 <div id="status" class="sr" role="status"></div>
 <script src="../assets/trip.js"></script>
 <script>
-el("title").textContent="On the way to "+displayName();
+el("ride-sr").textContent="Riding with "+values.driverName()+" to "+displayName()+", "+trip.place.entrance+".";
+el("ride-status").onclick=()=>speak("On the way to "+displayName()+", "+values.addressAndEntrance()+". The phone will vibrate and announce when you arrive.");
+el("reach-dropoff").onclick=()=>notifyTransition("drop",[523,659,784],true);
 </script>
 <script src="../talkback-demo.js"></script>
 </body>
