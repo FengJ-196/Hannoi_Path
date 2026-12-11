@@ -86,7 +86,7 @@ nextBtn.onclick=()=>{ advanceWalkStep(); refreshWalk(); };
 if (campusWalk() && !trip.detour) {
   const report=el("outside-report");
   report.hidden=false;
-  report.onclick=()=>go("blocked");
+  report.onclick=()=>alertBlocked();
 }
 refreshWalk();
 </script>

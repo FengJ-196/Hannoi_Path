@@ -13,6 +13,7 @@
       </div>
       <div class="demo-mode__guide" id="gesture-guide" hidden>
         <p>Inside the phone or pickup panel, touch and drag slowly to explore. Swipe quickly right for the next item or left for the previous one. Double-tap anywhere inside the panel to activate the highlighted item.</p>
+        <p>With TalkBack demo off, spoken cues are silent; sounds such as the blocked-path alert still play. A real screen reader still reads the status message.</p>
         <p>With a mouse, drag or double-click. With a keyboard, use the left and right arrows and Enter. For Android-style touch in Chrome or Edge, open DevTools, toggle the device toolbar, and choose a phone. For actual Android TalkBack, use Normal mode.</p>
         <div class="demo-mode__row" id="gesture-shortcuts" hidden>
           <button type="button" data-step="-1">Previous item</button>

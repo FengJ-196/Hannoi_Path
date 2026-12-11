@@ -168,7 +168,7 @@ function walkSteps(){
 function walkStep(){const steps=walkSteps();return steps[Math.max(0,Math.min(trip.walkStep||0,steps.length-1))];}
 function advanceWalkStep(){
   const steps=walkSteps(); const step=walkStep();
-  if (step.reportable && !trip.detour) { go("blocked"); return; }
+  if (step.reportable && !trip.detour) { alertBlocked(); return; }
   if (trip.walkStep < steps.length-1) {
     trip.walkStep++; trip.lastCue=values.cue(); remember();
     speak(values.direction()+". "+values.cue());
@@ -181,7 +181,7 @@ function advanceWalkStep(){
   }
   go("arrivedWalk");
 }
-function beginWalk(purpose){trip.walking=purpose;trip.detour=false;trip.pauseReason="";trip.lastCue="";trip.walkStep=0;go(pickupRoute()?.report ? "blocked" : "walking");}
+function beginWalk(purpose){trip.walking=purpose;trip.detour=false;trip.pauseReason="";trip.lastCue="";trip.walkStep=0;if(pickupRoute()?.report)alertBlocked();else go("walking");}
 function vehicleDetails(){return trip.service==="Motorbike taxi"?"Blue Honda Wave · plate 29-B1 123.45":"White taxi · plate 30A 245 18";}
 const values={
   destination:displayName, query:()=>trip.query, service:()=>trip.service,
@@ -204,10 +204,40 @@ const values={
 };
 function bindText(){for(const n of document.querySelectorAll("[data-text]"))n.textContent=values[n.dataset.text]();}
 function speak(message){
+  if(window.hanoiGestures?.enabled){window.hanoiGestures.announce(message);return;}
   el("status").textContent="";
   requestAnimationFrame(()=>{el("status").textContent=message;});
-  if(window.hanoiGestures?.enabled){window.hanoiGestures.announce(message);return;}
-  if(window.speechSynthesis){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(message);u.lang="en";speechSynthesis.speak(u);}
+}
+// Browsers only allow audio to start inside a user gesture. Play the blocked
+// alert on the screen that was clicked, then open 09a, so the alert is heard
+// clearly before the screen reader announces the new screen.
+let blockedAlertPending=false;
+function playBlockedAlert(){
+  try{navigator.vibrate?.([160,70,120]);}catch{}
+  try{
+    const AudioCtx=window.AudioContext||window.webkitAudioContext;
+    const ctx=new AudioCtx();
+    const start=()=>{
+      [760,560].forEach((f,i)=>{
+        const o=ctx.createOscillator(),g=ctx.createGain();
+        o.frequency.value=f;g.gain.value=.09;
+        o.connect(g).connect(ctx.destination);
+        o.start(ctx.currentTime+i*.16);o.stop(ctx.currentTime+i*.16+.13);
+      });
+      setTimeout(()=>{try{ctx.close();}catch{}},700);
+    };
+    if(ctx.state==="suspended")ctx.resume().then(start).catch(()=>{});
+    else start();
+  }catch{}
+}
+function alertBlocked(){
+  if(blockedAlertPending)return;
+  blockedAlertPending=true;
+  try{speechSynthesis.cancel();}catch{}
+  const status=el("status");
+  if(status)status.textContent="Blocked path reported. Opening guidance.";
+  playBlockedAlert();
+  setTimeout(()=>{blockedAlertPending=false;go("blocked");},450);
 }
 function notifyScreen(){document.dispatchEvent(new Event("hanoipath-screen"));}
 const sharedActions={

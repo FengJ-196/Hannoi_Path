@@ -33,21 +33,9 @@
 el("blocked-status").textContent = trail.includes("walking")
   ? "Guidance is paused."
   : "Guidance has not started.";
-// Blocked-path alert: a short descending two-tone sound and vibration, so the
-// warning is noticed without looking. The chime is skipped while TalkBack demo
-// is speaking so it does not talk over the screen reader.
-try{navigator.vibrate?.([160,70,120]);}catch{}
-let talkbackOn=false;
-try{talkbackOn=sessionStorage.getItem("hanoipath-talkback")==="on";}catch{}
-if(!talkbackOn){
-  try{
-    const AudioCtx=window.AudioContext||window.webkitAudioContext;
-    const ctx=new AudioCtx();
-    ctx.resume?.();
-    [760,560].forEach((f,i)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f;g.gain.value=.09;
-      o.connect(g).connect(ctx.destination);o.start(ctx.currentTime+i*.16);o.stop(ctx.currentTime+i*.16+.13);});
-  }catch{}
-}
+// The blocked-path alert is played by the screen that opens this one (09 or
+// 03), while the click still counts as a user gesture. Audio started after a
+// page navigation is blocked by browsers, which is why it is not played here.
 </script>
 <script src="../talkback-demo.js"></script>
 </body>
