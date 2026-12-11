@@ -11,13 +11,15 @@
 <div class="shell">
   <main class="phone" aria-label="HanoiPath rider prototype">
     <div class="statusbar" aria-hidden="true"><span>9:41</span><span>4G</span></div>
-    <div class="top" id="top"></div>
-    <div class="status-icon status-pending" aria-hidden="true"></div>
-    <h1 id="title" tabindex="-1" class="status-title" aria-describedby="pending-line">Finding a driver</h1>
-    <p class="wf status-line" id="pending-line" aria-hidden="true"><span data-text="serviceAndPickup"></span></p>
-    <div id="actions">
-      <button class="action" id="check-status">Check status</button>
-      <button class="action soft" id="cancel-request">Cancel request</button>
+    <div class="page" id="page">
+      <div class="top" id="top"></div>
+      <div class="status-icon status-pending" aria-hidden="true"></div>
+      <h1 id="title" tabindex="-1" class="status-title" aria-describedby="pending-line">Finding a driver</h1>
+      <p class="wf status-line" id="pending-line" aria-hidden="true"><span data-text="serviceAndPickup"></span></p>
+      <div id="actions">
+        <button class="action" id="check-status">Check status</button>
+        <button class="action soft" id="cancel-request">Cancel request</button>
+      </div>
     </div>
   </main>
   <aside class="demo-events" aria-label="Booking demo controls">
@@ -26,26 +28,69 @@
     <button class="action soft" id="sim-fail">Booking service reports failure</button>
   </aside>
 </div>
+<template id="popup-booked">
+  <div class="popup-backdrop">
+    <section class="popup" role="alertdialog" aria-modal="true" aria-labelledby="popup-title" aria-describedby="popup-line">
+      <div class="status-icon status-ok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4.5 12.5l5 5 10-11"/></svg></div>
+      <h1 id="popup-title" tabindex="-1" aria-describedby="popup-line">Ride booked</h1>
+      <p class="status-line" id="popup-line" aria-hidden="true">Meet at <span data-text="pickupName"></span> · <span class="metres"></span> m walk. The driver will call you.</p>
+      <button class="action primary" data-walk="pickup">Start walking guidance</button>
+    </section>
+  </div>
+</template>
+<template id="popup-failed">
+  <div class="popup-backdrop">
+    <section class="popup" role="alertdialog" aria-modal="true" aria-labelledby="popup-title" aria-describedby="popup-line">
+      <div class="status-icon status-failed" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></div>
+      <h1 id="popup-title" tabindex="-1" aria-describedby="popup-line">Ride not booked</h1>
+      <p class="status-line" id="popup-line" aria-hidden="true">No driver is coming. Your choices are saved.</p>
+      <button class="action primary" id="retry">Try again</button>
+      <button class="action" id="change">Change details</button>
+      <button class="action soft" data-action="restart">Cancel trip</button>
+    </section>
+  </div>
+</template>
 <div id="status" class="sr" role="status"></div>
 <script src="../assets/trip.js"></script>
 <script>
 // Check status is spoken only: the spinner shows waiting to sighted riders, this tells TalkBack users.
+// No repeating sound while waiting: it would mask traffic (H2).
 function waited(){const m=Math.floor((Date.now()-(trip.sentAt||Date.now()))/60000);return m<1?"less than a minute":m+" minute"+(m>1?"s":"");}
 el("check-status").onclick=()=>speak("Still finding a driver. Waiting "+waited()+". No need to send again.");
-el("cancel-request").onclick=()=>{trip.notice="Request cancelled.";boundary("review");};
-// Demo controls: the outcome sound plays here, right after the click, so the browser allows it.
-// Rising two-tone = booked. One low tone = not booked. The next screen opens when the sound ends.
-function respond(screen,freqs){
-  for(const b of document.querySelectorAll(".demo-events button"))b.disabled=true;
-  try{const ctx=new (window.AudioContext||window.webkitAudioContext)();
-    freqs.forEach((f,i)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f;g.gain.value=.12;
-      o.connect(g).connect(ctx.destination);o.start(ctx.currentTime+i*.2);o.stop(ctx.currentTime+i*.2+.16);});}catch{}
-  try{navigator.vibrate?.([200]);}catch{}
-  trip.vibrate=true;
-  setTimeout(()=>boundary(screen),600);
+el("cancel-request").onclick=()=>{playCue("close");trip.notice="Request cancelled.";setTimeout(()=>boundary("review"),300);};
+
+// The result arrives as a pop-up over this screen instead of a new screen.
+// The alert sound tells the rider "this is a notification" before any speech; focus then moves to its heading.
+const page=el("page"),demo=[...document.querySelectorAll(".demo-events button")];
+let popup=null;
+function openPopup(kind,withSound){
+  popup=el(kind==="booked"?"popup-booked":"popup-failed").content.firstElementChild.cloneNode(true);
+  for(const n of popup.querySelectorAll("[data-text]"))n.textContent=values[n.dataset.text]();
+  for(const n of popup.querySelectorAll(".metres"))n.textContent=pickup().metres;
+  page.setAttribute("aria-hidden","true");page.inert=true;
+  for(const b of demo)b.disabled=true;
+  document.querySelector(".phone").prepend(popup);   // first in the phone, so it is read first
+  if(kind==="failed"){
+    popup.querySelector("#retry").onclick=closePopup;
+    popup.querySelector("#change").onclick=()=>{trip.status="";boundary("review");};
+  }
+  const focus=()=>{popup.querySelector("h1").focus();notifyScreen();};
+  if(withSound){playCue(kind==="booked"?"success":"failure");setTimeout(focus,650);}  // sound first, then speech
+  else focus();
 }
-el("sim-accept").onclick=()=>respond("confirmed",[660,880]);
-el("sim-fail").onclick=()=>respond("failed",[330]);
+// "Try again" closes the pop-up with a short close sound and sends the same request again on this screen.
+function closePopup(){
+  playCue("close");
+  popup.remove();popup=null;
+  page.removeAttribute("aria-hidden");page.inert=false;
+  for(const b of demo)b.disabled=false;
+  trip.status="";trip.sentAt=Date.now();remember();
+  setTimeout(()=>{el("title").focus();notifyScreen();},200);
+}
+el("sim-accept").onclick=()=>{trip.status="booked";remember();openPopup("booked",true);};
+el("sim-fail").onclick=()=>{trip.status="failed";remember();openPopup("failed",true);};
+// Back from walking guidance, or a reload, shows the same result again without replaying the sound.
+if(trip.status)openPopup(trip.status,false);
 </script>
 <script src="../talkback-demo.js"></script>
 </body>

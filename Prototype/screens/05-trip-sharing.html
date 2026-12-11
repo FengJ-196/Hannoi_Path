@@ -14,8 +14,8 @@
     <div class="top" id="top"></div>
     <h1 id="title" tabindex="-1">Trip sharing</h1>
     <div id="cards">
-      <button class="sharing-control" id="sharing" role="switch" aria-label="Share vision status with the driver" aria-describedby="sharing-hint">
-        <span><strong>Share vision status with the driver</strong><small id="sharing-hint"></small></span>
+      <button class="sharing-control" id="sharing" role="switch" aria-label="Tell the driver I am blind or low vision">
+        <span><strong>Tell the driver I am blind or low vision</strong></span>
         <span class="switch-track" aria-hidden="true"></span>
       </button>
       <button class="sharing-control" id="add-note" role="switch" aria-label="Add a note for the driver">
@@ -32,10 +32,9 @@
 <div id="status" class="sr" role="status"></div>
 <script src="../assets/trip.js"></script>
 <script>
-// H4: private by default. The hint is heard with the switch, so no separate tip block is needed.
+// H4: off (private) by default. The label alone says what "on" does, as TalkBack reads only label + on/off.
 function update(){
   el("sharing").setAttribute("aria-checked",String(trip.shared));
-  el("sharing-hint").textContent=trip.shared?"Driver is told and asked to call on arrival":"Private for this ride";
   el("add-note").setAttribute("aria-checked",String(trip.addNote));
   el("note-field").hidden=!trip.addNote;
 }

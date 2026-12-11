@@ -1,63 +1,59 @@
-# Workstream 4 — Ride review, privacy and booking recovery (v2, after review)
+# Workstream 4 — Ride review, privacy and booking recovery (v3)
 
-Owner: Mathias · Branch: `feature/booking-review-mathias` · Screens: 05, 06, 07, 07a, 08
-Shared code: `assets/trip.js` (pickup note is optional, short notice on Review ride, demo vibration cue), `assets/trip.css` (one block marked "Flow 4").
+Owner: Mathias · Branch: `feature/booking-review-mathias` · Screens: 05, 06, 07 (07a and 08 are now pop-ups on 07)
+Shared code: `assets/trip.js` (sound cues, optional note, short notice on Review ride, routes for 07a/08 removed), `assets/trip.css` (blocks marked "Flow 4"), `README.md` (screen index).
 
-Design rule for v2: the rider holds a cane in one hand (H1) and moves through the screen by swiping with TalkBack (H3). **Every swipe stop must be worth hearing.** Status is shown with an icon and said in the heading.
+Design rules: the rider holds a cane in one hand (H1) and moves with TalkBack swipes (H3). Every swipe stop must be worth hearing. Status is shown with an icon, said in the heading, and announced by a sound.
 
-## Swipe stops per screen (TalkBack demo)
+## v3 changes after the second review
 
-| Screen | Original | v2 | What the rider hears on arrival |
+**1. Results are pop-ups, not screens.** "Ride booked" and "Ride not booked" open as a bottom sheet over *Finding a driver* (07). Screens `07a-booking-failed.html` and `08-booking-confirmed.html` are deleted.
+- *How does the rider know it is a notification?* An alert sound plays first (rising = booked, falling = not booked) with a vibration. 0.65 s later focus moves to the pop-up heading, which TalkBack reads with its one line: "Ride booked. Meet at Cổng Trần Đại Nghĩa · 220 m walk. The driver will call you."
+- *How do they return?* The pop-up only contains its way out. Booked → **Start walking guidance**. Not booked → **Try again** (closes the pop-up with a short close sound and goes back to *Finding a driver*), **Change details** (Review ride) or **Cancel trip**. The screen behind is hidden from TalkBack and cannot be touched while the pop-up is open.
+- The sheet sits at the bottom so the buttons are under the thumb (H1). Back from walking guidance shows the same pop-up again, without the sound.
+
+**2. Toggles are understood from their text alone.** No line under a switch. TalkBack reads only the label and "on/off", so the label says what "on" does:
+- **Tell the driver I am blind or low vision** (off by default, H4)
+- **Add a note for the driver** (on opens a text box with focus in it)
+
+## Sound and vibration design
+
+| Moment | Sound | Vibration | Why it makes sense |
 |---|---|---|---|
-| 05 Trip sharing | 4 | 4 | "Trip sharing. heading" |
-| 06 Review ride | 8 | 7 | "Review ride. heading" (+ "Pickup updated." after an edit) |
-| 07 Finding a driver | 4 | 3 | "Finding a driver. heading. Taxi · Cổng Trần Đại Nghĩa" |
-| 07a Ride not booked | 3 | 4 | "Ride not booked. heading. No driver is coming. Your choices are saved." |
-| 08 Ride booked | 4 | 2 | "Ride booked. heading. Meet at Cổng Trần Đại Nghĩa · 220 m walk. The driver will call you." |
+| **Book ride** pressed (06) | one short high tick | short | Confirms the request left, so the rider does not press again. |
+| Waiting (07) | none | none | A repeating sound would mask traffic (H2). **Check status** tells the wait time on demand. |
+| Ride booked (pop-up) | two rising tones | two pulses | Good news, heard before speech: this is a notification. |
+| Ride not booked (pop-up) | two falling tones, longer | one long | Different shape, so the outcome is clear even in street noise. |
+| Pop-up closed / request cancelled | one soft click | none | Confirms the return to the previous state. |
+| Switches (05), editing (06) | none added | none | TalkBack already says "on/off" and the new screen. Extra sounds would be noise. |
 
-07a gains stops because it now offers the three exits from HTA 4 plan 2 (retry, revise, leave) instead of one.
+Every cue is under 0.5 s and ends before speech starts. Every outcome is also written and spoken, so the app works with sound off (Lecture 11, slide 27). In the demo, the vibration is shown by a short shake of the phone frame with a "Phone vibrates" tag (hidden from the screen reader, no shaking with reduced motion).
 
-## Answers to the review
+## Swipe stops (TalkBack demo)
 
-**05 Trip sharing**
-1. *Why show an unmodifiable note?* Removed. The standard arrival request is sent in every booking, so it is not shown.
-2. *Why two tip blocks?* Both removed. The only hint is the switch's own description ("Private for this ride"), heard together with the switch.
-3. *Why "Off" text on a toggle?* Removed. TalkBack already says "switch, off".
-4. *Is it worth swiping through all this?* Now 4 stops: heading, two switches, Continue.
-5. *Add a note for the driver.* Done as recommended: an **Add a note for the driver** switch. Turning it on opens a text box and moves focus into it, so the rider can type at once. Turning it off keeps the text but sends no note.
+| | Original | v3 |
+|---|---|---|
+| 05 Trip sharing | 4 | 4 |
+| 06 Review ride | 8 | 7 |
+| 07 Finding a driver | 4 | 3 |
+| Ride not booked | 3 (own screen) | 4 (pop-up) |
+| Ride booked | 4 (own screen) | 2 (pop-up) |
 
-**06 Review ride**
-1. *Better way to show editable fields?* No more "Edit" text. Each row is one button that reads "Pickup: Cổng Trần Đại Nghĩa · 220 m", with a chevron (›) showing it opens a screen, as in Android settings lists. TalkBack adds its own "double-tap to activate".
-2. *Is Listen to summary worth it?* Removed. Swiping the five rows is the summary.
-3. *Why "Sends one request…"?* Removed. Double booking is still prevented in code: after the first tap the button says "Sending…" and is disabled.
+## Answers to the first review (kept from v2)
 
-**07 Request pending** — Cancel request kept.
-1–2. *Better status than "Request sent / Sent just now"?* A rotating spinner and the heading **Finding a driver**, with one line: service and pickup. The elapsed time is no longer shown; **Check status** says it out loud ("Still finding a driver. Waiting less than a minute. No need to send again.") for riders who cannot see the spinner.
+- 05: no read-only note, no tip blocks, no "Off" text, optional note switch.
+- 06: rows with a chevron instead of "Edit", no Listen to summary, no "Sends one request" line. Double-tap still cannot book twice.
+- 07: spinner instead of "Sent just now". Cancel request kept.
+- Results: icons ✓ / ✕, one line of text. Driver name and plate are given on Screen 11.
 
-**07a Ride not booked** — Change details kept.
-*Status with an icon, less text:* a ✕ icon, the heading, and one line: "No driver is coming. Your choices are saved." Buttons shortened to **Try again / Change details / Cancel trip**.
-
-**08 Booking confirmed**
-1. *Which information is necessary?* Only where to go next: pickup point, walking distance, and that the driver will call. Driver name and plate were removed because Screen 11 gives them when the driver arrives. The sidewalk report was removed because walking guidance opens with it (09a).
-2. *Is Listen to pickup details worth it?* Removed. The heading already reads the meeting point on arrival.
-A ✓ icon shows success. Heading shortened to **Ride booked**.
-
-## Notification in the demo (07 → 07a / 08)
-
-- The outcome is heard before any speech: rising two-tone = booked, one low tone = not booked. The sound plays when the external demo button on 07 is pressed (browsers allow sound right after a click). The next screen opens 0.6 s later, so the sound never overlaps TalkBack speech.
-- The laptop cannot vibrate, so the phone frame shakes and shows "Phone vibrates" (hidden from the screen reader, no shaking with reduced motion).
-- Icons differ in shape (spinner, ✕, ✓) as well as colour, and the heading says the status in words.
-
-Evidence: H1, H3, H4, H6 in [topic.md](../../Offical_Topic/topic.md); HTA Tasks 3 and 4; Lecture 11 slide 15 (feature prioritisation), slide 16 (where am I, where can I go), slide 27 (sound as feedback); professor's notes (colour coding, large elements, sounds and notifications).
+Evidence: H1, H2, H3, H4 in [topic.md](../../Offical_Topic/topic.md); HTA Tasks 3 and 4; Lecture 11 slides 15, 16, 27; professor's notes (colour coding, large elements, sounds and notifications).
 
 ## How to test
 
 1. `index.html` → search **Rạp** → confirm → **Taxi** → **Cổng Trần Đại Nghĩa**.
-2. **05:** TalkBack demo on. Swipe: 4 stops. Double-tap **Add a note for the driver**: the text box opens with focus. Type a note, **Continue**.
-3. **06:** swipe the rows. Open **Pickup**, choose **Cổng Parabol**: back on Review ride you hear "Pickup updated." Open **Note**, change nothing, press **Back**: "No changes made."
-4. **Book ride** twice quickly: one request only.
-5. **07:** **Check status**, then **Cancel request** → Review ride "Request cancelled." Book again.
-6. External button **Booking service reports failure**: low tone, frame shakes, ✕ screen. **Try again**.
-7. **Driver accepts ride**: two-tone, frame shakes, ✓ screen. **Start walking guidance** opens the blocked-sidewalk screen (09a) as before.
+2. **05:** TalkBack demo on. Swipe: each switch is understood from its name. Turn on **Add a note for the driver**, type, **Continue**.
+3. **06:** **Book ride**: tick sound and a short shake.
+4. **07:** external **Booking service reports failure**: falling tones, shake, pop-up. Listen: heading and line. **Try again**: soft click, back to *Finding a driver*.
+5. External **Driver accepts ride**: rising tones, shake, pop-up. **Start walking guidance** → 09a. Press **Back**: the pop-up is still there.
 
-Checked in Chromium at phone width: all steps above, no console errors, all buttons at least 44 px high.
+Checked in Chromium at phone width: all steps above, no console errors.

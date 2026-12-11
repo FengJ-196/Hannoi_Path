@@ -495,3 +495,33 @@ button,summary {
   .phone.vibrating { animation: none; }
   .status-pending { animation-duration: 3s; }
 }
+
+/* Flow 4 — result pop-up on Screen 07 (replaces screens 07a and 08).
+   A bottom sheet: its buttons sit under the thumb of the hand that is not holding the cane (H1). */
+body[data-screen="pending"] .phone { position: relative; overflow: hidden; }
+.page { display: flex; flex-direction: column; gap: 13px; flex: 1; }
+.page[aria-hidden="true"] { filter: blur(1px); }
+.popup-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  background: rgba(20,20,22,.55);
+  border-radius: 31px;
+  display: flex;
+  align-items: flex-end;
+}
+.popup {
+  width: 100%;
+  background: #fff;
+  border-radius: 24px 24px 31px 31px;
+  padding: 8px 22px 22px;
+  display: grid;
+  gap: 12px;
+  animation: sheet-up .25s ease-out;
+}
+.popup .status-icon { margin: 16px auto 0; }
+.phone .popup h1 { text-align: center; margin: 0; font-size: 28px; }
+.popup h1:focus { outline: none; }
+@keyframes sheet-up { from { transform: translateY(40%); opacity: .3; } }
+@media (prefers-reduced-motion: reduce) { .popup { animation: none; } }
+.page[aria-hidden="true"] .status-pending { animation-play-state: paused; }

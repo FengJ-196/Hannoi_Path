@@ -46,7 +46,8 @@ el("book").onclick=()=>{
   sending=true;
   for(const b of document.querySelectorAll(".phone button"))b.disabled=true;
   el("book").textContent="Sending…";
-  trip.sentAt=Date.now();
+  playCue("sent");
+  trip.sentAt=Date.now();trip.status="";
   setTimeout(()=>boundary("pending"),400);
 };
 </script>

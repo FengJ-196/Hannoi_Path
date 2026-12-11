@@ -11,8 +11,6 @@ const routes = {
   sharing: "05-trip-sharing.html",
   review: "06-review-ride.html",
   pending: "07-request-pending.html",
-  failed: "07a-booking-failed.html",
-  confirmed: "08-booking-confirmed.html",
   walking: "09-walking.html",
   blocked: "09a-sidewalk-blocked.html",
   alternative: "09b-alternative-route.html",
@@ -154,6 +152,24 @@ function speak(message){
   requestAnimationFrame(()=>{el("status").textContent=message;});
   if(window.hanoiGestures?.enabled){window.hanoiGestures.announce(message);return;}
   if(window.speechSynthesis){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(message);u.lang="en";speechSynthesis.speak(u);}
+}
+// Flow 4 sound design. Each cue means one thing, is shorter than 0.5 s and is played before any speech,
+// so it never covers TalkBack or traffic for long (H2). Sounds only follow a tap, as browsers require.
+const cues={
+  sent:   {tones:[[880,.07]],              vibrate:[40]},          // request sent
+  success:{tones:[[660,.15],[880,.2]],     vibrate:[120,80,120]},  // pop-up: ride booked (rising)
+  failure:{tones:[[392,.15],[262,.3]],     vibrate:[400]},         // pop-up: not booked (falling, longer)
+  close:  {tones:[[523,.05]],              vibrate:[]}             // pop-up closed / request cancelled
+};
+function playCue(name){
+  const cue=cues[name];
+  try{
+    const ctx=new (window.AudioContext||window.webkitAudioContext)();let t=ctx.currentTime;
+    for(const [f,d] of cue.tones){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f;
+      g.gain.setValueAtTime(.14,t);g.gain.exponentialRampToValueAtTime(.001,t+d);
+      o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+d);t+=d+.04;}
+  }catch{}
+  if(cue.vibrate.length){try{navigator.vibrate?.(cue.vibrate);}catch{}showVibration();}
 }
 // Flow 4 demo: the laptop cannot vibrate, so the phone frame shakes and says so.
 function showVibration(){
