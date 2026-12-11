@@ -12,20 +12,29 @@
   <main class="phone" aria-label="HanoiPath rider prototype">
     <div class="statusbar" aria-hidden="true"><span>9:41</span><span>4G</span></div>
     <div class="top" id="top"></div>
-    <h1 id="title" tabindex="-1">Awaiting verification</h1>
+    <div class="status-icon status-pending" aria-hidden="true"></div>
+    <h1 id="title" tabindex="-1" class="status-title" aria-describedby="wait-sr">Awaiting verification</h1>
+    <p class="sr" id="wait-sr">Do not board yet. Wait for the driver to confirm your name and destination.</p>
     <div id="cards">
-      <div class="wf box"><b>Rider confirmed</b><span>Driver confirmation pending.</span></div>
-      <p class="wf line">Wait until both checks match.</p>
+      <div class="wf box spot-card">
+        <b>Confirm with driver<span class="sr">: </span></b>
+        <span>Passenger Lan · To <span data-text="destination"></span></span>
+      </div>
     </div>
     <div id="actions">
-      <button class="action soft" data-say="driverAndVehicle">Replay</button>
-      <button class="action soft" data-action="call">Call</button>
+      <button class="action soft" data-say="driverAndVehicle">Replay driver details</button>
+      <button class="action soft" data-action="call">Call driver</button>
       <button class="action primary" id="check-status">Check status</button>
     </div>
   </main>
   <aside class="demo-events" aria-label="Driver demo controls">
-    <h2>Simulate driver response</h2>
-    <p>Check the passenger’s name and destination against the booking: Lan · <span data-text="destination"></span>.</p>
+    <h2>Driver passenger check</h2>
+    <div class="driver-meta">
+      <div><b>Booked passenger:</b> Lan</div>
+      <div><b>Destination:</b> <span data-text="destination"></span></div>
+      <div><b>Pickup:</b> <span data-text="meetingSpot"></span></div>
+      <div><b>Privacy:</b> <span data-text="driverViewPrivacy"></span></div>
+    </div>
     <button class="action" data-action="driverMatch">Driver confirms passenger</button>
     <button class="action soft" data-action="reject">Driver reports a mismatch</button>
   </aside>
@@ -33,7 +42,7 @@
 <div id="status" class="sr" role="status"></div>
 <script src="../assets/trip.js"></script>
 <script>
-el("check-status").onclick = () => speak("Driver confirmation pending.");
+el("check-status").onclick=()=>speak("Your vehicle check is done. Waiting for "+values.driverName()+" to confirm passenger Lan to "+displayName()+". Do not board yet.");
 </script>
 <script src="../talkback-demo.js"></script>
 </body>

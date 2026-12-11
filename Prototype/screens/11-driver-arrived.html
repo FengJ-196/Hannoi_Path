@@ -12,20 +12,66 @@
   <main class="phone" aria-label="HanoiPath rider prototype">
     <div class="statusbar" aria-hidden="true"><span>9:41</span><span>4G</span></div>
     <div class="top" id="top"></div>
-    <h1 id="title" tabindex="-1">Ride arrived</h1>
+    <div class="status-icon status-arrival" id="vehicle-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M5 17h14v-5l-2-5H7l-2 5v5Z"/><circle cx="7.5" cy="17" r="1.8"/><circle cx="16.5" cy="17" r="1.8"/><path d="M5 12h14"/></svg>
+    </div>
+    <h1 id="title" tabindex="-1" class="status-title" aria-describedby="arrival-sr">Ride arrived</h1>
+    <p class="sr" id="arrival-sr"></p>
     <div id="cards">
-      <div class="wf box"><b>Nguyen Van An</b><span><span data-text="vehicle"></span></span></div>
-      <div class="wf box"><b>Agreed pickup</b><span><span data-text="pickupName"></span></span></div>
+      <div class="wf notice-banner" id="unresolved-note" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
+        <span>Meeting spot not agreed yet. Call again or verify when together.</span>
+      </div>
+      <div class="wf box plate-card">
+        <span class="driver-label">Booked driver<span class="sr">: </span></span>
+        <b class="driver-name"><span data-text="driverName"></span><span class="sr">. </span></b>
+        <span class="vehicle-type"><span data-text="vehicleType"></span><span class="sr">, plate </span></span>
+        <span class="plate-badge" data-text="plate"></span>
+      </div>
+      <div class="wf box spot-card" id="spot-box">
+        <b>Pickup spot<span class="sr">: </span></b>
+        <span><span data-text="meetingSpot"></span></span>
+      </div>
     </div>
     <div id="actions">
-      <button class="action soft" data-say="driverAndVehicle">Replay ride details</button>
-      <button class="action soft" data-action="call">Call driver</button>
-      <button class="action primary" data-go="meeting">We are at the same spot</button>
+      <button class="action soft" data-say="driverFullDetails">Replay ride details</button>
+      <button class="action" data-go="verify">Driver is here — verify</button>
+      <button class="action primary" data-action="call">Call driver</button>
     </div>
   </main>
+  <aside class="demo-events" aria-label="Driver demo controls">
+    <h2>Driver view at gate</h2>
+    <div class="driver-meta">
+      <div><b>Passenger:</b> Lan · To <span data-text="destination"></span></div>
+      <div><b>Pickup:</b> <span data-text="meetingSpot"></span></div>
+      <div><b>Note:</b> <span data-text="driverViewNote"></span></div>
+      <div><b>Privacy:</b> <span data-text="driverViewPrivacy"></span></div>
+    </div>
+    <button class="action" id="driver-calls">Driver calls rider</button>
+  </aside>
 </div>
 <div id="status" class="sr" role="status"></div>
 <script src="../assets/trip.js"></script>
+<script>
+if(trip.service==="Motorbike taxi"){
+  el("vehicle-icon").innerHTML='<svg viewBox="0 0 24 24"><circle cx="6.5" cy="17" r="2.8"/><circle cx="17.5" cy="17" r="2.8"/><path d="M9.3 17h4.2l2-6h-4l-1.5 3H8l-1.5 3M13.5 11l-1-3H10M15.5 11h2.5l1.5 3"/></svg>';
+}
+if(trip.pickupChanged)el("spot-box").classList.add("updated");
+if(trip.callUnresolved){
+  el("unresolved-note").hidden=false;
+  el("arrival-sr").textContent="Meeting spot not agreed yet. "+values.driverFullDetails();
+}else{
+  el("arrival-sr").textContent=values.driverFullDetails();
+}
+if(trip.vibrate||trail.at(-1)==="arrivedWalk"){
+  delete trip.vibrate;remember();showVibration();
+}
+el("driver-calls").onclick=()=>{
+  trip.callFrom="arrived";
+  trip.incomingCall=true;
+  notifyTransition("call",[659,784,659]);
+};
+</script>
 <script src="../talkback-demo.js"></script>
 </body>
 </html>

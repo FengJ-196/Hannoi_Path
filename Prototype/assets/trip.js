@@ -39,9 +39,12 @@ const transferKey = "hanoipath:d9:next:" + rootUrl.pathname;
 const stateKey = "hanoipathD9Page";
 const places = [
   // The cinema stays first for the existing ride and voice previews.
-  {name: "Rạp Chiếu phim Quốc gia", address: "87 Láng Hạ, Hà Nội", entrance: "Main entrance", aliases: ["Trung tâm Chiếu phim Quốc gia", "National Cinema Center"]},
-  {name: "Hanoi Opera House", address: "1 Trang Tien St", entrance: "Main entrance"},
-  {name: "Opera House Hotel", address: "Hoan Kiem, Hanoi", entrance: "Hotel entrance"},
+  {name: "Rạp Chiếu phim Quốc gia", address: "87 Láng Hạ, Hà Nội", entrance: "Main entrance", aliases: ["Trung tâm Chiếu phim Quốc gia", "National Cinema Center"],
+    entranceCue: "From the drop-off point, follow the covered walkway to the main entrance doors. Stop beside the ticket counter."},
+  {name: "Hanoi Opera House", address: "1 Trang Tien St", entrance: "Main entrance",
+    entranceCue: "From the drop-off point, follow the paved forecourt to the main entrance steps. Stop beside the ticket office."},
+  {name: "Opera House Hotel", address: "Hoan Kiem, Hanoi", entrance: "Hotel entrance",
+    entranceCue: "From the drop-off point, continue under the portico to the hotel entrance. Stop at the reception desk."},
   {name: "D10", address: "Đại học Bách khoa Hà Nội", entrance: "Main entrance", aliases: ["Building D10", "Tòa D10"],
     demoWalk: {
       firstCue: "Demo route: leave D9 and follow the courtyard path for 40 m to the bicycle rack.",
@@ -62,7 +65,8 @@ function newTrip() {
   return {query:"", place:null, service:"", pickup:null, shared:false,
     note:"Please say your name and plate when you arrive.", walking:"", detour:false,
     reportPlace:"", barrier:"Parked motorbikes", counts:false, riderOK:false, driverOK:false,
-    callFrom:"arrived", reportReturn:"walking"};
+    callFrom:"arrived", reportReturn:"walking",
+    meetingSpot:"", meetingMove:"", pickupChanged:false, callUnresolved:false, incomingCall:false, rejectSource:""};
 }
 function previewTrip() {
   const sample = newTrip();
@@ -124,7 +128,10 @@ function walkTarget(){return trip.walking==="pickup"?pickup().name:displayName()
 function pickupRoute(){return trip.walking === "pickup" ? pickup() : null;}
 function campusWalk(){return trip.walking === "destination" ? trip.place?.demoWalk : null;}
 function beginWalk(purpose){trip.walking=purpose;trip.detour=false;trip.communityWarning=false;go(pickupRoute()?.report ? "blocked" : "walking");}
-function vehicleDetails(){return trip.service==="Motorbike taxi"?"Blue Honda Wave · plate 29-B1 123.45":"White taxi · plate 30A 245 18";}
+function vehicleType(){return trip.service==="Motorbike taxi"?"Blue Honda Wave":"White taxi";}
+function plateNumber(){return trip.service==="Motorbike taxi"?"29-B1 123.45":"30A 245 18";}
+function vehicleDetails(){return vehicleType()+" · plate "+plateNumber();}
+function meetingSpotText(){return trip.meetingSpot || ("Street side of "+pickup().name);}
 const values={
   destination:displayName, query:()=>trip.query, service:()=>trip.service,
   addressAndEntrance:()=>trip.place.address+" · "+trip.place.entrance,
@@ -136,9 +143,15 @@ const values={
   note:()=>trip.note||"No note", walkTarget,
   obstruction:()=>campusWalk()?.obstruction || pickupRoute()?.report || "A sidewalk obstruction has been reported ahead.",
   alternativeCue:()=>campusWalk()?.alternative || pickupRoute()?.alternative || "Follow the pedestrian side street toward "+walkTarget()+".",
-  cue:()=>trip.detour?values.alternativeCue():campusWalk()?.firstCue || "Turn at the next corner toward "+walkTarget()+".",
+  cue:()=>trip.detour?values.alternativeCue():campusWalk()?.firstCue || (trip.walking==="entrance" && trip.place?.entranceCue) || "Turn at the next corner toward "+walkTarget()+".",
+  driverName:()=>"Nguyen Van An", vehicleType, plate:plateNumber,
   vehicle:vehicleDetails, driverAndVehicle:()=>"Nguyen Van An. "+vehicleDetails(),
-  arrivedPlace:()=>displayName()+" · "+trip.place.entrance, dropDetails:()=>displayName()+". "+trip.place.address,
+  driverFullDetails:()=>"Driver Nguyen Van An. "+vehicleDetails()+". Pickup spot: "+meetingSpotText()+".",
+  meetingSpot:meetingSpotText,
+  meetingMove:()=>trip.meetingMove || ("Both meet at "+pickup().landmark+"."),
+  driverViewNote:()=>(trip.note && trip.note.trim()) ? trip.note.trim() : "Please say your name and plate when you arrive.",
+  driverViewPrivacy:()=>trip.shared ? "Vision status shared for this ride" : "Vision status private (not shown to driver)",
+  arrivedPlace:()=>displayName()+" · "+trip.place.entrance, dropDetails:()=>displayName()+". "+trip.place.address+", "+trip.place.entrance,
   barrier:()=>trip.barrier, reportPlace:()=>trip.reportPlace, reportedObstacle:()=>trip.barrier+" · "+trip.reportPlace
 };
 function bindText(){for(const n of document.querySelectorAll("[data-text]"))n.textContent=values[n.dataset.text]();}
@@ -148,12 +161,43 @@ function speak(message){
   if(window.hanoiGestures?.enabled){window.hanoiGestures.announce(message);return;}
   if(window.speechSynthesis){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(message);u.lang="en";speechSynthesis.speak(u);}
 }
+function showVibration(){
+  const phone=document.querySelector(".phone"),bar=document.querySelector(".statusbar");
+  if(!phone||!bar||bar.querySelector(".vibration-cue"))return;
+  const tag=document.createElement("span");tag.className="vibration-cue";tag.setAttribute("aria-hidden","true");
+  tag.textContent="Phone vibrates";bar.insertBefore(tag,bar.lastElementChild);phone.classList.add("vibrating");
+  setTimeout(()=>{phone.classList.remove("vibrating");tag.remove();},1600);
+}
+function playEarcon(freqs,pattern=[160]){
+  try{
+    const Ctx=window.AudioContext||window.webkitAudioContext;
+    if(Ctx){
+      const ctx=new Ctx();
+      freqs.forEach((f,i)=>{
+        const o=ctx.createOscillator(),g=ctx.createGain();
+        o.frequency.value=f;g.gain.value=.12;
+        o.connect(g).connect(ctx.destination);
+        o.start(ctx.currentTime+i*.18);
+        o.stop(ctx.currentTime+i*.18+.14);
+      });
+      setTimeout(()=>ctx.close?.(),freqs.length*220+220);
+    }
+  }catch{}
+  try{navigator.vibrate?.(pattern);}catch{}
+}
+function notifyTransition(screen,freqs,useBoundary=false){
+  for(const b of document.querySelectorAll(".phone button,.demo-events button"))b.disabled=true;
+  playEarcon(freqs,freqs.length>1?[120,70,120]:[320]);
+  trip.vibrate=true;
+  const delay=Math.max(520,freqs.length*180+180);
+  setTimeout(()=>useBoundary?boundary(screen):go(screen),delay);
+}
 function notifyScreen(){document.dispatchEvent(new Event("hanoipath-screen"));}
 const sharedActions={
   restart:()=>navigate("search",[],newTrip(),null),
-  reject:()=>{trip.riderOK=false;trip.driverOK=false;go("rejected");},
-  driverMatch:()=>{trip.driverOK=true;if(trip.riderOK)boundary("matched");else go("verify");},
-  call:()=>{trip.callFrom=current;go("call");},
+  reject:()=>{trip.riderOK=false;trip.driverOK=false;trip.rejectSource=current==="waiting"?"driver":"rider";notifyTransition("rejected",[240]);},
+  driverMatch:()=>{trip.driverOK=true;if(trip.riderOK)notifyTransition("matched",[523,659],true);else notifyTransition("verify",[587,784]);},
+  call:()=>{trip.callFrom=current;trip.incomingCall=false;notifyTransition("call",[440,554]);},
   report:()=>{trip.reportReturn=current;trip.reportPlace=current==="blocked" && campusWalk()?campusWalk().obstaclePlace:walkTarget();trip.barrier="Parked motorbikes";trip.counts=false;go("report");},
   returnToWalk:()=>go(trip.reportReturn)
 };
