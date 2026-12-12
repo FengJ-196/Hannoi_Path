@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Ride not booked yet · HanoiPath</title>
+  <title>Finding a driver · HanoiPath</title>
   <link rel="stylesheet" href="../assets/trip.css">
   <link rel="stylesheet" href="../talkback-demo.css">
 </head>
@@ -11,26 +11,102 @@
 <div class="shell">
   <main class="phone" aria-label="HanoiPath rider prototype">
     <div class="statusbar" aria-hidden="true"><span>9:41</span><span>4G</span></div>
-    <div class="top" id="top"></div>
-    <h1 id="title" tabindex="-1">Ride not booked yet</h1>
-    <div id="cards">
-      <p class="wf hint">Request sent. Waiting for a driver to accept.</p>
-      <div class="wf box"><b><span data-text="pickupName"></span></b><span>Pickup is held in this request.</span></div>
-    </div>
-    <div id="actions">
-      <button class="action primary" id="check-status">Check status</button>
+    <div class="page" id="page">
+      <div class="top" id="top"></div>
+      <div class="status-icon status-pending" id="state-icon" aria-hidden="true"></div>
+      <h1 id="title" tabindex="-1" class="status-title">Finding a driver</h1>
+      <!-- Two kinds of information, two styles: the vehicle is a small tag, the place is the main card. -->
+      <p class="vehicle-tag wf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11l1.5-4.5h11L19 11M4 11h16v6H4zM7 17v2M17 17v2"/><circle cx="7.5" cy="14" r="1"/><circle cx="16.5" cy="14" r="1"/></svg><span data-text="service"></span></p>
+      <div class="place-card wf" id="place-card"><span class="place-label">Pickup</span><b class="place-name" data-text="pickupName"></b><span class="place-walk"><span id="walk-m"></span> m walk</span></div>
+      <div id="actions">
+        <button class="action soft" id="cancel-request">Cancel request</button>
+      </div>
     </div>
   </main>
   <aside class="demo-events" aria-label="Booking demo controls">
     <h2>Simulate booking response</h2>
-    <button class="action" data-boundary="confirmed">Driver accepts ride</button>
-    <button class="action soft" data-boundary="failed">Booking service reports failure</button>
+    <p>A failed request is retried automatically and silently. The rider only hears about it if no driver is found after 5 minutes.</p>
+    <button class="action" id="sim-accept">Driver accepts ride</button>
+    <button class="action soft" id="sim-none">No driver after 5 minutes</button>
   </aside>
 </div>
+<template id="popup-booked">
+  <div class="popup-backdrop">
+    <section class="popup" role="alertdialog" aria-modal="true" aria-labelledby="popup-title" aria-describedby="popup-line">
+      <div class="status-icon status-ok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4.5 12.5l5 5 10-11"/></svg></div>
+      <h1 id="popup-title" tabindex="-1" aria-describedby="popup-line">Ride booked</h1>
+      <p class="status-line" id="popup-line" aria-hidden="true">Meet at <span data-text="pickupName"></span> · <span class="metres"></span> m walk. The driver will call you.</p>
+      <button class="action primary" data-walk="pickup">Start walking guidance</button>
+      <button class="action soft" data-close>Close</button>
+    </section>
+  </div>
+</template>
+<template id="popup-none">
+  <div class="popup-backdrop">
+    <section class="popup" role="alertdialog" aria-modal="true" aria-labelledby="popup-title" aria-describedby="popup-line">
+      <div class="status-icon status-wait" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></div>
+      <h1 id="popup-title" tabindex="-1" aria-describedby="popup-line">No driver available yet</h1>
+      <p class="status-line" id="popup-line" aria-hidden="true">Drivers near <span data-text="pickupName"></span> are busy. Your request is kept.</p>
+      <button class="action primary" data-close>Keep searching</button>
+      <button class="action" id="change">Change details</button>
+      <button class="action soft" data-action="restart">Cancel trip</button>
+    </section>
+  </div>
+</template>
 <div id="status" class="sr" role="status"></div>
 <script src="../assets/trip.js"></script>
 <script>
-el("check-status").onclick = () => speak("Ride not booked yet. Waiting for a driver to accept.");
+el("walk-m").textContent=pickup().metres;
+function labelPlace(){const c=el("place-card");c.setAttribute("aria-label",c.querySelector(".place-label").textContent+": "+pickup().name+", "+pickup().metres+" m walk");}
+labelPlace();
+el("cancel-request").onclick=()=>{playCue("close");setTimeout(()=>boundary("review"),300);};
+
+// Results arrive as a pop-up (Android dialog pattern): the alert sound comes first, then focus moves to its title.
+// It never closes by itself (a timed message can be cut off while TalkBack is reading it).
+// Leaving is the usual way: a Close / Keep searching button, or Android Back (Escape in the demo).
+const page=el("page"),demo=[...document.querySelectorAll(".demo-events button")];
+let popup=null;
+function openPopup(kind,withSound){
+  popup=el(kind==="booked"?"popup-booked":"popup-none").content.firstElementChild.cloneNode(true);
+  for(const n of popup.querySelectorAll("[data-text]"))n.textContent=values[n.dataset.text]();
+  for(const n of popup.querySelectorAll(".metres"))n.textContent=pickup().metres;
+  for(const b of popup.querySelectorAll("[data-close]"))b.onclick=closePopup;
+  popup.querySelector("#change")?.addEventListener("click",()=>{trip.status="";boundary("review");});
+  page.setAttribute("aria-hidden","true");page.inert=true;
+  for(const b of demo)b.disabled=true;
+  document.querySelector(".phone").prepend(popup);
+  const focus=()=>{popup.querySelector("h1").focus();notifyScreen();};
+  if(withSound){playCue(kind==="booked"?"success":"failure");setTimeout(focus,650);}  // sound first, then speech
+  else focus();
+}
+// Closing returns to this screen, which now shows the current state, and its heading is read again.
+function closePopup(){
+  if(!popup)return;
+  playCue("close");
+  popup.remove();popup=null;
+  page.removeAttribute("aria-hidden");page.inert=false;
+  if(trip.status==="booked")showBooked();
+  else{trip.status="";trip.sentAt=Date.now();for(const b of demo)b.disabled=false;}
+  remember();
+  setTimeout(()=>{el("title").focus();notifyScreen();},200);
+}
+// After closing "Ride booked", the screen itself becomes the booked state, so the rider is never lost.
+function showBooked(){
+  el("state-icon").className="status-icon status-ok";
+  el("state-icon").innerHTML='<svg viewBox="0 0 24 24"><path d="M4.5 12.5l5 5 10-11"/></svg>';
+  el("title").textContent="Ride booked";
+  el("place-card").querySelector(".place-label").textContent="Meet the driver at";
+  const go=document.createElement("button");go.className="action primary";go.dataset.walk="pickup";go.textContent="Start walking guidance";
+  el("actions").replaceChildren(go);
+  labelPlace();
+  trip.dismissed=true;
+}
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&popup){e.preventDefault();closePopup();}});
+el("sim-accept").onclick=()=>{trip.status="booked";remember();openPopup("booked",true);};
+el("sim-none").onclick=()=>{trip.status="none";remember();openPopup("none",true);};
+// Back from walking guidance, or a reload, shows the same state again without replaying the sound.
+if(trip.status==="booked"&&trip.dismissed){showBooked();for(const b of demo)b.disabled=true;}
+else if(trip.status)openPopup(trip.status,false);
 </script>
 <script src="../talkback-demo.js"></script>
 </body>
