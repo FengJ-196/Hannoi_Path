@@ -58,7 +58,7 @@ const pickups = [
 ];
 function newTrip() {
   return {query:"", place:null, service:"", pickup:null, shared:false,
-    note:"", addNote:false, walking:"", detour:false,
+    note:"", walking:"", detour:false,
     reportPlace:"", barrier:"Parked motorbikes", counts:false, riderOK:false, driverOK:false,
     callFrom:"arrived", reportReturn:"walking"};
 }
@@ -109,17 +109,10 @@ function back(){
 }
 function editFromReview(screen){
   const draft={...trip};
-  delete draft.notice;
   if(screen==="search")draft.query=displayName();
   navigate(screen,[],draft,{original:trip,trail,screen});
 }
-// Flow 4: one short line on Review ride confirms what changed and that nothing else was lost.
-const reviewLabels={search:"Destination",transport:"Transport",pickup:"Pickup",sharing:"Sharing"};
-function returnToReview(save){
-  const result=save?trip:reviewEdit.original;
-  result.notice=save?(reviewLabels[reviewEdit.screen]||"Detail")+" updated.":"No changes made.";
-  navigate("review",reviewEdit.trail,result,null);
-}
+function returnToReview(save){navigate("review",reviewEdit.trail,save?trip:reviewEdit.original,null);}
 function completeSetting(screen){if(reviewEdit)returnToReview(true);else go(screen);}
 function displayName(){return trip.place?.name || places[0].name;}
 function normalize(s){return s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().toLowerCase();}
@@ -137,8 +130,8 @@ const values={
   pickupName:()=>pickup().name, landmark:()=>pickup().landmark,
   pickupDetails:()=>pickup().name+" · "+pickup().address+" · "+pickup().metres+" m walk",
   serviceAndPickup:()=>trip.service+" · "+pickup().name,
-  privacy:()=>trip.shared?"Shared for this ride":"Private for this ride",
-  note:()=>trip.addNote&&trip.note.trim()?trip.note.trim():"No note", walkTarget,
+  privacy:()=>trip.shared?"Shared after a driver accepts":"Private",
+  note:()=>trip.note.trim()||"No note", walkTarget,
   obstruction:()=>campusWalk()?.obstruction || pickupRoute()?.report || "A sidewalk obstruction has been reported ahead.",
   alternativeCue:()=>campusWalk()?.alternative || pickupRoute()?.alternative || "Follow the pedestrian side street toward "+walkTarget()+".",
   cue:()=>trip.detour?values.alternativeCue():campusWalk()?.firstCue || "Turn at the next corner toward "+walkTarget()+".",
@@ -158,7 +151,7 @@ function speak(message){
 const cues={
   sent:   {tones:[[880,.07]],              vibrate:[40]},          // request sent
   success:{tones:[[660,.15],[880,.2]],     vibrate:[120,80,120]},  // pop-up: ride booked (rising)
-  failure:{tones:[[392,.15],[262,.3]],     vibrate:[400]},         // pop-up: not booked (falling, longer)
+  failure:{tones:[[392,.15],[262,.3]],     vibrate:[400]},         // pop-up: no driver available (falling, longer)
   close:  {tones:[[523,.05]],              vibrate:[]}             // pop-up closed / request cancelled
 };
 function playCue(name){
