@@ -14,20 +14,20 @@
     <div class="top" id="top"></div>
     <h1 id="title" tabindex="-1">Review ride</h1>
     <div id="cards">
+      <h2 class="group-title">Your trip</h2>
       <div class="summary-list">
-        <button class="summary-row" data-edit="search"><span class="summary-key">Destination</span><span class="summary-value" data-text="destinationDetails"></span><span class="summary-edit">Edit</span></button>
-        <button class="summary-row" data-edit="transport"><span class="summary-key">Transport</span><span class="summary-value" data-text="service"></span><span class="summary-edit">Edit</span></button>
-        <button class="summary-row" data-edit="pickup"><span class="summary-key">Pickup</span><span class="summary-value" data-text="pickupDetails"></span><span class="summary-edit">Edit</span></button>
-        <button class="summary-row" data-edit="sharing"><span class="summary-key">Vision status</span><span class="summary-value" data-text="privacy"></span><span class="summary-edit">Edit</span></button>
+        <button class="summary-row" data-edit="search" aria-describedby="change-hint"><span class="summary-key">Destination</span><span class="summary-value" data-text="arrivedPlace"></span><span class="summary-change" aria-hidden="true">Change</span></button>
+        <button class="summary-row" data-edit="transport" aria-describedby="change-hint"><span class="summary-key">Transport</span><span class="summary-value" data-text="service"></span><span class="summary-change" aria-hidden="true">Change</span></button>
+        <button class="summary-row" data-edit="pickup" aria-describedby="change-hint"><span class="summary-key">Pickup</span><span class="summary-value" id="pickup-value"></span><span class="summary-change" aria-hidden="true">Change</span></button>
       </div>
-      <button class="summary-row note-row" id="note-row"><span class="summary-key">Pickup note</span><span class="summary-value" data-text="note"></span><span class="summary-edit">Edit</span></button>
-      <div class="box note-editor" id="editor" hidden>
-        <label>Pickup note<textarea maxlength="240" id="note"></textarea></label>
-        <button class="action" id="save">Save note</button><button class="action soft" id="cancel">Cancel</button>
+      <h2 class="group-title">For the driver</h2>
+      <div class="summary-list">
+        <button class="summary-row" data-edit="sharing" aria-describedby="change-hint"><span class="summary-key">Vision status</span><span class="summary-value" data-text="privacy"></span><span class="summary-change" aria-hidden="true">Change</span></button>
+        <button class="summary-row" data-edit="sharing" aria-describedby="change-hint"><span class="summary-key">Note</span><span class="summary-value" data-text="note"></span><span class="summary-change" aria-hidden="true">Change</span></button>
       </div>
+      <span class="sr" id="change-hint">Double-tap to change</span>
     </div>
     <div id="actions">
-      <button class="action soft" id="listen">Listen to summary</button>
       <button class="action primary" id="book">Book ride</button>
     </div>
   </main>
@@ -36,23 +36,24 @@
 <script src="../assets/trip.js"></script>
 <script>
 const rows=[...document.querySelectorAll(".summary-row")];
-function describeRow(row){
-  return [row.querySelector(".summary-key").textContent,row.querySelector(".summary-value").textContent];
+el("pickup-value").textContent=pickup().name+" · "+pickup().metres+" m";
+// Native Android says "Double-tap to change" when the click action has a custom label (AccessibilityAction).
+// The demo gets the same words from aria-describedby. Sighted low-vision riders see a "Change" link on each row.
+for(const row of rows){
+  row.setAttribute("aria-label",row.querySelector(".summary-key").textContent+": "+row.querySelector(".summary-value").textContent.replace(/[.\s]+$/,""));
+  row.onclick=()=>editFromReview(row.dataset.edit);
 }
-function labelRows(){
-  for(const row of rows){const [key,value]=describeRow(row);row.setAttribute("aria-label","Edit "+key.toLowerCase()+". "+value);}
-}
-for(const row of rows.filter(row=>row.dataset.edit))row.onclick=()=>editFromReview(row.dataset.edit);
-el("listen").onclick=()=>speak(rows.map(row=>describeRow(row).join(". ")).join(". "));
-el("book").onclick=()=>boundary("pending");
-function showEditor(open){
-  el("editor").hidden=!open;el("note-row").hidden=open;el("book").disabled=open;el("listen").disabled=open;
-  (open?el("note"):el("note-row")).focus();
-}
-el("note-row").onclick=()=>{el("note").value=trip.note;showEditor(true);};
-el("save").onclick=()=>{trip.note=el("note").value.trim();bindText();labelRows();showEditor(false);};
-el("cancel").onclick=()=>showEditor(false);
-labelRows();
+// Submit once: a repeated double-tap cannot send a second request (HTA 4.3).
+let sending=false;
+el("book").onclick=()=>{
+  if(sending)return;
+  sending=true;
+  for(const b of document.querySelectorAll(".phone button"))b.disabled=true;
+  el("book").textContent="Sending…";
+  playCue("sent");
+  trip.sentAt=Date.now();trip.status="";trip.dismissed=false;
+  setTimeout(()=>boundary("pending"),400);
+};
 </script>
 <script src="../talkback-demo.js"></script>
 </body>

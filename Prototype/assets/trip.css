@@ -434,3 +434,98 @@ button,summary {
   gap: 12px;
 }
 
+
+/* Flow 4 — ride review, privacy and booking recovery (screens 05–07) */
+
+/* 05: a form step. Large radio rows (52 px+) and a plain optional text box. */
+.choice-group { border: 0; margin: 0; padding: 0; display: grid; gap: 10px; }
+.choice-group legend { font-size: 15px; color: #44473f; margin-bottom: 8px; padding: 0; }
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 60px;
+  padding: 12px 14px;
+  border: 1.5px solid #66685e;
+  border-radius: 12px;
+  font-weight: bold;
+  cursor: pointer;
+}
+.choice input { width: 26px; height: 26px; margin: 0; accent-color: #18181b; flex: none; }
+.choice:has(input:checked) { border: 3px solid #18181b; background: #f3f3ed; }
+.note-field { margin-top: 10px; }
+.note-field textarea { min-height: 84px; }
+
+/* 06: two groups with space between. Each row shows a visible "Change" link (low vision);
+   TalkBack hears "Pickup: … button. Double-tap to change". */
+.group-title { font-size: 15px; font-weight: normal; color: #44473f; margin: 10px 0 -4px; }
+.group-title:first-child { margin-top: 0; }
+.summary-row { min-height: 60px; }
+.summary-change {
+  grid-column: 2;
+  grid-row: 1/3;
+  font-weight: bold;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  color: #2450cd;
+}
+
+/* Status screen 07 and its pop-ups: icon + heading. Shape differs too, not only colour. */
+.status-icon {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  margin: 40px auto 8px;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.status-icon svg { width: 52px; height: 52px; fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.status-ok { background: #16583d; }
+.status-wait { background: #5a4a12; }
+.status-pending { border: 9px solid #e2e1db; border-top-color: #18181b; animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.phone h1.status-title { text-align: center; margin-bottom: 0; }
+.status-line { text-align: center; margin: 0; font-size: 18px; }
+
+/* 07: the vehicle is a small tag, the place is the main card. */
+.vehicle-tag {
+  justify-self: center;
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 6px 14px;
+  border-radius: 20px;
+  background: #eae9e5;
+  font-size: 16px;
+  font-weight: bold;
+}
+.vehicle-tag svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
+.place-card { display: grid; gap: 2px; padding: 16px 18px; border: 2px solid #18181b; border-radius: 14px; text-align: center; }
+.place-label { font-size: 15px; color: #44473f; }
+.place-name { font-size: 24px; line-height: 1.2; }
+.place-walk { font-size: 16px; color: #44473f; }
+
+/* Demo stand-in for phone vibration. */
+.vibration-cue { font: bold 13px/1.1 Arial,sans-serif; background: #18181b; color: #fff; padding: 3px 8px; border-radius: 10px; }
+.phone.vibrating { animation: buzz .12s linear 6; }
+@keyframes buzz { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+@media (prefers-reduced-motion: reduce) {
+  .phone.vibrating { animation: none; }
+  .status-pending { animation-duration: 3s; }
+}
+
+/* Result pop-up on Screen 07 (Android dialog as a bottom sheet: buttons under the thumb, H1). */
+body[data-screen="pending"] .phone { position: relative; overflow: hidden; }
+.page { display: flex; flex-direction: column; gap: 13px; flex: 1; }
+.page[aria-hidden="true"] { filter: blur(1px); }
+.page[aria-hidden="true"] .status-pending { animation-play-state: paused; }
+.popup-backdrop { position: absolute; inset: 0; z-index: 5; background: rgba(20,20,22,.55); border-radius: 31px; display: flex; align-items: flex-end; }
+.popup { width: 100%; background: #fff; border-radius: 24px 24px 31px 31px; padding: 8px 22px 22px; display: grid; gap: 12px; animation: sheet-up .25s ease-out; }
+.popup .status-icon { margin: 16px auto 0; }
+.phone .popup h1 { text-align: center; margin: 0; font-size: 28px; }
+.popup h1:focus { outline: none; }
+@keyframes sheet-up { from { transform: translateY(40%); opacity: .3; } }
+@media (prefers-reduced-motion: reduce) { .popup { animation: none; } }

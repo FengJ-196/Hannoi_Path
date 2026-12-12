@@ -4,7 +4,7 @@
 
 Pick the screen number from the demo and open the matching file below. Each file contains the screen heading, visible controls, and any screen-specific JavaScript. For example, change the button wording and layout for pickup selection in `screens/04-pickup.html`. Use its local script to change what happens after refreshing the options.
 
-Open a screen directly to review it with sample trip data. To test real selections and editing from Review ride, start at `index.html` and follow the trip. On Screen 07, use the external driver acceptance button to confirm the booking, or simulate a failed request to test retry.
+Open a screen directly to review it with sample trip data. To test real selections and editing from Review ride, start at `index.html` and follow the trip. On Screen 07, use the external driver acceptance button to open the Ride booked pop-up, or simulate a failed request to open the Ride not booked pop-up and test retry.
 
 | Screen | Editable HTML |
 |---|---|
@@ -17,8 +17,8 @@ Open a screen directly to review it with sample trip data. To test real selectio
 | 05 | [Trip sharing](screens/05-trip-sharing.html) |
 | 06 | [Review ride](screens/06-review-ride.html) |
 | 07 | [Ride not booked yet](screens/07-request-pending.html) |
-| 07a | [Ride not booked](screens/07a-booking-failed.html) |
-| 08 | [Booking confirmed](screens/08-booking-confirmed.html) |
+| 07a | Ride not booked: pop-up on [Screen 07](screens/07-request-pending.html) |
+| 08 | Ride booked: pop-up on [Screen 07](screens/07-request-pending.html) |
 | 09 | [Walking directions](screens/09-walking.html) |
 | 09a | [Sidewalk blocked](screens/09a-sidewalk-blocked.html) |
 | 09b | [Alternative route](screens/09b-alternative-route.html) |

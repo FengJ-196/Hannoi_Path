@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Trip sharing · HanoiPath</title>
+  <title>For the driver · HanoiPath</title>
   <link rel="stylesheet" href="../assets/trip.css">
   <link rel="stylesheet" href="../talkback-demo.css">
 </head>
@@ -12,13 +12,14 @@
   <main class="phone" aria-label="HanoiPath rider prototype">
     <div class="statusbar" aria-hidden="true"><span>9:41</span><span>4G</span></div>
     <div class="top" id="top"></div>
-    <h1 id="title" tabindex="-1">Trip sharing</h1>
+    <h1 id="title" tabindex="-1">For the driver</h1>
     <div id="cards">
-      <div class="wf box"><b>Pickup note</b><span><span data-text="note"></span></span></div>
-      <button class="sharing-control" id="sharing" role="switch" aria-label="Share vision status with the driver">
-        <span><strong>Share vision status with the driver</strong><small id="sharing-value"></small></span>
-        <span class="switch-track" aria-hidden="true"></span>
-      </button>
+      <fieldset class="choice-group">
+        <legend>Vision status</legend>
+        <label class="choice"><input type="radio" name="vision" value="private"><span>Keep my vision status private</span></label>
+        <label class="choice"><input type="radio" name="vision" value="share"><span>Share it after a driver accepts</span></label>
+      </fieldset>
+      <label class="field note-field"><span>Note for the driver (optional)</span><textarea id="note" data-field="note" maxlength="240" rows="3"></textarea></label>
     </div>
     <div id="actions">
       <button class="action primary" id="continue">Continue</button>
@@ -28,15 +29,16 @@
 <div id="status" class="sr" role="status"></div>
 <script src="../assets/trip.js"></script>
 <script>
-const toggle=el("sharing");
-function updateSharing(){
-  toggle.setAttribute("aria-checked",String(trip.shared));
-  el("sharing-value").textContent=trip.shared?"On · Shared for this ride":"Off · Private for this ride";
+// A switch means "takes effect now" (settings). Here the choice is applied with Continue,
+// so it is a form: two radio buttons whose labels say everything ("radio button, 1 of 2, checked").
+// H4: private is the default. X2: every booking already asks the driver to call on arrival and stop at the pickup,
+// so the driver gets what he needs without the rider disclosing anything. Sharing only happens after acceptance.
+for(const r of document.querySelectorAll('[name="vision"]')){
+  r.checked=(r.value==="share")===trip.shared;
+  r.onchange=()=>{trip.shared=r.value==="share";remember();};
 }
-toggle.onclick=()=>{trip.shared=!trip.shared;updateSharing();};
-if(reviewEdit)el("continue").textContent="Save sharing";
+if(reviewEdit)el("continue").textContent="Save";
 el("continue").onclick=()=>completeSetting("review");
-updateSharing();
 </script>
 <script src="../talkback-demo.js"></script>
 </body>

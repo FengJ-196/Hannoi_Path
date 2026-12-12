@@ -11,8 +11,6 @@ const routes = {
   sharing: "05-trip-sharing.html",
   review: "06-review-ride.html",
   pending: "07-request-pending.html",
-  failed: "07a-booking-failed.html",
-  confirmed: "08-booking-confirmed.html",
   walking: "09-walking.html",
   blocked: "09a-sidewalk-blocked.html",
   alternative: "09b-alternative-route.html",
@@ -60,7 +58,7 @@ const pickups = [
 ];
 function newTrip() {
   return {query:"", place:null, service:"", pickup:null, shared:false,
-    note:"Please say your name and plate when you arrive.", walking:"", detour:false,
+    note:"", walking:"", detour:false,
     reportPlace:"", barrier:"Parked motorbikes", counts:false, riderOK:false, driverOK:false,
     callFrom:"arrived", reportReturn:"walking"};
 }
@@ -112,7 +110,7 @@ function back(){
 function editFromReview(screen){
   const draft={...trip};
   if(screen==="search")draft.query=displayName();
-  navigate(screen,[],draft,{original:trip,trail});
+  navigate(screen,[],draft,{original:trip,trail,screen});
 }
 function returnToReview(save){navigate("review",reviewEdit.trail,save?trip:reviewEdit.original,null);}
 function completeSetting(screen){if(reviewEdit)returnToReview(true);else go(screen);}
@@ -132,8 +130,8 @@ const values={
   pickupName:()=>pickup().name, landmark:()=>pickup().landmark,
   pickupDetails:()=>pickup().name+" · "+pickup().address+" · "+pickup().metres+" m walk",
   serviceAndPickup:()=>trip.service+" · "+pickup().name,
-  privacy:()=>trip.shared?"Shared for this ride":"Private for this ride",
-  note:()=>trip.note||"No note", walkTarget,
+  privacy:()=>trip.shared?"Shared after a driver accepts":"Private",
+  note:()=>trip.note.trim()||"No note", walkTarget,
   obstruction:()=>campusWalk()?.obstruction || pickupRoute()?.report || "A sidewalk obstruction has been reported ahead.",
   alternativeCue:()=>campusWalk()?.alternative || pickupRoute()?.alternative || "Follow the pedestrian side street toward "+walkTarget()+".",
   cue:()=>trip.detour?values.alternativeCue():campusWalk()?.firstCue || "Turn at the next corner toward "+walkTarget()+".",
@@ -147,6 +145,31 @@ function speak(message){
   requestAnimationFrame(()=>{el("status").textContent=message;});
   if(window.hanoiGestures?.enabled){window.hanoiGestures.announce(message);return;}
   if(window.speechSynthesis){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(message);u.lang="en";speechSynthesis.speak(u);}
+}
+// Flow 4 sound design. Each cue means one thing, is shorter than 0.5 s and is played before any speech,
+// so it never covers TalkBack or traffic for long (H2). Sounds only follow a tap, as browsers require.
+const cues={
+  sent:   {tones:[[880,.07]],              vibrate:[40]},          // request sent
+  success:{tones:[[660,.15],[880,.2]],     vibrate:[120,80,120]},  // pop-up: ride booked (rising)
+  failure:{tones:[[392,.15],[262,.3]],     vibrate:[400]},         // pop-up: no driver available (falling, longer)
+  close:  {tones:[[523,.05]],              vibrate:[]}             // pop-up closed / request cancelled
+};
+function playCue(name){
+  const cue=cues[name];
+  try{
+    const ctx=new (window.AudioContext||window.webkitAudioContext)();let t=ctx.currentTime;
+    for(const [f,d] of cue.tones){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f;
+      g.gain.setValueAtTime(.14,t);g.gain.exponentialRampToValueAtTime(.001,t+d);
+      o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+d);t+=d+.04;}
+  }catch{}
+  if(cue.vibrate.length){try{navigator.vibrate?.(cue.vibrate);}catch{}showVibration();}
+}
+// Flow 4 demo: the laptop cannot vibrate, so the phone frame shakes and says so.
+function showVibration(){
+  const phone=document.querySelector(".phone"),bar=document.querySelector(".statusbar");
+  const tag=document.createElement("span");tag.className="vibration-cue";tag.setAttribute("aria-hidden","true");
+  tag.textContent="Phone vibrates";bar.insertBefore(tag,bar.lastElementChild);phone.classList.add("vibrating");
+  setTimeout(()=>{phone.classList.remove("vibrating");tag.remove();},1600);
 }
 function notifyScreen(){document.dispatchEvent(new Event("hanoipath-screen"));}
 const sharedActions={
