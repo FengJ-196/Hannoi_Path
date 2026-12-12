@@ -68,9 +68,9 @@ const pickups = [
   {name:"Cổng Trần Đại Nghĩa (HUST Entrance)", address:"Trần Đại Nghĩa, Đại học Bách khoa Hà Nội", metres:250,
     landmark:"the sidewalk edge inside Cổng Trần Đại Nghĩa", location:[21.0056,105.8473],
     steps:[
-      {direction:"Ahead", phase:"Start walking", icon:"↑", now:"Leave D9 parking area and walk straight ahead for about 50 m toward the north-south campus walkway, passing the International Training building on your right.", next:"At the path junction ahead, prepare to turn left.", landmark:"Walkway beside D9"},
+      {direction:"Ahead", phase:"Start walking", icon:"↑", now:"Leave D9 parking area and walk straight ahead for about 50 m toward the north-south campus walkway.", next:"At the path junction ahead, prepare to turn left.", landmark:"Walkway beside D9"},
       {direction:"Turn left", phase:"Keep going", icon:"↰", now:"Turn left onto the north-south pedestrian walkway, keeping Tạ Quang Bửu Library on your left. Walk straight ahead for about 105 m.", next:"At the main cross-walkway ahead, prepare to turn right toward the street.", landmark:"Tạ Quang Bửu Library east side"},
-      {direction:"Turn right", phase:"Approaching", icon:"↱", now:"Turn right onto the wide east-west campus walkway toward Trần Đại Nghĩa street, keeping the School of Electrical Engineering on your left. Walk ahead for about 95 m.", next:"Listen for street traffic ahead. Slow down as you approach Cổng Trần Đại Nghĩa.", landmark:"East-west campus walkway"},
+      {direction:"Turn right", phase:"Approaching", icon:"↱", now:"Turn right onto the wide east-west campus walkway toward Trần Đại Nghĩa street. Walk ahead for about 95 m.", next:"Listen for street traffic ahead. Slow down as you approach Cổng Trần Đại Nghĩa.", landmark:"East-west campus walkway"},
       {direction:"Arrived area", phase:"Check landmark", icon:"●", now:"You are at the sidewalk edge inside Cổng Trần Đại Nghĩa, the HUST entrance pickup point.", next:"Stop before the street curb and confirm only if you recognize the gate area.", landmark:"Cổng Trần Đại Nghĩa (HUST Entrance)", arrival:true}
     ]}
 ];
