@@ -43,7 +43,7 @@ Open a screen directly to review it with sample trip data. To test real selectio
 - [Visual styles](assets/trip.css) control layout, typography, colors and spacing across rider screens. Scope a screen-only CSS change under its body selector, such as `body[data-screen="pickup"]`.
 - [Trip state and navigation](assets/trip.js) contain screen routes, Back behavior, per-tab trip selections, review edits, shared actions and fictional test locations.
 - [TalkBack simulation](talkback-demo.js) and its [styles](talkback-demo.css) handle gestures and the mode toolbar across screens.
-- [Mock pickup lookup](pickup.js) lists all four simulated street-side gate pickups on Screen 04, nearest first. Start at D9, search for Rạp Chiếu phim Quốc gia (87 Láng Hạ), choose transport, then choose a gate. The coordinates, walking distances and gate availability are demo fixtures.
+- [Mock pickup lookup](pickup.js) lists all five simulated street-side gate pickups on Screen 04, nearest first. Start at D9, search for Rạp Chiếu phim Quốc gia (87 Láng Hạ), choose transport, then choose a gate. **Cổng Trần Đại Nghĩa (HUST Entrance)** carries its own obstacle-free 250 m route through campus. The coordinates, walking distances and gate availability are demo fixtures.
 
 ## Run locally
 

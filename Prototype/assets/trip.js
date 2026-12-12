@@ -64,7 +64,15 @@ const pickups = [
     alternativeSafety:"Passes the security booth on the pedestrian path, away from traffic."},
   {name:"Cổng Parabol", address:"Giải Phóng", metres:380, landmark:"the street side of Cổng Parabol", location:[21.0046,105.8436]},
   {name:"Cổng A", address:"Đại Cồ Việt", metres:620, landmark:"the street side of Cổng A on Đại Cồ Việt", location:[21.0083,105.8458]},
-  {name:"Cổng B", address:"Đại Cồ Việt", metres:710, landmark:"the street side of Cổng B on Đại Cồ Việt", location:[21.0086,105.8478]}
+  {name:"Cổng B", address:"Đại Cồ Việt", metres:710, landmark:"the street side of Cổng B on Đại Cồ Việt", location:[21.0086,105.8478]},
+  {name:"Cổng Trần Đại Nghĩa (HUST Entrance)", address:"Trần Đại Nghĩa, Đại học Bách khoa Hà Nội", metres:250,
+    landmark:"the sidewalk edge inside Cổng Trần Đại Nghĩa", location:[21.0056,105.8473],
+    steps:[
+      {direction:"Ahead", phase:"Start walking", icon:"↑", now:"Leave D9 parking area and walk straight ahead for about 50 m toward the north-south campus walkway, passing the International Training building on your right.", next:"At the path junction ahead, prepare to turn left.", landmark:"Walkway beside D9"},
+      {direction:"Turn left", phase:"Keep going", icon:"↰", now:"Turn left onto the north-south pedestrian walkway, keeping Tạ Quang Bửu Library on your left. Walk straight ahead for about 105 m.", next:"At the main cross-walkway ahead, prepare to turn right toward the street.", landmark:"Tạ Quang Bửu Library east side"},
+      {direction:"Turn right", phase:"Approaching", icon:"↱", now:"Turn right onto the wide east-west campus walkway toward Trần Đại Nghĩa street, keeping the School of Electrical Engineering on your left. Walk ahead for about 95 m.", next:"Listen for street traffic ahead. Slow down as you approach Cổng Trần Đại Nghĩa.", landmark:"East-west campus walkway"},
+      {direction:"Arrived area", phase:"Check landmark", icon:"●", now:"You are at the sidewalk edge inside Cổng Trần Đại Nghĩa, the HUST entrance pickup point.", next:"Stop before the street curb and confirm only if you recognize the gate area.", landmark:"Cổng Trần Đại Nghĩa (HUST Entrance)", arrival:true}
+    ]}
 ];
 function newTrip() {
   return {query:"", place:null, service:"", pickup:null, shared:false,
@@ -135,6 +143,9 @@ function campusWalk(){return trip.walking === "destination" ? trip.place?.demoWa
 function walkSteps(){
   if (trip.walking === "pickup") {
     const p=pickupRoute() || pickup();
+    // A pickup may carry its own route. It has no obstruction, so detour steps
+    // never apply to it; detours remain for pickups with a reported blockage.
+    if (p.steps && !trip.detour) return p.steps;
     if (trip.detour) return [
       {direction:"Turn left", phase:"Turn now", icon:"↰", now:"Turn left at the courtyard, away from the blocked sidewalk.", next:"Pass the security booth, then continue on the pedestrian path to the same gate.", landmark:"Courtyard and security booth"},
       {direction:"Ahead", phase:"Keep going", icon:"↑", now:"Follow the pedestrian path toward "+p.name+". Keep the booth behind you.", next:"In about 320 m you will reach "+p.landmark+".", landmark:p.name},
