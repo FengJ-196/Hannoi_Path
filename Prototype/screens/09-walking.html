@@ -65,7 +65,7 @@ function refreshWalk(){
   arrive.hidden=!step.arrival;
   approachBtn.hidden=last;
   nextBtn.hidden=last;
-  nextBtn.textContent=step.reportable && !trip.detour ? "Reached bicycle rack" : "Reached next point";
+  nextBtn.textContent=step.reportable && !trip.detour ? "Reached "+step.landmark : "Reached next point";
   if(step.arrival){
     arrive.dataset.go="arrivedWalk";
     if(trip.walking==="pickup"){

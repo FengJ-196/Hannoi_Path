@@ -45,15 +45,15 @@ const places = [
     entranceCue: "From the drop-off point, follow the paved forecourt to the main entrance steps. Stop beside the ticket office."},
   {name: "Opera House Hotel", address: "Hoan Kiem, Hanoi", entrance: "Hotel entrance",
     entranceCue: "From the drop-off point, continue under the portico to the hotel entrance. Stop at the reception desk."},
-  {name: "D10", address: "Đại học Bách khoa Hà Nội", entrance: "Main entrance", aliases: ["Building D10", "Tòa D10"],
+  {name: "D8", address: "Đại học Bách khoa Hà Nội", entrance: "Main entrance", aliases: ["Building D8", "Tòa D8", "Nhà D8"],
     demoWalk: {
-      firstCue: "Demo route: leave D9 and follow the courtyard path for 40 m to the bicycle rack.",
-      obstaclePlace: "Bicycle rack on the courtyard path between D9 and D10",
-      obstruction: "Parked motorbikes block the path beside the bicycle rack. Stop here.",
-      alternative: "From the bicycle rack, turn left onto the pedestrian path around the courtyard. Follow it for 90 m, then turn right at the D10 entrance sign.",
-      alternativeMetres: "90 m",
-      alternativeMinutes: 2,
-      alternativeSafety: "Stays on the pedestrian courtyard path, away from traffic."
+      firstCue: "Demo route: leave D9 parking area and walk straight ahead for 35 m toward Hồ Tiền lake.",
+      obstaclePlace: "South walkway under Hồ Tiền lake",
+      obstruction: "Parked motorbikes and barriers block the path along the bottom edge of Hồ Tiền. Stop here.",
+      alternative: "Return to the southeast corner and turn left onto the eastern lakeside path, keeping Hồ Tiền on your left. Walk 110 m north, turn left along the top of the lake for 70 m, then turn left again for 55 m until Building D8 is on your right.",
+      alternativeMetres: "230 m",
+      alternativeMinutes: 3,
+      alternativeSafety: "Follows the wide pedestrian walkway around Hồ Tiền, keeping the lake edge on your left and away from street traffic."
     }}
 ];
 const pickups = [
@@ -149,14 +149,15 @@ function walkSteps(){
   const place=trip.place || places[0];
   const demo=place.demoWalk;
   if (trip.detour && demo) return [
-    {direction:"Turn left", phase:"Turn now", icon:"↰", now:"Turn left at the bicycle rack onto the pedestrian path around the courtyard.", next:"Follow the path for about 90 m toward the D10 entrance sign.", landmark:"Pedestrian path around the courtyard"},
-    {direction:"Ahead", phase:"Keep going", icon:"↑", now:"Follow the pedestrian courtyard path. Keep away from traffic.", next:"In about 90 m, turn right at the D10 entrance sign.", landmark:"Courtyard path"},
-    {direction:"Turn right", phase:"Prepare to turn", icon:"↱", now:"Approaching the D10 entrance sign.", next:"Turn right at the sign and continue to the main entrance.", landmark:"D10 entrance sign"},
-    {direction:"Arrived area", phase:"Check landmark", icon:"●", now:"You are at "+place.name+", "+place.entrance+".", next:"Confirm only if you recognize the entrance.", landmark:place.name+", "+place.entrance, arrival:true}
+    {direction:"Turn left", phase:"Turn now", icon:"↰", now:"Turn back to the lake corner and turn left onto the eastern lakeside path, keeping Hồ Tiền on your left. Walk ahead for about 110 m.", next:"At the northeast corner near Tạ Quang Bửu Library, prepare to turn left.", landmark:"East shore of Hồ Tiền"},
+    {direction:"Turn left", phase:"Keep going", icon:"↰", now:"At the northeast corner of Hồ Tiền, turn left onto the north lakeside walkway, keeping the lake on your left. Follow it for about 70 m.", next:"At the northwest corner near Building D6, prepare to turn left.", landmark:"North shore of Hồ Tiền"},
+    {direction:"Turn left", phase:"Approaching", icon:"↰", now:"At the northwest corner of Hồ Tiền, turn left onto the west lakeside path, keeping the lake on your left. Walk ahead for about 55 m.", next:"Slow down. Building D8 will be on your right.", landmark:"West shore of Hồ Tiền"},
+    {direction:"Arrived area", phase:"Check landmark", icon:"●", now:"You are at "+place.name+", "+place.entrance+", on your right.", next:"Confirm only if you recognize the entrance.", landmark:place.name+", "+place.entrance, arrival:true}
   ];
   if (demo) return [
-    {direction:"Ahead", phase:"Start walking", icon:"↑", now:demo.firstCue, next:"Ahead: bicycle rack on the courtyard path.", landmark:"Courtyard path beside D9"},
-    {direction:"Approaching", phase:"Prepare to stop", icon:"↑", now:"You are approaching the bicycle rack on the courtyard path.", next:"Slow down and check the path. Stop before the bicycle rack.", landmark:"Bicycle rack", reportable:true},
+    {direction:"Ahead", phase:"Start walking", icon:"↑", now:demo.firstCue, next:"At the lakeside walkway, prepare to turn left.", landmark:"Walkway beside D9"},
+    {direction:"Turn left", phase:"Keep going", icon:"↰", now:"Turn left onto the eastern lakeside path, keeping Hồ Tiền on your right. Walk straight ahead for about 60 m.", next:"At the southeast corner of the lake, turn right onto the path under Hồ Tiền.", landmark:"East shore of Hồ Tiền"},
+    {direction:"Turn right", phase:"Prepare to stop", icon:"↱", now:"Turn right onto the path along the bottom edge of Hồ Tiền. Slow down and check the path ahead.", next:"Obstacle reported along the south edge of the lake.", landmark:"South edge of Hồ Tiền", reportable:true},
     {direction:"Arrived area", phase:"Check landmark", icon:"●", now:"You are at "+place.name+", "+place.entrance+".", next:"Confirm only if you recognize the entrance.", landmark:place.name+", "+place.entrance, arrival:true}
   ];
   return [
