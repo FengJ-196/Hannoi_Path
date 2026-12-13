@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HanoiPath · Where to?</title>
+  <link rel="stylesheet" href="../talkback-demo.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="direction2.css">
+</head>
+<body data-screen="search">
+<main class="phone">
+  <header>
+    <div id="top"></div>
+    <div class="wordmark" aria-label="HanoiPath">
+      <svg viewBox="0 0 36 40" aria-hidden="true">
+        <path fill="#1546a3" d="M18 39S2 24 2 17a16 16 0 1 1 32 0c0 7-16 22-16 22"/>
+        <path fill="none" stroke="#ffd044" stroke-width="4" stroke-linecap="round" d="M11 23V10m14 13V10M11 19l14-6"/>
+      </svg>HanoiPath
+    </div>
+    <button id="listen"><i data-icon="listen"></i><span>Listen</span></button>
+  </header>
+  <div class="content">
+    <div class="skyline" aria-hidden="true"></div>
+    <section class="sheet">
+      <h1 id="title" tabindex="-1">Where to?</h1>
+      <p class="wf origin"><i data-icon="pin"></i><span>From <span lang="vi">D9, Đại học Bách khoa Hà Nội</span></span></p>
+      <div id="entry">
+        <button id="voice" class="primary"><i data-icon="mic"></i><span>Voice search</span></button>
+        <div class="divider" aria-hidden="true">or</div>
+        <form id="search-form" role="search">
+          <i data-icon="search"></i>
+          <input id="query" type="text" data-field="query" placeholder="Type a place" aria-label="Destination name or address" enterkeyhint="search" autocomplete="off">
+          <button>Search</button>
+        </form>
+        <p class="wf" id="message" role="status" aria-atomic="true"></p>
+        <h2 id="list-title">Quick picks</h2>
+        <div id="places"></div>
+      </div>
+      <div id="choose" hidden>
+        <div class="wf" id="selected"></div>
+      </div>
+    </section>
+  </div>
+  <section class="actions" id="travel" hidden>
+    <h2>How will you travel?</h2>
+    <div class="modes">
+      <button data-mode="Walk"><i data-icon="walk"></i>Walk<i data-icon="chevron"></i></button>
+      <p id="walk-note" class="wf" hidden>Walking demo available for D8 only.</p>
+      <button data-mode="Taxi"><i data-icon="car"></i>Taxi<i data-icon="chevron"></i></button>
+      <button data-mode="Motorbike taxi"><i data-icon="bike"></i>Motorbike taxi<i data-icon="chevron"></i></button>
+    </div>
+    <button class="link" id="edit">Edit destination</button>
+  </section>
+</main>
+<div id="status" class="sr" role="status"></div>
+<script src="../assets/trip.js"></script>
+<script src="appearance.js"></script>
+<script src="feedback.js"></script>
+<script src="preview.js"></script>
+<script src="../talkback-demo.js"></script>
+</body>
+</html>

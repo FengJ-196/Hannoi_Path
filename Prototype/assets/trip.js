@@ -249,8 +249,10 @@ function speak(message){
 // alert on the screen that was clicked, then open 09a, so the alert is heard
 // clearly before the screen reader announces the new screen.
 let blockedAlertPending=false;
-function playBlockedAlert(){
-  try{navigator.vibrate?.([160,70,120]);}catch{}
+function playBlockedAlert(vibrate = true){
+  if (vibrate) {
+    try { navigator.vibrate?.([160,70,120]); } catch {}
+  }
   try{
     const AudioCtx=window.AudioContext||window.webkitAudioContext;
     const ctx=new AudioCtx();

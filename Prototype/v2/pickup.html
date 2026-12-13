@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HanoiPath · Choose a pickup</title>
+  <link rel="stylesheet" href="../talkback-demo.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="direction2.css">
+</head>
+<body data-screen="pickup">
+<main class="phone">
+  <header>
+    <div id="top"></div>
+    <div class="wordmark" aria-label="HanoiPath">
+      <svg viewBox="0 0 36 40" aria-hidden="true">
+        <path fill="#1546a3" d="M18 39S2 24 2 17a16 16 0 1 1 32 0c0 7-16 22-16 22"/>
+        <path fill="none" stroke="#ffd044" stroke-width="4" stroke-linecap="round" d="M11 23V10m14 13V10M11 19l14-6"/>
+      </svg>HanoiPath
+    </div>
+    <button id="listen"><i data-icon="listen"></i><span>Listen</span></button>
+  </header>
+  <section class="content gates">
+    <h1 id="title" tabindex="-1">Choose a pickup</h1>
+    <p class="wf origin"><i data-icon="pin"></i>From <span lang="vi">D9, Đại học Bách khoa Hà Nội</span></p>
+    <div id="gates" role="radiogroup" aria-label="Pickup points by walking distance"></div>
+  </section>
+  <div class="actions">
+    <label class="call-request"><input type="checkbox" id="call-request">Ask the driver to call on arrival</label>
+    <button id="confirm" class="primary" disabled>Confirm pickup<i data-icon="arrow"></i></button>
+  </div>
+<script src="../pickup.js"></script>
+</main>
+<div id="status" class="sr" role="status"></div>
+<script src="../assets/trip.js"></script>
+<script src="appearance.js"></script>
+<script src="feedback.js"></script>
+<script src="preview.js"></script>
+<script src="../talkback-demo.js"></script>
+</body>
+</html>

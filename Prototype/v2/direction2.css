@@ -1,0 +1,269 @@
+:root {
+  --night: #0b1736;
+  --ink: var(--night);
+  --blue: #1746a2;
+  --sun: #ffd43b;
+  --paper: white;
+  --muted: #384a67;
+  --line: #64728a;
+  --rule: #c5cfdf;
+  --wash: #edf3ff;
+}
+:root.dark {
+  color-scheme: dark;
+  --paper: #101f3d;
+  --ink: #fff;
+  --muted: #dbe6ff;
+  --line: #99adcd;
+  --rule: #465d80;
+  --wash: #203455;
+  --blue: #a6d1ff;
+  background: #050c1d;
+}
+:root.contrast {
+  --night: #000;
+  --paper: #000;
+  --wash: #000;
+  --sun: #ffef00;
+  --blue: var(--sun);
+  --muted: white;
+  --line: white;
+  --rule: white;
+  background: #000;
+}
+.contrast .phone {box-shadow: 0 0 0 3px white}
+.contrast .skyline {display: none}
+.contrast .skyline + .sheet {margin-top: 0}
+.contrast #signal {background: black; border-top: 2px solid white}
+.contrast input[type=checkbox] {outline: 2px solid white; outline-offset: 1px}
+.contrast [data-state=blocked] #signal {border-color: var(--sun); color: var(--sun)}
+.contrast .alert {color: var(--sun); border: 2px solid var(--sun); background: black}
+.contrast .gate[aria-checked=true] .radio {box-shadow: inset 0 0 0 4px black}
+header {background: var(--night); color: white; padding: 12px var(--pad); gap: 10px}
+.wordmark {font-size: 1.45rem}
+.wordmark path:first-child {fill: var(--sun)}
+.wordmark path + path {stroke: var(--night)}
+header button {min-width: 52px; border-radius: 28px; border: 2px solid #c5d7fb; font-size: 1.125rem}
+header > button {margin-left: auto; padding: 4px 14px; gap: 8px}
+.skyline {height: 124px; background: url(lake.svg) center 52%/cover}
+.skyline:not([hidden]) + .sheet {
+  margin-top: -16px;
+  background: var(--paper);
+  border-radius: 22px 22px 0 0;
+  padding-top: 18px;
+}
+h1 {font-size: 2.375rem}
+h2 {font-size: 1.375rem}
+.origin {font-size: 1.125rem; font-weight: 600; color: var(--muted)}
+.origin svg {color: var(--blue); width: 21px; margin-top: 1px}
+.primary, .secondary, .modes button {
+  min-height: 70px;
+  font-size: 1.375rem;
+  padding: 14px;
+  border-radius: 16px;
+  letter-spacing: -.015em;
+}
+.primary {color: var(--night); background: var(--sun); border: 2px solid var(--night)}
+.dark .primary {border-color: var(--sun)}
+.primary svg {height: 28px; width: 28px}
+.primary:disabled {background: #d4dfea; color: #42546b; box-shadow: none}
+.secondary, .modes button {border: 2px solid var(--blue); min-height: 62px; color: var(--blue)}
+.link, .settings, .repeat:not(.primary) {
+  min-height: 56px;
+  font-size: 1.125rem;
+  color: var(--blue);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.settings {margin: 0 auto 6px; padding: 0 12px}
+.link {margin: 14px auto 0}
+#voice {margin-top: 22px}
+.divider, form > svg, input::placeholder {color: var(--muted); opacity: 1}
+form:focus-within {border-color: var(--blue)}
+input {font-size: 1.2rem}
+form button {background: var(--night); color: white; padding: 0 14px; font-size: 1.125rem; border-radius: 10px}
+.dark form button {background: var(--blue); color: var(--night)}
+#message:not(:empty), #walk-note {font-size: 1.125rem; margin-top: 14px; font-weight: 600; color: var(--blue)}
+.place {min-height: 90px}
+.place b, .gate-name {font-size: 1.25rem; letter-spacing: -.015em}
+.place small {font-size: 1.125rem; color: var(--muted); font-weight: 400; margin-top: 2px}
+.glyph {display: grid; place-items: center; background: var(--wash); color: var(--blue); border-radius: 14px; width: 46px; height: 46px; flex: none}
+#selected {background: var(--wash); font-size: 1.125rem; padding: 16px; border-radius: 16px; margin-top: 20px}
+#selected strong {font-size: 1.5rem; display: block; margin-bottom: 5px}
+.modes button {text-align: left; justify-content: start; gap: 14px}
+#travel h2 {margin-top: 0}
+#walk-note {display: flex; align-items: center; min-height: calc(1.375rem * 1.4 + 32px); margin: 0}
+
+/* Keep each pickup a single target, even when the distance wraps onto another line. */
+.gates .origin {display: block}
+.gates .origin svg {vertical-align: middle; margin-right: 6px}
+.gate {border: 2px solid var(--line); border-radius: 18px; font-size: 1.125rem}
+.gate-name, .distance {grid-column: 2/-1}
+.radio {border: 2px solid var(--line)}
+.gate[aria-checked=true] {border-color: var(--blue); background: var(--wash); box-shadow: inset 0 0 0 1px var(--blue)}
+.gate[aria-checked=true] .radio {background: var(--blue); border-color: var(--blue); box-shadow: inset 0 0 0 4px var(--paper)}
+.selection {display: none}
+.gate[aria-checked=true] .selection {display: block; color: var(--blue)}
+.selection::after {content: "Selected"}
+.distance {color: var(--blue)}
+.street, .condition {font-weight: 400; color: var(--muted); line-height: 1.5}
+.street {font-weight: 600; color: var(--ink)}
+.condition {font-weight: 600}
+.alert {color: #84260d; background: #ffead8; padding: 5px 6px; border-radius: 8px}
+.call-request, .toggle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 1.125rem;
+  font-weight: 600;
+  min-height: 56px;
+  cursor: pointer;
+}
+.call-request {margin-bottom: 10px}
+input[type=checkbox] {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  min-height: 0;
+  margin: 0;
+  accent-color: var(--blue);
+}
+
+/* The same preferences dialog is available from every rider screen. */
+#preferences {
+  width: min(390px, 100%);
+  max-width: 100%;
+  max-height: min(844px, 100dvh);
+  padding: 22px var(--pad);
+  background: var(--paper);
+  color: var(--ink);
+  border: 0;
+  border-radius: 24px;
+  box-shadow: 0 0 0 3px var(--line);
+  overflow-y: auto;
+  scroll-padding: 16px;
+}
+#preferences::backdrop {background: #040b20b8}
+#settings-title {margin: 0; font-size: 1.875rem; line-height: 1.25; outline: 0 !important; box-shadow: none !important}
+.settings-body {margin: 16px 0; font-size: 1.125rem; container-type: inline-size}
+.settings-body label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  font-weight: 600;
+  gap: 8px;
+  padding: 10px 0;
+}
+.settings-body .toggle {justify-content: start; flex-wrap: nowrap; gap: 12px}
+.settings-body select {
+  min-height: 52px;
+  width: 9.6em;
+  max-width: 100%;
+  padding: 6px 10px;
+  font: inherit;
+  background: var(--paper);
+  color: var(--ink);
+  border: 2px solid var(--line);
+  border-radius: 12px;
+}
+.settings-body p {line-height: 1.5; color: var(--muted)}
+.settings-body p:not(:empty) {margin-bottom: 10px}
+.settings-body .toggle {border-top: 1px solid var(--rule); margin-top: 10px}
+#sample {margin: 8px 0 18px; min-height: 56px; font-size: 1.125rem; padding: 8px}
+@container (max-width: 20rem) {
+  .settings-body select {width: 100%}
+}
+@media (max-width: 390px) {
+  #settings-title {font-size: clamp(1.375rem, 9vw, 1.875rem)}
+  #preferences {border-radius: 0}
+}
+
+/* Walking */
+.destination {font-size: 1.2rem; font-weight: 700}
+#audio {gap: 6px; padding-inline: 12px}
+#audio[aria-pressed=true] .voice-state {color: var(--sun)}
+#audio[aria-pressed=true] .mute, #audio[aria-pressed=false] .waves {display: none}
+#signal {background: var(--night); color: white; padding: 20px var(--pad) 48px; text-align: center}
+#signal svg {width: 108px; height: 108px; stroke: var(--sun); stroke-linecap: round; stroke-linejoin: round; stroke-width: 12; fill: none}
+#signal h1 {font-size: 2.625rem; margin-top: 12px}
+#cue {font-size: 1.75rem; font-weight: 600; line-height: 1.32; margin-top: 8px}
+[data-state=blocked] #signal {background: #a62222}
+[data-state=blocked] #signal svg {stroke: white; stroke-width: 9}
+[data-state=done] #signal {background: #12613d}
+[data-state=done] #signal svg {stroke: white}
+[data-state=detour] #signal svg {display: none}
+.instruction {background: var(--paper); border-radius: 22px; margin-top: -20px; padding: 26px var(--pad) 16px}
+#detail {font-size: 1.375rem; font-weight: 600; line-height: 1.5}
+[data-screen=walking] .actions {display: flex; flex-direction: column; gap: 10px}
+.repeat.primary {margin-bottom: 4px}
+.repeat:not(.primary) {margin-top: auto}
+
+/* Facilitator controls sit below the app on phones. */
+.demo-mode, .simulation {max-width: 390px; margin: 24px auto; color: var(--ink); background: var(--paper); border-radius: 16px}
+.demo-mode {position: static; border: none; font-family: inherit}
+.demo-mode__row {justify-content: space-between}
+.demo-mode button {font-weight: 600; color: var(--night)}
+.demo-mode .demo-mode__help {color: var(--blue)}
+.demo-mode__switch[aria-checked=true]::before {background-color: #1746a2}
+.simulation {display: grid; gap: 12px; padding: 20px}
+.simulation button {border: 2px solid var(--line); border-radius: 12px}
+.simulation button:disabled {opacity: .6}
+.simulation a {color: var(--blue); text-align: center}
+:focus-visible, .phone.gesture-surface .gesture-focus {
+  outline: 3px solid white !important;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 7px #1746a2 !important;
+  scroll-margin-block: 14px;
+}
+.dark :focus-visible, .dark .phone.gesture-surface .gesture-focus {outline-color: var(--sun) !important}
+h1:focus:not(.gesture-focus) {outline: none !important; box-shadow: none !important}
+.content:focus-visible {outline: 3px solid white !important; outline-offset: -5px; box-shadow: inset 0 0 0 8px #1746a2 !important}
+@media (min-width: 960px) and (min-height: 550px) {
+  .simulation {position: fixed; top: 8px; left: calc(50% + 244px); width: min(300px, 50vw - 260px); max-height: 90vh; overflow: auto}
+}
+@container (max-width: 24rem) {
+  header {gap: 8px}
+  .street, .condition {grid-column: 1/-1}
+  .place {gap: 8px}
+  form > svg {display: none}
+  [data-screen=pickup] .wordmark svg {display: none}
+}
+@container (max-width: 21rem) {
+  .glyph {display: none}
+  .wordmark {font-size: 1.25rem}
+  header > button {padding-inline: 9px}
+  .gate {padding: 12px}
+  .skyline {height: 92px}
+}
+@container (max-width: 18rem) {
+  form {display: grid; padding: 6px}
+  input {width: 100%}
+  .skyline, .place > svg, .modes button svg {display: none}
+  .skyline:not([hidden]) + .sheet {margin-top: 0; border-radius: 0}
+  .distance {white-space: normal}
+  .gate-name, .distance, .selection {grid-column: 1/-1}
+}
+@container (max-width: 14rem) {
+  .settings svg {display: none}
+  .settings {padding-inline: 0}
+  .primary svg, .secondary svg, .repeat svg {display: none}
+  .primary, .secondary, .modes button {padding-inline: 6px}
+  header > button {margin-left: 0}
+  #signal h1, .gates h1 {font-size: 2rem}
+  .condition {display: block}
+  .condition svg {margin-right: 6px}
+}
+@container (max-height: 700px) {
+  .skyline {height: 84px}
+  #signal svg {width: 76px; height: 76px}
+  #signal {padding-top: 6px; padding-bottom: 36px}
+  .instruction {padding-top: 18px}
+  #voice, h2 {margin-top: 14px}
+  .divider {margin: 6px 0}
+}
+@media (forced-colors: active) {
+  .gate[aria-checked=true] .radio {border: 8px solid Highlight}
+  button {border: 1px solid ButtonText}
+  #signal svg {stroke: CanvasText}
+}

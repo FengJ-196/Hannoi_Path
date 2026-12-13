@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Walk to D8 · HanoiPath</title>
+  <link rel="stylesheet" href="../talkback-demo.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="direction2.css">
+</head>
+<body data-screen="walking">
+<main class="phone">
+  <header>
+    <div id="top"></div>
+    <span class="destination">D8 · Main entrance</span>
+    <button id="audio" aria-pressed="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 9h4l5-5v16l-5-5H3z"/><path class="waves" d="M16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/><path class="mute" d="m16 9 6 6m0-6-6 6"/></svg>
+      <span>Voice</span> <span class="voice-state" aria-hidden="true">On</span>
+    </button>
+  </header>
+  <div class="content" tabindex="0" role="region" aria-label="Walking instruction">
+    <section id="signal">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><path id="symbol"/></svg>
+      <h1 id="title" tabindex="-1" aria-describedby="cue detail"></h1>
+      <p id="cue" class="wf"></p>
+    </section>
+    <p id="detail" class="wf instruction"></p>
+  </div>
+  <section class="actions">
+    <div id="choices"></div>
+    <button id="listen" class="repeat">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4v6h6M3.5 10a9 9 0 1 1 1 7"/></svg>
+      <span>Repeat instruction</span>
+    </button>
+  </section>
+</main>
+<aside class="simulation" aria-label="Walking demo controls">
+  <strong>Simulate movement</strong>
+  <p>This route and its tactile landmarks are fictional.</p>
+  <button id="advance">Reach next point</button>
+  <button id="block">Reach blocked lakeside corner</button>
+  <a href="index.html">Restart demo</a>
+</aside>
+<div id="status" class="sr" role="status"></div>
+<div id="warning" class="sr" role="alert"></div>
+<script src="../assets/trip.js"></script>
+<script src="appearance.js"></script>
+<script src="feedback.js"></script>
+<script src="walking.js"></script>
+<script src="../talkback-demo.js"></script>
+</body>
+</html>

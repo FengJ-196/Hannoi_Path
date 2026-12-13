@@ -1,0 +1,150 @@
+@font-face {
+  font-family: "Be Vietnam Pro";
+  font-weight: 400;
+  font-display: swap;
+  src: url("fonts/be-vietnam-pro-vietnamese-400-normal.woff2") format("woff2");
+  unicode-range: U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB;
+}
+@font-face {
+  font-family: "Be Vietnam Pro";
+  font-weight: 400;
+  font-display: swap;
+  src: url("fonts/be-vietnam-pro-latin-400-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face {
+  font-family: "Be Vietnam Pro";
+  font-weight: 600;
+  font-display: swap;
+  src: url("fonts/be-vietnam-pro-vietnamese-600-normal.woff2") format("woff2");
+  unicode-range: U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB;
+}
+@font-face {
+  font-family: "Be Vietnam Pro";
+  font-weight: 600;
+  font-display: swap;
+  src: url("fonts/be-vietnam-pro-latin-600-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face {
+  font-family: "Be Vietnam Pro";
+  font-weight: 700;
+  font-display: swap;
+  src: url("fonts/be-vietnam-pro-vietnamese-700-normal.woff2") format("woff2");
+  unicode-range: U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB;
+}
+@font-face {
+  font-family: "Be Vietnam Pro";
+  font-weight: 700;
+  font-display: swap;
+  src: url("fonts/be-vietnam-pro-latin-700-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face {
+  font-family: "Be Vietnam Pro";
+  font-weight: 800;
+  font-display: swap;
+  src: url("fonts/be-vietnam-pro-vietnamese-800-normal.woff2") format("woff2");
+  unicode-range: U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB;
+}
+@font-face {
+  font-family: "Be Vietnam Pro";
+  font-weight: 800;
+  font-display: swap;
+  src: url("fonts/be-vietnam-pro-latin-800-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+:root {
+  --pad: clamp(16px, 5.4vw, 21px);
+  font: 100%/1.45 "Be Vietnam Pro", system-ui, sans-serif;
+  color: var(--ink);
+  background: #e9eef5;
+}
+* {box-sizing: border-box}
+body, h1, h2, p {margin: 0}
+body {padding: 0 0 24px; overflow-wrap: anywhere}
+button, input {font: inherit; color: inherit; border: 0; background: none; min-width: 0}
+button {
+  cursor: pointer;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 0;
+  min-height: 52px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+button:disabled {cursor: default}
+button:active:not(:disabled) {filter: brightness(.93)}
+svg {width: 24px; height: 24px; flex: none}
+[hidden], .screen-ref {display: none !important}
+.sr {position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap}
+.phone {
+  position: relative;
+  width: 390px;
+  height: 844px;
+  margin: 24px auto 0;
+  border-radius: 32px;
+  box-shadow: 0 0 0 6px var(--night), 0 16px 46px #142e5118;
+  container-type: size;
+  overflow-y: auto;
+  background: var(--paper);
+  display: flex;
+  flex-direction: column;
+}
+.phone > * {flex: none}
+.phone > .content {position: relative; flex: 1 0 auto}
+.actions {padding: 12px var(--pad) 8px}
+
+/* Keep the controls outside the scroll area only when the text fits comfortably. */
+@container (min-width: 19rem) and (min-height: 42rem) {
+  .phone > .content {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow-y: auto;
+    scroll-padding-block: 12px;
+  }
+  [data-screen=walking] .actions {min-height: 234px}
+  #travel {min-height: 396px}
+}
+header {display: flex; flex-wrap: wrap; align-items: center; border-radius: 31px 31px 0 0}
+#top:not(:has(button)) {display: none}
+.wordmark {display: flex; align-items: center; gap: 7px; letter-spacing: -.045em; font-weight: 800}
+.wordmark svg {width: 31px; height: 36px}
+.sheet, .gates {padding: 22px var(--pad) 12px}
+h1 {font-weight: 800; letter-spacing: -.045em; line-height: 1.22; text-wrap: balance}
+h2 {letter-spacing: -.025em; margin: 24px 0 4px}
+.origin {display: flex; gap: 7px; margin-top: 8px}
+.primary, .secondary, .repeat {width: 100%}
+.divider {display: flex; align-items: center; gap: 14px; margin: 10px 0}
+.divider::before, .divider::after {content: ""; height: 1px; background: var(--rule); flex: 1}
+form {display: flex; align-items: center; border: 2px solid var(--line); border-radius: 16px; padding: 5px 5px 5px 12px; gap: 8px}
+input {flex: 1; min-width: 0; padding: 0; min-height: 52px}
+.place {width: 100%; text-align: left; gap: 12px; padding: 14px 0}
+.place + .place {border-top: 1px solid var(--rule)}
+.place b, .place small {display: block}
+.place > svg, .modes button svg:last-child {margin-left: auto; width: 20px}
+.modes, #gates, #choices {display: grid; gap: 14px}
+.modes {margin-top: 14px}
+#gates {margin: 20px 0}
+.gate {
+  display: grid;
+  width: 100%;
+  grid-template-columns: 24px minmax(0, 1fr);
+  align-items: center;
+  gap: 7px 10px;
+  text-align: left;
+  padding: 15px 14px;
+  line-height: 1.45;
+}
+.radio {width: 24px; height: 24px; border-radius: 50%}
+.distance, .condition {display: flex; align-items: center; gap: 6px}
+.distance svg, .condition svg {width: 21px; height: 21px}
+.street, .condition, .selection {grid-column: 2/-1}
+@media (max-width: 500px) {
+  body {padding: 0; background: var(--paper)}
+  .phone {margin: 0; width: 100%; height: 100dvh; border-radius: 0; box-shadow: none}
+  header {border-radius: 0}
+}
