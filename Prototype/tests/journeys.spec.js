@@ -284,20 +284,39 @@ test('The rider header reserves Back space and keeps the logo and gear fixed', a
   }
 });
 
+test('Every rider screen uses the same 390 by 844 demo frame', async ({page}) => {
+  await page.setViewportSize({width:1366, height:768});
+  const picker = page.locator('.demo-mode__screen');
+  const screens = await picker.locator('option').evaluateAll(options => options.map(option => option.value));
+  for (const screen of screens) {
+    if (screen !== await picker.inputValue()) await picker.selectOption(screen);
+    const phone = page.locator('body[data-screen="' + screen + '"] .phone');
+    await expect(phone).toHaveCSS('width', '390px');
+    await expect(phone).toHaveCSS('height', '844px');
+    await expect(phone.locator('#top')).toHaveCSS('height', '79px');
+  }
+});
+
 test('Desktop keeps the phone aligned with or without a presenter panel', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 960 });
   const phone = page.locator('.phone');
   const position = async () => {
-    const { x, y, width } = await phone.boundingBox();
-    return { x, y, width };
+    const { x, y, width, height } = await phone.boundingBox();
+    return { x, y, width, height };
   };
   await expect(page.locator('.campus-panel')).toBeVisible();
   const start = await position();
   expect(start.width).toBe(390);
+  expect(start.height).toBe(844);
   await page.locator('#destination-query').fill('Rạp chiếu phim');
   await page.locator('#destination-query').press('Enter');
   await expect(page.locator('#title')).toHaveText('Choose destination');
   await expect(page.locator('.campus-panel, .demo-events')).toHaveCount(0);
+  expect(await position()).toEqual(start);
+  await page.addStyleTag({content: ':root { font-size: 150% }'});
+  await expect.poll(() => phone.evaluate(node => node.scrollHeight)).toBeGreaterThan(844);
+  await page.getByRole('button', {name: 'Edit search'}).scrollIntoViewIfNeeded();
+  expect(await phone.evaluate(node => node.scrollTop)).toBeGreaterThan(0);
   expect(await position()).toEqual(start);
   await page.getByRole('combobox', {name:'Jump to demo screen'}).selectOption('matched');
   await expect(page.locator('#reach-dropoff')).toBeVisible();
@@ -445,62 +464,25 @@ async function detect(page,scene) {
   await expect(page.locator('#sim-advance')).toBeDisabled();
 }
 
-test('@walk A spoken report returns to the same D8 landmark and offers the detour',async({page})=>{
+test('@walk Walking offers replay and detours without a manual report action',async({page})=>{
   await startD8(page);
+  await expect(page.locator('.demo-mode__screen option[value="report"]')).toHaveCount(0);
+  await expect(page.locator('#actions').getByRole('button')).toHaveText(['Repeat','Use alternative path']);
   await advance(page,'eastern lakeside');
   await advance(page,'bottom edge');
-  await page.getByRole('button',{name:'Report obstacle'}).click();
-  await expect(page.locator('[data-text="reportPlace"]')).toHaveText('South edge of Hồ Tiền');
-  await expect(page.locator('#submit')).toBeDisabled();
-  await page.locator('#speak').click();
-  await expect(page.locator('#description')).toHaveValue('Construction materials block the sidewalk.');
-  await page.locator('#description').fill('Boxes on the walkway');
-  await page.locator('#submit').click();
-  await expect(page.locator('#warning-title')).toHaveText('Report received');
-  await expect(page.locator('#warning-text')).toContainText('South edge of Hồ Tiền');
-  await expect(page.locator('#camera-label')).not.toContainText('Camera');
-  await expect(page.locator('#sim-advance')).toBeDisabled();
-  expect(await page.evaluate(()=>JSON.stringify(history.state))).not.toContain('Boxes on the walkway');
-  await page.locator('#take-detour').click();
+  await page.locator('#alternative-path').click();
   await expect(page.locator('#walk-now')).toContainText('eastern lakeside path');
   await expect(page.locator('#walk-target')).toContainText('D8');
+  await expect(page.locator('#actions').getByRole('button')).toHaveText(['Repeat']);
 });
 
-test('@walk Cancelling a report preserves the cue and the camera still blocks the route',async({page})=>{
-  await startD8(page);
-  await advance(page,'eastern lakeside');
-  const cue=await page.locator('#walk-now').textContent();
-  await page.locator('[data-action="report"]').click();
-  await page.locator('#description').fill('Unsent text');
-  await page.getByRole('button',{name:'Cancel',exact:true}).click();
-  await expect(page.locator('#walk-now')).toHaveText(cue);
-  await detect(page,'full');
-  await page.keyboard.press('Escape');
-  await page.locator('[data-action="report"]').click();
-  await expect(page.locator('#description')).toHaveValue('');
-  await page.locator('#description').fill('Blocked path');
-  await page.locator('#submit').click();
-  await page.locator('#return-guidance').click();
-  await expect(page.locator('#direction-label')).toHaveText('Path blocked');
-  await expect(page.locator('#sim-advance')).toBeDisabled();
-  await expect(page.locator('#alternative-path')).toBeVisible();
-});
-
-test('@ride Pickup walk accepts a manual report without suggesting the D8 route',async({page})=>{
+test('@ride Pickup guidance only offers available walking actions',async({page})=>{
   await search(page,'cinema',cinema,'Taxi');
   await page.locator('[data-pickup-index="0"]').click();
   await page.locator('#book').click();
   await page.locator('#sim-accept').click();
   await page.locator('[data-walk="pickup"]').click();
-  await page.locator('[data-action="report"]').click();
-  await page.locator('#description').fill('   ');
-  await expect(page.locator('#submit')).toBeDisabled();
-  await page.locator('#description').fill('Motorbikes on the sidewalk');
-  await page.locator('#submit').click();
-  await expect(page.locator('#warning-title')).toHaveText('Report received');
-  await expect(page.locator('#take-detour')).toBeHidden();
-  await expect(page.locator('#route-option')).toBeHidden();
-  await page.locator('#return-guidance').click();
+  await expect(page.locator('#actions').getByRole('button')).toHaveText(['Repeat']);
   await expect(page.locator('#walk-target')).toContainText(gate);
   await expect(page.locator('#sim-advance')).toBeEnabled();
   await advance(page,'Tạ Quang Bửu');
@@ -597,8 +579,8 @@ test('@walk Screen 09 opens the camera demo and Back from a mild obstacle keeps 
   await advance(page,'eastern lakeside');
 });
 
-test('@ride Review opens directly, edits return to review, and Parabol no longer triggers a report',async({page})=>{
-  await expect(page.locator('.demo-mode__screen option')).toHaveCount(13);
+test('@ride Review opens directly, edits return to review, and the Parabol walk reaches pickup',async({page})=>{
+  await expect(page.locator('.demo-mode__screen option')).toHaveCount(12);
   await search(page,'cinema',cinema,'Taxi');
   await page.locator('[data-pickup-index="0"]').click();
   await expect(page.locator('#title')).toHaveText('Review ride');
@@ -740,6 +722,10 @@ test('@ride D9 to the National Cinema Center with pickup and driver verification
     await search(page, 'rạp chiếu phim', cinema, 'Motorbike taxi');
     const gates = page.locator('[data-pickup-index]');
     await expect(gates).toHaveCount(4);
+    await expect(page.locator('#choices')).not.toContainText(/unknown/i);
+    await expect(gates.filter({hasText:gate})).toHaveAccessibleName(
+      'Cổng Trần Đại Nghĩa. Inside gate · Sidewalk edge. 250 metres on foot'
+    );
     await gates.filter({ hasText: gate }).click();
     await expect(page.locator('#title')).toHaveText('Review ride');
     await expect(page.locator('#cards')).toContainText(cinema);

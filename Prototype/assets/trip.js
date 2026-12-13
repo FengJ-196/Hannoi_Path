@@ -13,8 +13,7 @@ const routes = {
   confirm: "11a-driver-check.html",
   call: "11b-pickup-call.html",
   matched: "15-pickup-confirmed.html",
-  done: "18-trip-complete.html",
-  report: "19-report-obstacle.html"
+  done: "18-trip-complete.html"
 };
 const el = id => document.getElementById(id);
 // Only interface preferences persist between trips. No locations or rider details.
@@ -86,7 +85,7 @@ const pickups = [
 function newTrip() {
   return {query:"", place:null, service:"", pickup:null, shared:false,
     walking:"", detour:false,
-    pathBlocked:false, cameraFinding:"", reportReceived:false, walkStep:0, approaching:false,
+    pathBlocked:false, cameraFinding:"", walkStep:0, approaching:false,
     riderOK:false, driverOK:false,
     callFrom:"arrived", driverArrived:false,
     meetingAgreed:false, incomingCall:false};
@@ -137,17 +136,12 @@ function navigate(screen, nextTrail, nextTrip=trip, nextEdit=reviewEdit) {
   try {sessionStorage.setItem(transferKey,JSON.stringify(handoff));}
   catch {el("status").textContent="Allow session storage to keep trip choices between pages.";return;}
   const url = new URL("screens/"+target,rootUrl).href;
-  if ((current === "report" && screen === "walking") ||
-      (["done","matched"].includes(current) && screen === "search") ||
+  if ((["done","matched"].includes(current) && screen === "search") ||
       (current === "arrived" && (screen === "review" || screen === "search"))) location.replace(url);
   else location.assign(url);
 }
 function go(screen){navigate(screen,[...trail,current]);}
 function boundary(screen){navigate(screen,[]);}
-function returnToGuidance(){
-  const walk = trail.lastIndexOf("walking");
-  navigate("walking", walk < 0 ? trail : trail.slice(0, walk));
-}
 function back(){
   if(current==="confirm"){
     trip.driverOK=trip.riderOK=false;
@@ -216,7 +210,7 @@ function alternativeDescription(){
   const backtrack = trip.approaching && trip.walkStep === (campusWalk() ? 2 : 1)
     ? (campusWalk() ? "Return to the southeast corner of Hồ Tiền. " : "Return to the courtyard. ")
     : "";
-  return backtrack + route.alternative + " Current sidewalk conditions are unknown.";
+  return backtrack + route.alternative;
 }
 function acceptDetour(){
   if (!alternativeDescription()) return false;
@@ -240,16 +234,6 @@ function lakeDetourCue(){
   return "Turn back to the lake corner and turn left onto the eastern lakeside path, keeping Hồ Tiền on your left. Walk ahead for about 110 m.";
 }
 function isPathBlocked(){return trip.pathBlocked;}
-function reportLocation(){
-  const next = trip.approaching && walkSteps()[trip.walkStep + 1];
-  return next?.landmark ? "Near " + next.landmark : walkStep().landmark || walkTarget();
-}
-function submitReport({location,description}){
-  if (!location || !description.trim()) return;
-  // Keep free text on the form. A manual report does not assess clearance.
-  trip.reportReceived = true;
-  returnToGuidance();
-}
 function cameraMessage(){
   return isPathBlocked()
     ? "Stop. Construction materials block the south path at Hồ Tiền. A detour is required."
@@ -303,7 +287,7 @@ function walkSteps(){
 }
 function walkStep(){const steps=walkSteps();return steps[Math.max(0,Math.min(trip.walkStep||0,steps.length-1))];}
 function advanceWalkStep(){
-  if (isPathBlocked() || trip.cameraFinding || trip.reportReceived) return;
+  if (isPathBlocked() || trip.cameraFinding) return;
   const steps=walkSteps(); const step=walkStep();
   if (step.arrival) return;
   trip.approaching = false;
@@ -321,7 +305,6 @@ function beginWalk(purpose){
   trip.detourStart = null;
   trip.detourApproach = false;
   trip.pathBlocked = false;
-  trip.reportReceived = false;
   trip.cameraFinding = "";
   trip.walkStep = 0;
   trip.approaching = false;
@@ -345,7 +328,7 @@ const values={
   pickupName:()=>pickup().name, landmark:()=>pickup().landmark,
   pickupDetails:()=>pickup().name+" · "+pickup().address+" · "+pickup().metres+" m walk",
   serviceAndPickup:()=>trip.service+" · "+pickup().name,
-  walkTarget, obstruction:cameraMessage, reportPlace:reportLocation,
+  walkTarget, obstruction:cameraMessage,
   cue:()=>{
     const step = walkStep();
     if (step.arrival) return step.now + " " + step.next;
@@ -475,9 +458,7 @@ function setupDriverArrival(onArrival){
 }
 const sharedActions={
   finishJourney,
-  restart:()=>navigate("search",[],newTrip(),null),
-  report:()=>go("report"),
-  returnToWalk:returnToGuidance
+  restart:()=>navigate("search",[],newTrip(),null)
 };
 document.addEventListener("click",event=>{
   const b=event.target.closest("button");
@@ -526,7 +507,7 @@ function addScreenPicker(toolbar){
     review:"Review ride", pending:"Finding a driver", walking:"Walking directions",
     arrived:"Pickup status", confirm:"Driver check", call:"Pickup call",
     matched:"Ride status",
-    done:"Trip complete", report:"Report obstacle"
+    done:"Trip complete"
   };
   const picker=document.createElement("select");
   picker.className="demo-mode__screen";
@@ -547,7 +528,7 @@ function addScreenPicker(toolbar){
       sample.query=findPlaces(trip.query).length?trip.query:sample.place.name;
       sample.pickup=trip.pickup ?? sample.pickup;
       sample.shared=trip.shared;
-      if(trip.service==="Walk" && ["walking","done","report"].includes(screen)){
+      if(trip.service==="Walk" && ["walking","done"].includes(screen)){
         sample.service="Walk";
         sample.walking="destination";
       }else if(trip.service && trip.service!=="Walk"){
@@ -565,10 +546,9 @@ if (current !== "done") el("title").focus({preventScroll:true});
 
 // The map uses the selected journey's geometry, including off-campus walks.
 const campusScreens = ["search", "pickup", "review", "pending", "arrived", "confirm", "call"];
-const guidanceScreens = ["walking","report"];
 if (campusScreens.includes(current) ||
     (["destination", "transport"].includes(current) && trip.place?.demoWalk) ||
-    (guidanceScreens.includes(current) && (campusWalk() || pickupRoute() || cityWalk()))) {
+    (current==="walking" && (campusWalk() || pickupRoute() || cityWalk()))) {
   const mapScript = document.createElement("script");
   mapScript.src = new URL("assets/campus-map.js", rootUrl).href;
   document.head.append(mapScript);

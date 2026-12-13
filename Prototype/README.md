@@ -1,5 +1,7 @@
 # HanoiPath frontend
 
+All rider screens share a **390 × 844 CSS pixel** phone frame. Longer content scrolls inside it. On displays narrower than 390 px, the width fits the screen to keep controls reachable. The demo toolbar, map and presenter controls sit outside the phone.
+
 Open [HanoiPath](index.html) and use **Light**, **Dark** or **High contrast** in the demo toolbar to change only the phone preview. The page background, toolbar, presenter controls and external map stay light. New sessions without a saved preference start in high contrast. An explicit theme choice is remembered.
 
 Open **Preferences** using the gear icon at the top right of the phone. High contrast uses black and navy panels, white borders and yellow actions. Switching it off restores the previous theme. Automatic voice guidance and vibration start on. Turning speech off keeps manual replay, screen reader announcements and the TalkBack demo available. Turning vibration off also stops the simulated phone shake. Appearance and feedback preferences persist when storage is available. **Share my vision status** is private by default, applies only to the current ride and is set before submission. Close with **Done** or Escape.
@@ -62,17 +64,12 @@ Open a screen directly to review it with sample trip data. To test real selectio
 | 11b | [Pickup call](screens/11b-pickup-call.html) |
 | 15 | [Ride status](screens/15-pickup-confirmed.html) · On the way, Drop-off reached |
 | 18 | [Navigation complete](screens/18-trip-complete.html) for a direct walk |
-| 19 | [Report obstacle](screens/19-report-obstacle.html) |
 
 ## Ride status demo
 
 On 11, **Call driver** opens 11b. **End call** returns to waiting. Select **Driver confirms rider aboard** outside the phone to open 11a. The rider checks the booked name and plate. **No** returns to waiting with the same booking. **Yes** opens **On the way** on 15. **Replay ride details** reads the status, destination and entrance. The cinema estimates are simulated for the Trần Đại Nghĩa and Parabol routes.
 
 Select **Driver ends ride at drop-off** outside the phone. The rider hears the destination and entrance. **Finish trip** clears the ride and returns directly to search.
-
-## Report an obstacle
-
-On a pickup or direct walk, choose **Report obstacle**. Check the current landmark, then type or use **Speak** to insert editable sample text. **Cancel** returns to the same step. **Submit report** shows a simulated receipt with a detour when available. **Return to guidance** restores the current direction. A full camera blockage still requires a detour to proceed. The prototype sends no report to a server.
 
 ## Camera demo on the D9 to D8 walk
 

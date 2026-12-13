@@ -7,8 +7,6 @@
 | 3 | Meeting, verification and ride completion | 11, 11a, 11b, 15 | Call the driver if needed, answer the driver check after the driver confirms, then finish at drop-off. |
 | 4 | Booking and privacy | 06–07 | Check the three editable trip details. Set vision sharing in Preferences before booking. New trips start private. |
 
-**Reporting.** On either walk, use **Report obstacle** to open 19. Try cancelling, then submitting an edited voice sample. Check the landmark in the receipt and the return to 09.
-
 **Camera simulation.** Follow the [D9 to D8 walkthrough](README.md#camera-demo-on-the-d9-to-d8-walk). Simulate a partial obstruction and continue. Simulate a full blockage, dismiss with Escape and verify advancing is disabled. Take the alternative and finish at D8.
 
 **Pickup handoff (1 + 3).** On 09, **Confirm pickup arrival** opens 11. Use **Simulate driver arrival** on 09 to try a driver who arrives first. After meeting, select **Driver confirms rider aboard** outside the phone on 11.
@@ -30,7 +28,7 @@ Edit the matching HTML file in [screens/](screens/). Put a screen-specific style
 
 Keep a short review note with your change. Include the screen number, the rider’s difficulty, the requirement and lecture principle you used, and the result another teammate can test.
 
-> **Example — Screen 04.** H5 says a short walk can still have a blocked sidewalk. Lecture 11, slide 15, asks designers to prioritize information for the mobile context. Group each gate’s distance and sidewalk condition into one selectable row. To check it, focus the nearest gate and listen: the sidewalk status should finish before the rider chooses whether to activate the row or swipe to the next gate.
+> **Example — Screen 04.** Group the gate name, meeting side and walking distance in one selectable row. Focus the nearest gate and listen for all three details before choosing it or swiping to the next gate. Walking distance alone does not indicate whether a path is clear.
 
 ## Check before handoff
 

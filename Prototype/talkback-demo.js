@@ -241,8 +241,8 @@
   const vision = dialog.querySelector("#share-vision");
   function refreshVision(){
     const sent = ["pending","arrived","confirm","call","matched"].includes(current) ||
-      (["walking","report"].includes(current) && trip.walking === "pickup");
-    vision.disabled = sent || ["done","walking","report"].includes(current);
+      (current === "walking" && trip.walking === "pickup");
+    vision.disabled = sent || ["done","walking"].includes(current);
     vision.setAttribute("aria-checked",String(trip.shared));
     el("vision-hint").textContent = sent ? "Set when you requested this ride. A new ride starts private."
       : vision.disabled ? "Available when planning a ride."
@@ -308,9 +308,6 @@
   window.addEventListener("pageshow", restoreTheme);
   systemTheme.addEventListener("change", applyTheme);
   if (typeof addScreenPicker === "function") addScreenPicker(panel.querySelector(".demo-mode__row"));
-  new ResizeObserver(() => {
-    document.documentElement.style.setProperty("--demo-bar-height", panel.offsetHeight + "px");
-  }).observe(panel);
   const toggle = panel.querySelector('[role="switch"]');
   const guide = panel.querySelector("#gesture-guide");
   const help = panel.querySelector(".demo-mode__help");

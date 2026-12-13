@@ -120,7 +120,9 @@ button:active:not(:disabled) { filter: brightness(.93); }
 
 /* Desktop phone preview and presenter tools */
 .shell {
-  max-width: 430px;
+  --phone-width: 390px;
+  --phone-height: 844px;
+  max-width: calc(var(--phone-width) + 40px);
   margin: auto;
   padding: 24px 20px;
 }
@@ -134,9 +136,10 @@ button:active:not(:disabled) { filter: brightness(.93); }
 
 .phone {
   position: relative;
-  width: 100%;
-  min-height: min(844px, 100svh - var(--demo-bar-height, 64px) - 48px);
-  padding: 0 var(--pad) 22px;
+  width: var(--phone-width);
+  max-width: 100%;
+  height: var(--phone-height);
+  margin-inline: auto;
   color: var(--ink);
   background: var(--paper);
   border-radius: 32px;
@@ -146,7 +149,15 @@ button:active:not(:disabled) { filter: brightness(.93); }
   align-self: start;
 }
 
-.page { flex: 1; }
+/* Sheets stay anchored to the frame while the underlying page scrolls. */
+.phone:has(> .page) { overflow: clip; }
+.phone > .page { height: 100%; min-height: 0; }
+.phone:not(:has(> .page)), .phone > .page {
+  padding: 0 var(--pad) 22px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.phone > :not(.page), .page > * { flex-shrink: 0; }
 .demo-events {
   margin-top: 16px;
   padding: 16px;
@@ -198,7 +209,7 @@ button:active:not(:disabled) { filter: brightness(.93); }
   :root { scrollbar-gutter: stable; }
   .shell {
     display: grid;
-    grid-template-columns: 390px minmax(0, 1fr);
+    grid-template-columns: var(--phone-width) minmax(0, 1fr);
     max-width: 1040px;
     gap: 28px;
     align-items: start;
@@ -208,10 +219,12 @@ button:active:not(:disabled) { filter: brightness(.93); }
 }
 
 
-@media (max-width: 500px) {
+@media (max-width: 430px) {
   .shell { padding: 0; max-width: none; }
-  .phone { border-radius: 0; box-shadow: none; }
   .campus-panel, .shell > .demo-events { margin: 16px; }
+}
+@media (max-width: 390px) {
+  .phone { border-radius: 0; box-shadow: none; }
 }
 
 /* Shared rider controls */
@@ -225,13 +238,8 @@ button:active:not(:disabled) { filter: brightness(.93); }
   margin-inline: calc(-1 * var(--pad));
   padding: 12px var(--pad);
   border-bottom: 3px solid transparent;
-  border-radius: 32px 32px 0 0;
   background: var(--night);
   color: white;
-}
-
-@media (max-width: 500px) {
-  .top { border-radius: 0; }
 }
 
 .wordmark {
@@ -323,7 +331,7 @@ button:active:not(:disabled) { filter: brightness(.93); }
 #cards, #actions { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
 #actions { margin-top: auto; padding-top: 18px; }
 
-.action, .option, .field, .sharing-control, .summary-list, .ride-details {
+.action, .option, .sharing-control, .summary-list, .ride-details {
   color: var(--ink);
   background: var(--card);
   border: 2px solid var(--line);
@@ -364,25 +372,14 @@ button:active:not(:disabled) { filter: brightness(.93); }
 }
 #cancel-ride { color: var(--danger); }
 
-.field, .option, .box { display: block; padding: 13px 14px; }
-.field span, .place-label, .place-walk, .driver-label {
+.option, .box { display: block; padding: 13px 14px; }
+.place-label, .place-walk, .driver-label {
   display: block;
   color: var(--muted);
   font-weight: 600;
   font-size: 1.125rem;
 }
-.field textarea {
-  display: block;
-  width: 100%;
-  border: 0;
-  margin-top: 8px;
-  background: transparent;
-  padding: 5px 0;
-  resize: vertical;
-}
-.field:focus-within { outline: 3px solid var(--blue); outline-offset: 3px; }
-.field textarea:focus { outline: none; }
-input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
+input::placeholder { color: var(--muted); opacity: 1; }
 
 .origin svg, .transport-choice svg, .pickup-choice svg, #repeat-direction svg, .vehicle-tag svg, .call-contact svg, .call-actions svg, #end-call svg, #call-driver svg {
   width: 24px;
@@ -394,14 +391,13 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
   stroke-linejoin: round;
   flex: none;
 }
-#speak svg { width: 29px; height: 29px; flex: none; }
 #speak.listening { outline: 4px solid var(--blue); outline-offset: 3px; animation: listening 1.2s ease-in-out infinite; }
 @keyframes listening { 50% { outline-offset: 7px; } }
 
 /* Destination search */
 #search-page { gap: 0; }
 .skyline {
-  height: clamp(110px, 23svh, 198px);
+  height: 194px;
   margin-inline: calc(-1 * var(--pad));
   background: var(--wash) var(--lake) center 51% / cover;
 }
@@ -516,12 +512,9 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
   padding: 14px 13px;
 }
 .option[aria-current=true] { border-color: var(--blue); box-shadow: inset 0 0 0 1px var(--blue); }
-.walk-distance, .sidewalk-status { display: flex; align-items: center; gap: 6px; }
-.walk-distance { white-space: nowrap; }
+.walk-distance { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
 .pickup-choice svg { width: 21px; height: 21px; }
-.meeting-side, .sidewalk-status { grid-column: 1/-1; }
-.meeting-side { font-weight: 600; }
-.sidewalk-status { color: var(--muted); }
+.meeting-side { grid-column: 1/-1; font-weight: 600; }
 /* Preferences and ride review */
 .sharing-control {
   display: flex;
@@ -715,8 +708,6 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 }
 .warning-heading svg { width: 78px; height: 78px; stroke: currentColor; stroke-width: 6; fill: none; stroke-linecap: round; }
 .partial .warning-heading { background: #725000; }
-.receipt .warning-heading { background: var(--green); }
-.receipt .stop-icon, #blockage:not(.receipt) .receipt-icon { display: none; }
 .camera-label { font-weight: 700; margin-bottom: 6px; }
 #walk-events { order: -1; }
 #camera-demo { margin-top: 18px; border-top: 2px solid var(--rule); padding-top: 12px; }
@@ -726,20 +717,6 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 #camera-demo button:disabled { background: var(--wash); color: var(--muted); }
 #warning-text { text-align: left; }
 #route-option, #alternative-summary { color: var(--ink); font-weight: 600; text-align: left; margin: 0; }
-.report-location {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 16px;
-  border-radius: 16px;
-  background: var(--wash);
-}
-.report-location strong { display: block; font-size: 1.25rem; }
-.report-location svg { flex: none; width: 30px; height: 30px; fill: none; stroke: var(--blue); stroke-width: 2; }
-[data-screen=report] .field { border-width: 3px; }
-[data-screen=report] .field span { font-weight: 700; color: var(--ink); }
-.voice-record { background: var(--secondary); }
-.phone:has(#submit:disabled) .voice-record { background: var(--sun); color: var(--night); border-color: var(--night); }
 /* Pickup call and presenter panel */
 [data-screen=arrived] .demo-events, #call-events { order: -1; }
 .call-contact {
@@ -784,18 +761,6 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 #ride-icon.in-transit { background: var(--sun); box-shadow: none; }
 #ride-icon.in-transit svg { stroke: var(--night); transform: rotate(35deg); }
 #ride-message { margin: 8px 0 0; color: var(--muted); font-weight: 600; text-wrap: balance; }
-@media (max-height: 900px) {
-  body:not([data-stage=dropped]) .ride-heading {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: center;
-    gap: 8px 12px;
-    text-align: left;
-  }
-  body:not([data-stage=dropped]) .ride-heading .status-icon { width: 50px; height: 50px; margin: 0; }
-  body:not([data-stage=dropped]) .phone .ride-heading h1 { font-size: 2rem; margin: 0; }
-  #ride-message { grid-column: 1 / -1; margin: 0; }
-}
 #ride-status svg {
   width: 26px;
   height: 26px;
@@ -930,7 +895,6 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 [data-theme=contrast] .sharing-control[aria-checked=true] .switch-track::before { background: black; }
 [data-theme=contrast] .switch-track { background: black; }
 [data-theme=contrast] :is(.place-card,.plate-card,.plate-badge) { border-color: white; }
-[data-theme=contrast] .field::placeholder { color: white; }
 @media (prefers-reduced-motion: reduce) {
   .phone.vibrating, .status-pending, .popup, #speak.listening { animation: none; }
 }

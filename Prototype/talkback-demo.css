@@ -7,6 +7,11 @@
   border-bottom: 1px solid var(--rule);
   font: 16px/1.35 "Segoe UI", Arial, sans-serif;
 }
+/* Let a short laptop viewport scroll past the toolbar without covering the phone.
+   The TalkBack readout stays pinned during gesture practice. */
+@media (min-width: 800px) and (max-height: 959px) {
+  .demo-mode:has(.demo-mode__switch[aria-checked="false"]) { position: relative; }
+}
 .demo-mode__inner { max-width: 1240px; margin: auto; padding: 8px 16px; }
 .demo-mode__row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .demo-theme {
@@ -198,7 +203,4 @@
   outline: 3px solid var(--blue) !important; outline-offset: 2px;
   box-shadow: 0 0 0 7px var(--paper);
   scroll-margin-block: var(--demo-clearance, 120px) 14px;
-}
-@media(max-width:670px) {
-  .shell .phone { min-height: calc(100svh - var(--demo-bar-height, 61px)); }
 }

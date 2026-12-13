@@ -310,7 +310,7 @@
     place(163, 431, "D8");
     if(atPickup)caption.textContent="Rider at "+selected.landmark;
     else if (bypass) caption.textContent += " · Detour";
-    const inGuidance = guidanceScreens.includes(current);
+    const inGuidance = current === "walking";
     const index = inGuidance ? trip.walkStep || 0 : 0;
     const last = path ? path.length - 1 : 0;
     const originalApproach = selected?.alternative && !bypass && inGuidance;
