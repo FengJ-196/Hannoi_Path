@@ -7,8 +7,8 @@
   border-bottom: 1px solid var(--rule);
   font: 16px/1.35 "Segoe UI", Arial, sans-serif;
 }
-.demo-mode__inner { max-width: 1040px; margin: auto; padding: 8px 16px; }
-.demo-mode__row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.demo-mode__inner { max-width: 1240px; margin: auto; padding: 8px 16px; }
+.demo-mode__row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .demo-theme {
   display: flex;
   border: 1px solid var(--line);
@@ -70,9 +70,110 @@
   .demo-mode__screen { flex-basis: 100%; }
   .demo-theme { order: -1; }
   .demo-theme span { min-width: 60px; padding: 0 6px; }
-  .demo-mode__help { order: -1; }
+  .demo-theme { width: 100%; }
+  .demo-theme label { flex: 1 0 auto; }
 }
 .demo-mode button { cursor: pointer; min-height: 44px; font: inherit; }
+/* Native modal dialogs render in the top layer, outside the phone's filter. */
+.phone, .phone dialog:modal { filter: var(--vision-filter, none); }
+.phone[data-vision-field] { isolation: isolate; }
+.phone[data-vision-field="tunnel"] {
+  --field-stops: transparent 0%, transparent 65%, rgba(0,0,0,.56) 88%, #000 112%;
+}
+.phone[data-vision-field="central"] {
+  --field-stops: #17181b 0%, #17181b 53%, rgba(23,24,27,.82) 74%, transparent 115%;
+}
+.phone[data-vision-field]::before,
+.phone[data-vision-field] dialog:modal::before {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  border-radius: inherit;
+  transform: translateY(var(--field-scroll, 0px));
+  background: radial-gradient(circle var(--field-radius, 125px) at var(--field-x, 50%) var(--field-y, 50%), var(--field-stops));
+}
+.vision-preview {
+  display: flex;
+  position: relative;
+  width: 286px;
+  max-width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--ink);
+  background: var(--card);
+}
+.vision-preview button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  padding: 0;
+  background: transparent;
+}
+.vision-preview #vision-toggle {
+  flex: 1;
+  gap: 6px;
+  font-size: 15px;
+  font-weight: 600;
+  border-radius: 11px 0 0 11px;
+}
+.vision-preview svg { flex: none; }
+.vision-preview #vision-options {
+  width: 44px;
+  border-left: 1px solid var(--line);
+  border-radius: 0 11px 11px 0;
+}
+.vision-preview button:hover, .vision-preview button[aria-expanded=true] { background: var(--wash); }
+#vision-toggle[aria-pressed=true] { background: var(--night); color: white; }
+#vision-toggle[aria-pressed=true] svg { color: var(--sun); }
+#vision-options[aria-expanded=true] svg { transform: rotate(180deg); }
+#vision-settings {
+  position: absolute;
+  z-index: 1;
+  top: calc(100% + 7px);
+  right: 0;
+  width: 100%;
+  max-height: min(75svh, 370px);
+  overflow: auto;
+  padding: 16px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 8px 24px #0b173628;
+}
+#vision-settings label { display: flex; justify-content: space-between; font-weight: 700; }
+#vision-settings select {
+  width: 100%;
+  min-height: 44px;
+  padding: 6px;
+  margin: 6px 0 14px;
+  color: inherit;
+  background: white;
+  font: inherit;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+#vision-strength { width: 100%; min-height: 40px; margin: 0; accent-color: var(--blue); }
+#vision-settings p { font-size: 14px; color: var(--muted); margin: 4px 0 0; }
+#vision-settings #vision-field-help { color: var(--blue); margin-bottom: 10px; }
+@media (min-width: 1200px) {
+  .demo-mode__inner { font-size: 15px; }
+  .demo-theme span { min-width: 66px; }
+  .demo-mode__screen { flex: 1 1 230px; max-width: 286px; }
+}
+@media (max-width: 1199px) {
+  .demo-mode__inner { max-width: 960px; }
+  .demo-mode__screen { margin-left: 0; flex: 1 1 300px; }
+  .vision-preview { order: 1; }
+}
+@media (max-width: 600px) {
+  .vision-preview { width: 100%; }
+}
+@media (max-width: 360px) {
+  .demo-mode__switch::before { display: none; }
+}
 .demo-mode__switch {
   display: inline-flex; align-items: center; gap: 10px; padding: 5px 12px;
   border: 1px solid var(--line); border-radius: 24px; color: var(--ink); background: var(--card);

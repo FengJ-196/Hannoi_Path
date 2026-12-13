@@ -25,7 +25,7 @@
         </div>
         <canvas id="route-preview" width="680" height="310" aria-hidden="true" hidden></canvas>
       </div>
-      <div class="box" id="alternative-summary" hidden></div>
+      <p id="alternative-summary" hidden></p>
       <span id="alternative-details" hidden></span>
     </div>
     <div id="actions">
@@ -45,7 +45,7 @@
       <button class="action primary" id="arrive-button" aria-describedby="arrive-help" hidden>Finish navigation</button>
     </div>
     <p class="sr" id="pause-help">Stops spoken cues and keeps your place on the route.</p>
-    <p class="sr" id="report-help">Opens the report form. Guidance stays paused.</p>
+    <p class="sr" id="report-help">Describe an obstacle at your current location. Cancel to return to this step.</p>
     <p class="sr" id="arrive-help">Confirms you recognize the entrance and ends walking guidance.</p>
     </div>
     <div class="popup-backdrop" id="blockage" hidden>
@@ -53,25 +53,33 @@
         <header class="warning-heading">
           <svg viewBox="0 0 80 80" aria-hidden="true">
             <path class="stop-icon" d="M25 5H55L75 25V55L55 75H25L5 55V25ZM40 22V44M40 57v1"/>
-            <path class="received-icon" d="M40 5a35 35 0 1 0 0 70a35 35 0 1 0 0-70M23 40l12 12 22-24"/>
+            <path class="receipt-icon" d="M40 5a35 35 0 1 0 0 70a35 35 0 1 0 0-70M23 40l12 12 22-24"/>
           </svg>
-          <h1 id="warning-title" tabindex="-1" aria-describedby="warning-text route-option"></h1>
+          <div class="camera-label" id="camera-label">Camera demo</div>
+          <h1 id="warning-title" tabindex="-1" aria-describedby="camera-label warning-text route-option"></h1>
         </header>
         <p id="warning-text"></p>
         <p id="route-option"></p>
         <button class="action primary" id="take-detour" aria-describedby="route-details">Use alternative path</button>
         <span class="sr" id="route-details" hidden></span>
-        <button class="action" id="continue-original" aria-describedby="continue-help" hidden>Continue on current route</button>
-        <button class="action soft" id="stay-paused">Stay paused</button>
+        <button class="action" id="continue-original" hidden>Continue on current route</button>
+        <button class="action" id="return-guidance" hidden>Return to guidance</button>
       </section>
     </div>
   </main>
-  <span id="continue-help" hidden>Guidance will pause at the reported spot. You can switch paths before then.</span>
   <aside class="demo-events" id="walk-events" aria-label="Walking demo controls">
     <h2>Simulate movement</h2>
     <button class="action soft" id="sim-approach">Approach next point</button>
     <button class="action soft" id="sim-advance">Reached next point</button>
-    <button class="action soft" id="outside-report" hidden>Volunteer reports blocked path</button>
+    <div id="camera-demo" hidden>
+      <label for="camera-scene">Camera demo · D9 to D8</label>
+      <select id="camera-scene">
+        <option value="partial">Box at the edge of the path</option>
+        <option value="full">Materials across the whole path</option>
+      </select>
+      <button class="action" id="detect-obstacle">Simulate camera detection</button>
+      <p>Staged examples only. No camera access.</p>
+    </div>
     <button class="action" id="simulate-arrival" hidden>Simulate driver arrival</button>
   </aside>
 </div>
@@ -96,7 +104,7 @@ function paintDirectionIcon(icon){
 function updatePauseState(step){
   const blocked = isPathBlocked();
   const paused = trip.pauseReason === "manual";
-  const stopped = blocked || paused || canContinueOriginal();
+  const stopped = !!trip.pauseReason;
   const label = paused ? "Resume" : "Pause";
   pauseToggle.hidden = blocked;
   pauseToggle.classList.toggle("primary", paused);
@@ -108,14 +116,14 @@ function updatePauseState(step){
     ? "Continue from this step and hear your location and next instruction."
     : "Stops spoken cues and keeps your place on the route.";
   approachBtn.disabled = stopped || trip.approaching;
-  nextBtn.disabled = el("outside-report").disabled = stopped;
+  nextBtn.disabled = stopped;
+  el("camera-scene").disabled = el("detect-obstacle").disabled = stopped;
   arrive.disabled = stopped;
   const repeat = el("repeat-direction");
   repeat.dataset.say = blocked ? "obstruction" : "cue";
   repeat.setAttribute("aria-label", blocked ? "Repeat warning" : step.arrival ? "Repeat landmark" : "Repeat direction");
   el("repeat-label").textContent = blocked ? "Repeat warning" : "Repeat";
   el("end-navigation").hidden = !blocked;
-  document.querySelector('[data-action="report"]').hidden = blocked;
   if (blocked || paused) {
     const message = blocked ? values.obstruction() : step.landmark + ". " + values.cue();
     el("direction-label").textContent = "Guidance paused";
@@ -126,7 +134,7 @@ function updatePauseState(step){
   }
 }
 pauseToggle.onclick = () => {
-  if (isPathBlocked() || blockedAlertPending) return;
+  if (isPathBlocked()) return;
   const resuming = trip.pauseReason === "manual";
   trip.pauseReason = resuming ? "" : "manual";
   refreshWalk();
@@ -146,8 +154,8 @@ function refreshWalk(){
   el("direction-label").textContent = step.metres ? maneuver + " · " + step.metres + "\u00a0m" : maneuver;
   if (trip.approaching) {
     const next = walkSteps()[trip.walkStep + 1];
-    el("direction-label").textContent = step.reportable ? "Obstacle ahead" : "Approaching";
-    paintDirectionIcon(step.reportable ? "●" : next.icon);
+    el("direction-label").textContent = "Approaching";
+    paintDirectionIcon(next.icon);
   } else {
     paintDirectionIcon(step.icon);
   }
@@ -159,11 +167,10 @@ function refreshWalk(){
     ? (campusWalk() || pickupRoute()).detourLabel
     : "No known pedestrian detour. Guidance will stay paused.";
   el("alternative-summary").hidden = !isPathBlocked();
-  el("outside-report").hidden = !campusWalk() || trip.detour || trip.followingOriginal || last || isPathBlocked();
+  el("camera-demo").hidden = !campusWalk() || trip.detour || last || trip.walkStep > 2;
   updatePauseState(step);
   approachBtn.hidden=last;
   nextBtn.hidden=last;
-  nextBtn.textContent=step.reportable && !trip.detour ? "Reached "+step.landmark : "Reached next point";
   if (step.arrival && trip.walking === "pickup") {
     arrive.textContent="Confirm pickup arrival";
     el("arrive-help").textContent="Confirm you recognize the pickup point and let the driver know you are there.";
@@ -186,7 +193,15 @@ approachBtn.onclick=()=>{
   speak(values.cue());
 };
 nextBtn.onclick=()=>{ advanceWalkStep(); refreshWalk(); };
-el("outside-report").onclick = () => alertBlocked();
+// Presenter-controlled fixtures only. No image capture or real path assessment.
+el("detect-obstacle").onclick = () => {
+  if (trip.pauseReason || el("camera-demo").hidden) return;
+  trip.cameraFinding = el("camera-scene").value;
+  trip.pauseReason = trip.cameraFinding === "full" ? "blocked" : "assessment";
+  remember();
+  playBlockedAlert();
+  showWarning();
+};
 function announceGuidance(message) {
   refreshWalk();
   if (window.hanoiGestures?.enabled) {
@@ -211,18 +226,26 @@ const warning = el("blockage");
 let warningTimer;
 function showWarning(){
   refreshWalk();
-  const reported = trip.blockageNotice === "reported";
-  warning.classList.toggle("reported", reported);
-  const available = Boolean(alternativeDescription());
-  const advanceReport = canContinueOriginal();
-  el("warning-title").textContent = reported ? "Report received" : advanceReport ? "Obstacle reported ahead" : "Sidewalk blocked ahead";
-  el("warning-text").textContent = reported ? "Guidance paused at " + reportLocation() + "." : values.obstruction();
-  if (advanceReport) el("warning-text").textContent += " Guidance will pause at the reported spot.";
-  el("route-option").textContent = el("alternative-summary").textContent;
-  el("route-details").textContent = alternativeDescription();
-  el("take-detour").hidden = !available;
-  el("continue-original").hidden = !advanceReport;
-  el("stay-paused").hidden = advanceReport;
+  const blocked = isPathBlocked();
+  const receipt = trip.reportReceived;
+  const partial = !receipt && !blocked;
+  const alternative = alternativeDescription();
+  warning.classList.toggle("partial", partial);
+  warning.classList.toggle("receipt", !!receipt);
+  el("camera-label").textContent = receipt ? "Report demo" : "Camera demo";
+  el("warning-title").textContent = receipt ? "Report received" : blocked ? "Path blocked" : "Space to pass";
+  el("warning-text").textContent = receipt ? "Guidance paused at " + reportLocation() + "." : cameraMessage();
+  el("route-option").textContent = !alternative ? "" : campusWalk()
+    ? "The alternative route to D8 goes via Hồ Tiền."
+    : "The alternative route to " + pickup().name + " goes via the courtyard.";
+  el("route-option").hidden = !alternative;
+  el("route-details").textContent = alternative;
+  el("take-detour").hidden = !alternative;
+  el("take-detour").classList.toggle("primary", !partial);
+  el("continue-original").classList.toggle("primary", partial);
+  el("continue-original").hidden = !partial;
+  el("return-guidance").hidden = !receipt;
+  el("return-guidance").classList.toggle("primary", !alternative);
   el("guidance").inert = true;
   el("guidance").setAttribute("aria-hidden","true");
   warning.hidden = false;
@@ -233,9 +256,9 @@ function showWarning(){
     if (warning.hidden) return;
     el("warning-title").focus();
     if (!window.hanoiGestures?.enabled) {
-      speak([el("warning-title"),el("warning-text"),el("route-option")].map(node=>node.textContent).join(". "));
+      speak([el("camera-label"),el("warning-title"),el("warning-text"),el("route-option")].map(node=>node.textContent).join(". "));
     }
-  }, reported ? 0 : 400);
+  }, receipt ? 0 : 400);
 }
 function closeWarning(choice){
   if (warning.hidden) return;
@@ -243,14 +266,17 @@ function closeWarning(choice){
   warning.hidden = true;
   el("guidance").inert = false;
   el("guidance").removeAttribute("aria-hidden");
-  trip.blockageNotice = "";
+  trip.cameraFinding = "";
+  trip.reportReceived = false;
   if (choice === "detour") useAlternative();
-  else if (canContinueOriginal()) {
-    // Dismissing an advance report keeps the current route, including Back and Escape.
+  else if (isPathBlocked()) announceGuidance("Guidance paused. " + cameraMessage());
+  else if (choice === "continue") {
     trip.pauseReason = "";
-    trip.followingOriginal = true;
     announceGuidance("Continuing on the current route. " + values.cue());
-  } else announceGuidance("Guidance paused. " + values.obstruction());
+  } else {
+    trip.pauseReason = "manual";
+    announceGuidance("Guidance paused.");
+  }
   remember();
 }
 let warningChoice = null;
@@ -260,7 +286,8 @@ function dismissWarning(choice){
   history.back();
 }
 el("take-detour").onclick = () => dismissWarning("detour");
-el("continue-original").onclick = el("stay-paused").onclick = () => dismissWarning("dismiss");
+el("continue-original").onclick = () => dismissWarning("continue");
+el("return-guidance").onclick = () => dismissWarning("dismiss");
 window.addEventListener("popstate", () => {
   closeWarning(warningChoice);
   warningChoice = null;
@@ -278,10 +305,10 @@ document.addEventListener("keydown", event => {
     buttons[next].focus();
   }
 });
-document.addEventListener("path-blocked", showWarning);
+
 refreshWalk();
 window.addEventListener("load", () => {
-  if (trip.blockageNotice) return showWarning();
+  if (trip.cameraFinding || trip.reportReceived) return showWarning();
   if (!window.hanoiGestures?.enabled) speak(el("walk-now").textContent);
 });
 </script>

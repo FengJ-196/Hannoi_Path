@@ -12,12 +12,11 @@
   <main class="phone" aria-label="HanoiPath rider prototype">
     <div class="top" id="top"></div>
     <header class="pickup-status">
-    <div class="status-icon status-arrival" id="vehicle-icon" aria-hidden="true">
-      <svg viewBox="0 0 24 24"><path d="M5 17h14v-5l-2-5H7l-2 5v5Z"/><circle cx="7.5" cy="17" r="1.8"/><circle cx="16.5" cy="17" r="1.8"/><path d="M5 12h14"/></svg>
-    </div>
-    <h1 id="title" tabindex="-1" class="status-title" aria-describedby="arrival-sr">Waiting for driver</h1>
+      <div class="status-icon status-arrival" id="status-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M5 17h14v-5l-2-5H7l-2 5v5Z"/><circle cx="7.5" cy="17" r="1.8"/><circle cx="16.5" cy="17" r="1.8"/><path d="M5 12h14"/></svg>
+      </div>
+      <h1 id="title" tabindex="-1" class="status-title">Waiting for driver</h1>
     </header>
-    <p class="sr" id="arrival-sr"></p>
     <div id="cards">
       <div class="wf box plate-card">
         <span class="driver-label">Booked driver<span class="sr">: </span></span>
@@ -25,157 +24,39 @@
         <span class="vehicle-type"><span data-text="vehicleType"></span><span class="sr">, plate </span></span>
         <span class="plate-badge" data-text="plate"></span>
       </div>
-      <p class="wf box" id="pickup-message" hidden></p>
     </div>
     <div id="actions">
-      <button class="action soft" id="replay-driver" data-say="driverAndVehicle">Replay ride details</button>
-      <button class="action primary" id="call-driver" data-action="call">Call driver</button>
-      <button class="action primary" id="verify-driver" aria-describedby="verify-hint" hidden>Name and plate match</button>
-      <span class="sr" id="verify-hint">Confirm the driver’s spoken name and full plate match your booking.</span>
-      <button class="action danger" id="wrong-vehicle" aria-describedby="reject-hint" hidden>Wrong vehicle</button>
-      <span class="sr" id="reject-hint">Reject this vehicle and keep your booking active.</span>
-      <button class="action" id="cancel-ride">Cancel ride</button>
-      <button class="action primary" id="keep-ride" hidden>Keep ride</button>
-      <button class="action danger" id="confirm-cancel" hidden>Yes, cancel ride</button>
+      <button class="action" id="call-driver">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h4l2 5-2.5 1.5a12 12 0 0 0 6 6L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 2 5a2 2 0 0 1 2-2Z"/></svg>
+        Call driver
+      </button>
     </div>
-    <dialog id="vehicle-rejection" role="alertdialog" aria-labelledby="reject-title" aria-describedby="reject-message">
-      <h2 id="reject-title" tabindex="-1" autofocus aria-describedby="reject-message">Vehicle rejected</h2>
-      <p id="reject-message"></p>
-      <button class="action primary" id="call-booked">Call booked driver</button>
-      <button class="action" id="retry-check">Check another vehicle</button>
-      <button class="action danger" id="rebook">Cancel and rebook</button>
-      <button class="action primary" id="keep-booking" hidden>Keep current booking</button>
-      <button class="action danger" id="confirm-rebook" hidden>Yes, cancel and review</button>
-    </dialog>
   </main>
   <aside class="demo-events" aria-label="Driver demo controls">
     <h2>Driver view</h2>
-    <div class="driver-meta">
-      <div><b>Passenger:</b> Lan · To <span data-text="destination"></span></div>
-      <div><b>Rider waiting at:</b> <span data-text="meetingSpot"></span></div>
-      <div><b>Pickup instructions:</b> <span data-text="driverViewNote"></span></div>
-      <div id="driver-disclosure" hidden>Passenger has shared a visual impairment for this ride.</div>
-    </div>
-    <button class="action primary" id="simulate-arrival" hidden>Simulate driver arrival</button>
-    <button class="action" id="driver-calls">Driver calls rider</button>
-    <button class="action primary" id="driver-match" hidden>Driver confirms passenger</button>
-    <button class="action" id="driver-mismatch" hidden>Passenger details don’t match</button>
+    <p id="driver-disclosure" hidden>Passenger has shared a visual impairment for this ride.</p>
+    <button class="action primary" id="driver-confirm">Driver confirms rider aboard</button>
   </aside>
 </div>
 <div id="status" class="sr" role="status"></div>
 <script src="../assets/trip.js"></script>
 <script>
-el("driver-disclosure").hidden = !trip.shared;
+el("driver-disclosure").hidden=!trip.shared;
 if(trip.service==="Motorbike taxi"){
-  el("vehicle-icon").innerHTML='<svg viewBox="0 0 24 24"><circle cx="6.5" cy="17" r="2.8"/><circle cx="17.5" cy="17" r="2.8"/><path d="M9.3 17h4.2l2-6h-4l-1.5 3H8l-1.5 3M13.5 11l-1-3H10M15.5 11h2.5l1.5 3"/></svg>';
+  el("status-icon").innerHTML='<svg viewBox="0 0 24 24"><circle cx="6.5" cy="17" r="2.8"/><circle cx="17.5" cy="17" r="2.8"/><path d="M9.3 17h4.2l2-6h-4l-1.5 3H8l-1.5 3M13.5 11l-1-3H10M15.5 11h2.5l1.5 3"/></svg>';
 }
-let cancelling=false;
-function renderPickup(){
-  const arrived=trip.driverArrived;
-  const checking=trip.riderOK;
-  let title=arrived?"Driver has arrived":"Waiting for driver";
-  let note="";
-  if(trip.meetingAgreed)title="Driver coming to you";
-  if(trip.passengerMismatch)note="Passenger details didn’t match. Pickup is unconfirmed.";
-  if(checking)title="Waiting for driver confirmation";
-  if(cancelling){
-    title="Cancel this ride?";
-    note="This will end your booking with "+values.driverName()+".";
-  }
-  el("title").textContent=title;
-  document.title=title+" · HanoiPath";
-  el("pickup-message").hidden=!note;
-  el("pickup-message").textContent=note;
-  el("arrival-sr").textContent=note || values.driverAndVehicle();
-  el("replay-driver").hidden=el("call-driver").hidden=cancelling;
-  el("verify-driver").hidden=!arrived||checking||cancelling;
-  el("wrong-vehicle").hidden=!arrived||cancelling;
-  el("call-driver").textContent=trip.meetingAgreed?"Call driver again":"Call driver";
-  el("call-driver").classList.toggle("primary",!arrived||checking);
-  el("cancel-ride").hidden=cancelling;
-  el("keep-ride").hidden=el("confirm-cancel").hidden=!cancelling;
-  el("driver-match").hidden=el("driver-mismatch").hidden=!checking||cancelling;
-  el("driver-calls").disabled=el("simulate-arrival").disabled=cancelling;
-}
-function updatePickup(){
-  renderPickup();
+el("driver-confirm").onclick=()=>{
+  trip.driverArrived=trip.driverOK=true;
   remember();
-  el("title").focus({preventScroll:true});
-  notifyScreen();
-}
-el("verify-driver").onclick=()=>{
-  trip.riderOK=true;
-  trip.meetingAgreed=trip.passengerMismatch=false;
-  updatePickup();
+  playCue("success");
+  notifyTransition("confirm",[523,659]);
 };
-el("driver-match").onclick=()=>{
-  if(!trip.riderOK||cancelling)return;
-  trip.driverOK=true;
-  notifyTransition("matched",[523,659],true);
+el("call-driver").onclick=()=>{
+  trip.callFrom=current;
+  trip.incomingCall=false;
+  notifyTransition("call",[440,554]);
 };
-el("driver-mismatch").onclick=()=>{
-  trip.driverOK=trip.riderOK=false;
-  trip.passengerMismatch=true;
-  updatePickup();
-};
-const rejection=el("vehicle-rejection");
-function showRejection(confirming=false){
-  el("reject-title").textContent=confirming?"Cancel this ride?":"Vehicle rejected";
-  el("reject-message").textContent=confirming
-    ? "This ends your booking with "+values.driverName()+". Review the details before booking another ride."
-    : "Your booking is still active. Check the driver’s name and full plate before boarding.";
-  el("call-booked").hidden=el("retry-check").hidden=el("rebook").hidden=confirming;
-  el("keep-booking").hidden=el("confirm-rebook").hidden=!confirming;
-  if (!rejection.open) openPhoneDialog(rejection);
-  const heading=el("reject-title");
-  heading.focus();
-  if (window.hanoiGestures?.enabled) {
-    if (!heading.classList.contains("gesture-focus")) notifyScreen();
-  } else speak(heading.textContent+" "+el("reject-message").textContent);
-}
-el("wrong-vehicle").onclick=()=>{
-  trip.riderOK=trip.driverOK=trip.meetingAgreed=trip.passengerMismatch=false;
-  renderPickup();
-  remember();
-  showRejection();
-};
-el("call-booked").onclick=()=>{
-  rejection.close();
-  sharedActions.call();
-};
-el("retry-check").onclick=()=>{
-  rejection.close();
-  updatePickup();
-  if(!window.hanoiGestures?.enabled) speak(values.driverAndVehicle());
-};
-el("rebook").onclick=()=>showRejection(true);
-el("keep-booking").onclick=()=>showRejection();
-rejection.oncancel=event=>{
-  if (!el("confirm-rebook").hidden) {
-    event.preventDefault();
-    showRejection();
-  }
-};
-el("confirm-rebook").onclick=()=>{
-  // Copy only the editable itinerary. A new ride starts private and unverified.
-  const {query,place,service,pickup,note}=trip;
-  const draft={...newTrip(),query,place,service,pickup,note,rebookAt:pickup,
-    nextSampleDriver:!trip.replacement};
-  navigate("review",[],draft,null);
-};
-el("cancel-ride").onclick=()=>{cancelling=true;updatePickup();};
-el("keep-ride").onclick=()=>{cancelling=false;updatePickup();};
-el("confirm-cancel").onclick=()=>navigate("search",[],newTrip(),null);
-renderPickup();
-setupDriverArrival(updatePickup);
-if(trip.vibrate){
-  delete trip.vibrate;remember();showVibration();
-}
-el("driver-calls").onclick=()=>{
-  trip.callFrom="arrived";
-  trip.incomingCall=true;
-  notifyTransition("call",[659,784,659]);
-};
+if(!window.hanoiGestures?.enabled) window.addEventListener("load",()=>speak(el("title").textContent));
 </script>
 <script src="../talkback-demo.js"></script>
 </body>

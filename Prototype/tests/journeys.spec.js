@@ -28,6 +28,8 @@ test('The theme changes only the phone and persists across screens', async ({ pa
     await expect(page.locator('.campus-map canvas')).toHaveCSS('filter', 'none');
   }
   await page.emulateMedia({ colorScheme: 'dark' });
+  await expect(phone).toHaveAttribute('data-theme','contrast');
+  await dark.check();
   await expect(dark).toBeChecked();
   await expect(phone).toHaveCSS('background-color', 'rgb(16, 31, 61)');
   await expect(phone).toHaveCSS('color', 'rgb(255, 255, 255)');
@@ -37,7 +39,7 @@ test('The theme changes only the phone and persists across screens', async ({ pa
   await expect(phone).toHaveCSS('color', 'rgb(11, 23, 54)');
   await checkWorkspace();
   await expect(page.locator('#destination-query')).toHaveValue('D8');
-  await page.locator('#search').click();
+  await page.locator('#destination-query').press('Enter');
   await expect(page.locator('#result')).toBeVisible();
   await expect(light).toBeChecked();
   await expect(phone).toHaveCSS('background-color', 'rgb(255, 255, 255)');
@@ -47,6 +49,99 @@ test('The theme changes only the phone and persists across screens', async ({ pa
   await expect(dark).toBeChecked();
   await expect(phone).toHaveCSS('background-color', 'rgb(16, 31, 61)');
   await expect(page.locator('.campus-map canvas')).toHaveCSS('filter', 'none');
+});
+
+test('Vision preview changes only the phone and preserves the current ride and theme', async ({page}) => {
+  const toggle = page.getByRole('button', {name:'Emulate vision deficiencies'});
+  const phone = page.locator('.phone');
+  const field = page.locator('#destination-query');
+  await field.fill('D8');
+  await expect(toggle).toHaveAttribute('aria-pressed','false');
+  await toggle.click();
+  await expect(phone).toHaveCSS('filter','blur(2.5px)');
+  for(const selector of ['.demo-mode','.demo-events','.campus-map']) {
+    await expect(page.locator(selector)).toHaveCSS('filter','none');
+  }
+  await page.locator('#preferences-button').click();
+  await expect(page.locator('#preferences')).toHaveCSS('filter','blur(2.5px)');
+  await expect(page.locator('#share-vision')).toHaveAttribute('aria-checked','false');
+  await page.locator('#preferences-done').click();
+  await page.getByRole('radio',{name:'Dark'}).check();
+  await expect(field).toHaveValue('D8');
+  await field.press('Enter');
+  await expect(page.locator('#result')).toContainText('D8');
+  await expect(phone).toHaveCSS('filter','blur(2.5px)');
+  await toggle.click();
+  await expect(phone).toHaveCSS('filter','none');
+  await expect(phone).toHaveAttribute('data-theme','dark');
+});
+
+test('Vision settings support keyboard adjustment, dismissal and restoring the last effect', async ({page}) => {
+  const options = page.getByRole('button',{name:'Vision preview settings'});
+  const toggle = page.locator('#vision-toggle');
+  const phone = page.locator('.phone');
+  await options.click();
+  await page.locator('#vision-effect').selectOption('combined');
+  await page.locator('#vision-strength').press('Home');
+  await expect(phone).toHaveCSS('filter','blur(0.5px) contrast(0.92)');
+  await page.keyboard.press('Escape');
+  await expect(options).toBeFocused();
+  await expect(options).toHaveAttribute('aria-expanded','false');
+  await options.click();
+  await page.locator('#vision-effect').selectOption('contrast');
+  await expect(phone).toHaveCSS('filter','contrast(0.92)');
+  await page.locator('#vision-effect').selectOption('grayscale');
+  await expect(page.locator('#vision-strength')).toBeDisabled();
+  await expect(phone).toHaveCSS('filter','grayscale(1)');
+  await toggle.click();
+  await expect(phone).toHaveCSS('filter','none');
+  await page.reload();
+  await expect(toggle).toHaveAttribute('aria-pressed','false');
+  await toggle.click();
+  await expect(phone).toHaveCSS('filter','grayscale(1)');
+});
+
+test('Color blindness presets affect the phone and its dialogs independently of the theme', async ({page}) => {
+  await page.locator('#vision-options').click();
+  const effect = page.locator('#vision-effect');
+  for (const mode of ['protanopia','deuteranopia','tritanopia']) {
+    await effect.selectOption(mode);
+    await expect(page.locator('.phone')).toHaveCSS('filter',new RegExp('#vision-' + mode));
+    await expect(page.locator('#vision-strength')).toBeDisabled();
+    await expect(page.locator('.campus-map')).toHaveCSS('filter','none');
+  }
+  // On a phone the expanded settings cover the Preferences button.
+  await page.locator('#vision-options').click();
+  await page.locator('#preferences-button').click();
+  await expect(page.locator('#preferences')).toHaveCSS('filter',/#vision-tritanopia/);
+  await page.keyboard.press('Escape');
+  await page.locator('#vision-toggle').click();
+  await expect(page.locator('.phone')).toHaveCSS('filter','none');
+});
+
+test('Field previews track the pointer without intercepting rider controls', async ({page}) => {
+  await page.setViewportSize({width:1280,height:960});
+  const phone = page.locator('.phone');
+  const mask = property => phone.evaluate((node, prop) => getComputedStyle(node,'::before').getPropertyValue(prop), property);
+  await page.locator('#vision-options').click();
+  await page.locator('#vision-effect').selectOption('tunnel');
+  await expect.poll(()=>mask('background-image')).toContain('radial-gradient');
+  expect(await mask('pointer-events')).toBe('none');
+  await expect.poll(()=>mask('--field-radius')).toMatch(/px$/);
+  const initialRadius = parseFloat(await mask('--field-radius'));
+  await page.locator('#vision-strength').press('End');
+  await expect.poll(async()=>parseFloat(await mask('--field-radius'))).toBeLessThan(initialRadius);
+  await page.locator('#vision-effect').selectOption('central');
+  await expect(phone).toHaveAttribute('data-vision-field','central');
+  await expect(phone).toHaveCSS('filter','none');
+  await page.locator('#vision-options').click();
+  await phone.hover({position:{x:65,y:200}});
+  await expect.poll(()=>mask('--field-x')).toBe('65px');
+  await page.locator('#recent-place').click();
+  await expect(page.locator('#result')).toContainText('D8');
+  await expect(phone).toHaveAttribute('data-vision-field','central');
+  await page.locator('#vision-toggle').click();
+  await expect.poll(()=>mask('background-image')).toBe('none');
 });
 
 test('Preferences keep the previous theme, voice and vibration choices across the D8 shortcut', async ({page}) => {
@@ -79,7 +174,7 @@ test('Preferences keep the previous theme, voice and vibration choices across th
   expect(await page.evaluate(()=>window.spoken)).toEqual([]);
   await page.locator('#repeat-direction').click();
   expect(await page.evaluate(()=>window.spoken[0])).toContain('Turn left');
-  await page.locator('#outside-report').click();
+  await page.locator('#detect-obstacle').click();
   expect(await page.evaluate(()=>window.pulses)).toEqual([]);
   await page.locator('#continue-original').click();
   await prefs.click();
@@ -92,6 +187,9 @@ test('Preferences keep the previous theme, voice and vibration choices across th
   await page.locator('#sim-advance').click();
   expect(await page.evaluate(()=>window.spoken.at(-1))).toContain('Turn right');
   await page.locator('#sim-advance').click();
+  await expect(page.locator('#walk-now')).toContainText('south shore');
+  await page.locator('#sim-advance').click();
+  await expect(page.locator('#arrive-button')).toBeVisible();
   expect(await page.evaluate(()=>window.pulses)).toHaveLength(1);
 });
 
@@ -104,11 +202,86 @@ test('TalkBack can open, change and leave Preferences without moving into the ba
   await expect(page.locator('#preferences')).toBeVisible();
   await page.keyboard.press('ArrowRight');
   await page.keyboard.press('Enter');
-  await expect(page.locator('.demo-mode__readout')).toContainText('High contrast. switch. on');
-  for(let i=0;i<4;i++)await page.keyboard.press('ArrowRight');
+  await expect(page.locator('.demo-mode__readout')).toContainText('High contrast. switch. off');
+  for(let i=0;i<3;i++)await page.keyboard.press('ArrowRight');
+  await expect(page.locator('.demo-mode__readout')).toContainText('Share my vision status. switch. off');
+  await page.keyboard.press('ArrowRight');
+  await expect(page.locator('.demo-mode__readout')).toContainText('Search microphone position. Left-handed. radio. selected');
+  await page.keyboard.press('ArrowRight');
+  await expect(page.locator('.demo-mode__readout')).toContainText('Right-handed. radio. unselected');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.demo-mode__readout')).toContainText('Right-handed. radio. selected');
+  await page.keyboard.press('ArrowRight');
   await expect(page.locator('.demo-mode__readout')).toContainText('Done');
   await page.keyboard.press('Enter');
   await expect(page.locator('#preferences-button')).toBeFocused();
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowRight');
+  await expect(page.locator('.demo-mode__readout')).toContainText('Voice search. button');
+});
+
+test('Microphone position persists independently of the destination, theme and ride',async({page})=>{
+  const prefs = page.locator('#preferences-button');
+  const done = page.locator('#preferences-done');
+  const field = page.locator('#destination-query');
+  const mic = page.locator('#speak');
+  const left = page.getByRole('radio',{name:'Left-handed'});
+  const right = page.getByRole('radio',{name:'Right-handed'});
+  await field.fill('D8');
+  await prefs.click();
+  await expect(left).toBeChecked();
+  await right.check();
+  await done.click();
+  await expect(field).toHaveValue('D8');
+  const input = await field.boundingBox();
+  expect((await mic.boundingBox()).x).toBeGreaterThanOrEqual(input.x+input.width);
+  await expect(page.locator('#destination-search')).toHaveCSS('height','176px');
+  await page.getByRole('radio',{name:'Light'}).check();
+  await page.reload();
+  await expect(page.locator('#destination-search')).toHaveCSS('flex-direction','row-reverse');
+  await mic.click();
+  await expect(page.getByRole('button',{name:'Stop voice search'})).toBeVisible();
+  await mic.click();
+  await page.locator('#recent-place').click();
+  await page.locator('#result').click();
+  await page.locator('[data-service="Walk"]').click();
+  for(let i=0;i<4;i++)await page.locator('#sim-advance').click();
+  await page.locator('#arrive-button').click();
+  await restart(page);
+  await expect(page.locator('#destination-search')).toHaveCSS('flex-direction','row-reverse');
+  await prefs.click();
+  await expect(right).toBeChecked();
+  await left.check();
+  await done.click();
+  const button = await mic.boundingBox();
+  expect(button.x+button.width).toBeLessThanOrEqual((await field.boundingBox()).x);
+});
+
+test('The rider header reserves Back space and keeps the logo and gear fixed', async ({ page }) => {
+  const back = page.getByRole('button', {name:'Back', exact:true});
+  const prefs = page.getByRole('button', {name:'Preferences', exact:true});
+  async function readHeader() {
+    await page.evaluate(() => document.fonts.ready);
+    const header = await page.locator('#top').boundingBox();
+    const logo = await page.locator('.wordmark').boundingBox();
+    const gear = await prefs.boundingBox();
+    expect(logo.x + logo.width/2).toBeCloseTo(header.x + header.width/2, 1);
+    expect(logo.x + logo.width).toBeLessThan(gear.x);
+    expect(gear).toMatchObject({width:52, height:52});
+    await expect(prefs.locator('svg')).toBeVisible();
+    return {header, logo, gear};
+  }
+  for (const width of [320, 390]) {
+    await page.setViewportSize({width, height:844});
+    await expect(back).toHaveCount(0);
+    const home = await readHeader();
+    await page.locator('#recent-place').click();
+    await expect(back.locator('svg')).toBeVisible();
+    expect(await back.boundingBox()).toMatchObject({width:52, height:52});
+    expect(await readHeader()).toEqual(home);
+    await back.click();
+    await expect(page.locator('#recent-place')).toBeVisible();
+  }
 });
 
 test('Desktop keeps the phone aligned with or without a presenter panel', async ({ page }) => {
@@ -122,14 +295,40 @@ test('Desktop keeps the phone aligned with or without a presenter panel', async 
   const start = await position();
   expect(start.width).toBe(390);
   await page.locator('#destination-query').fill('Rạp chiếu phim');
-  await page.locator('#search').click();
+  await page.locator('#destination-query').press('Enter');
   await expect(page.locator('#title')).toHaveText('Choose destination');
   await expect(page.locator('.campus-panel, .demo-events')).toHaveCount(0);
   expect(await position()).toEqual(start);
   await page.getByRole('combobox', {name:'Jump to demo screen'}).selectOption('matched');
-  await expect(page.locator('#driver-start')).toBeVisible();
+  await expect(page.locator('#reach-dropoff')).toBeVisible();
   expect(await position()).toEqual(start);
   expect((await page.locator('.demo-events').boundingBox()).x).toBeGreaterThan(start.x + start.width);
+});
+
+test('Search button appears for a place and opens selectable results', async ({ page }) => {
+  const field = page.getByRole('textbox', { name: 'Destination' });
+  const submit = page.getByRole('button', { name: 'Search', exact: true });
+  await field.fill('   ');
+  await expect(submit).toBeHidden();
+  await field.fill('D8');
+  await expect(submit).toBeVisible();
+  await field.clear();
+  await expect(submit).toBeHidden();
+  await field.fill('Rạp chiếu phim');
+  await expect(field).toBeFocused();
+  await expect(submit).toHaveCSS('background-color', 'rgb(255, 255, 0)');
+  const inputBox = await page.locator('#destination-search').boundingBox();
+  const buttonBox = await submit.boundingBox();
+  expect(buttonBox.width).toBe(inputBox.width);
+  expect(buttonBox.y).toBeGreaterThan(inputBox.y + inputBox.height);
+  expect((await page.locator('#recent-place').boundingBox()).y).toBeGreaterThan(buttonBox.y + buttonBox.height);
+  await submit.click();
+  await expect(page.locator('#title')).toHaveText('Choose destination');
+  await page.getByRole('button', { name: 'Edit search' }).click();
+  await expect(field).toHaveValue('Rạp chiếu phim');
+  await submit.click();
+  await page.locator('.destination-option').filter({ hasText: cinema }).click();
+  await expect(page.locator('[data-service="Taxi"]')).toBeVisible();
 });
 
 test('Demo destinations fill the search field without submitting', async ({ page }) => {
@@ -139,10 +338,49 @@ test('Demo destinations fill the search field without submitting', async ({ page
     await panel.getByRole('button', { name, exact: true }).click();
     await expect(page.locator('#speak-label')).toHaveText('Voice search');
     await expect(page.locator('#destination-query')).toHaveValue(name);
-    await expect(page.locator('#search')).toBeFocused();
+    await expect(page.locator('#destination-query')).toBeFocused();
+    await expect(page.locator('#search-button')).toBeVisible();
   }
-  await page.locator('#search').click();
+  await page.locator('#destination-query').press('Enter');
   await expect(page.locator('.destination-option')).toContainText('D8');
+});
+
+test('The inline microphone opens destination review and accepts manual corrections', async ({ page }) => {
+  const field = page.getByRole('textbox', {name:'Destination'});
+  const mic = page.getByRole('button', {name:'Voice search', exact:true});
+  await expect(page.getByRole('button', {name:'Search', exact:true})).toHaveCount(0);
+  await expect(field).toHaveAttribute('enterkeyhint', 'search');
+  await expect(mic).toHaveCSS('background-color', 'rgb(255, 255, 0)');
+  const buttonBox = await mic.boundingBox();
+  const inputBox = await field.boundingBox();
+  expect(buttonBox.x + buttonBox.width).toBeLessThanOrEqual(inputBox.x);
+  const entryBox = await page.locator('.destination-entry').boundingBox();
+  expect(buttonBox.y).toEqual(entryBox.y);
+  expect(buttonBox.height).toEqual(entryBox.height);
+  await expect(page.locator('#destination-search')).toHaveCSS('border-top-width','4px');
+  await mic.click();
+  await expect(page.getByRole('button', {name:'Stop voice search'})).toBeVisible();
+  await field.fill('D8');
+  await expect(mic).toBeVisible();
+  await expect(field).toHaveValue('D8');
+  await mic.click();
+  await expect(page.locator('#search-button')).toBeHidden();
+  await expect(page.locator('#result')).toContainText(cinema, {timeout:10000});
+});
+
+test('TalkBack moves from the microphone to the field and announces how to search', async ({page}) => {
+  await page.getByRole('switch', {name:'TalkBack simulation'}).click();
+  await page.locator('#title').focus();
+  const readout = page.locator('.demo-mode__readout');
+  await page.keyboard.press('ArrowRight');
+  await expect(readout).toContainText('Voice search. button');
+  await page.keyboard.press('ArrowRight');
+  await expect(readout).toContainText('Destination. text field');
+  await expect(readout).toContainText('Press Search or Enter');
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('D8');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#result')).toContainText('D8');
 });
 
 test('Unknown destinations stay on Search and preserve the query on dismissal', async ({ page }) => {
@@ -154,8 +392,8 @@ test('Unknown destinations stay on Search and preserve the query on dismissal', 
   for (const method of ['button', 'escape', 'back']) {
     const query = 'Unknown destination ' + method;
     await field.fill(query);
-    if (method === 'escape') await field.press('Enter');
-    else await page.locator('#search').click();
+    if (method === 'button') await page.locator('#search-button').click();
+    else await field.press('Enter');
     await expect(sheet).toBeVisible();
     await expect(page).toHaveURL(url);
     await expect(page.locator('#no-match-title')).toBeFocused();
@@ -175,7 +413,7 @@ test('Unknown destinations stay on Search and preserve the query on dismissal', 
 
 async function search(page, query, destination, service) {
   await page.locator('#destination-query').fill(query);
-  await page.locator('#search').click();
+  await page.locator('#destination-query').press('Enter');
   const result = page.locator('.destination-option').filter({ hasText: destination });
   await expect(result.locator('.destination-distance')).toContainText(/\d/);
   await result.click();
@@ -195,228 +433,198 @@ async function restart(page) {
   await expect(page.locator('#destination-query')).toHaveValue('');
 }
 
-test('@walk D9 to D8 with an obstacle report and lakeside detour', async ({ page }) => {
-  await test.step('Choose D8, repeat guidance and pause without moving', async () => {
-    await search(page, 'D8', 'D8', 'Walk');
-    await expect(page.locator('#walk-target')).toContainText('D8');
-    await expect(page.locator('.navigation-card')).toHaveText('Go straight · 35 m', { useInnerText: true });
-    await expect(page.locator('#title')).toHaveAccessibleDescription(/From D9 parking.*Next: At the lakeside walkway/);
-    await page.locator('#repeat-direction').click();
-    await page.locator('#pause-toggle').click();
-    await expect(page.locator('#direction-label')).toHaveText('Guidance paused');
-    await expect(page.locator('#sim-advance')).toBeDisabled();
-    await page.locator('#pause-toggle').click();
-    await expect(page.locator('#walk-now')).toContainText('D9');
-  });
+async function startD8(page) {
+  await search(page,'D8','D8','Walk');
+  await expect(page.locator('#camera-demo')).toBeVisible();
+  await expect(page.locator('#route-preview')).toBeVisible();
+}
 
-  await test.step('Record an obstacle at Hồ Tiền and review the transcript and location', async () => {
-    await advance(page, 'eastern lakeside path');
-    await advance(page, 'bottom edge');
-    await page.locator('[data-action="report"]').click();
-    const landmark = 'South edge of Hồ Tiền';
-    await expect(page.locator('[data-text="reportPlace"]')).toHaveText(landmark);
-    await expect(page.locator('.phone').getByRole('textbox')).toHaveCount(1);
-    await expect(page.locator('.phone').getByRole('switch')).toHaveCount(0);
-    await expect(page.locator('#submit')).toBeDisabled();
-    await page.locator('#speak').click();
-    await expect(page.locator('#speak-label')).toHaveText('Stop speaking');
-    await expect(page.locator('#description')).toHaveValue('Construction materials block the sidewalk.');
-    await expect(page.locator('#submit')).toBeEnabled();
-    await page.locator('#description').fill('Construction materials block the entire sidewalk.');
-  });
-
-  await test.step('Submit the current obstacle and take the suggested detour', async () => {
-    await page.locator('#submit').click();
-    await expect(page.getByRole('alertdialog')).toBeVisible();
-    await expect(page.locator('#warning-title')).toHaveText('Report received');
-    await expect(page.locator('#continue-original')).toBeHidden();
-    await expect(page.locator('#warning-text')).toContainText('South edge of Hồ Tiền');
-    await expect(page.locator('#sim-advance')).toBeDisabled();
-    await page.locator('#take-detour').click();
-    await expect(page.locator('#blockage')).toBeHidden();
-    await expect(page.locator('#walk-now')).toContainText('eastern lakeside path');
-  });
-
-  await test.step('Recognize the entrance and finish walking', async () => {
-    await advance(page, 'north lakeside walkway');
-    await advance(page, 'west lakeside path');
-    await advance(page, 'D8, Main entrance');
-    await page.getByRole('button', { name: 'Finish navigation' }).click();
-    await expect(page.locator('#title')).toHaveText('Navigation complete');
-    await expect(page.locator('#finish-place')).toHaveText('D8');
-    await expect(page.locator('.ride-details')).toBeHidden();
-    await restart(page);
-  });
-});
-
-test('@walk Keep the D8 route after a volunteer alert and take the detour at the obstacle', async ({ page }) => {
-  await search(page, 'D8', 'D8', 'Walk');
-  await advance(page, 'eastern lakeside path');
-  const cue = await page.locator('#walk-now').textContent();
-  await page.locator('#outside-report').click();
-  await expect(page.locator('#warning-title')).toHaveText('Obstacle reported ahead');
-  await expect(page.locator('#direction-label')).toContainText('Turn left');
+async function detect(page,scene) {
+  await page.locator('#camera-scene').selectOption(scene);
+  await page.locator('#detect-obstacle').click();
+  await expect(page.getByRole('alertdialog')).toBeVisible();
   await expect(page.locator('#sim-advance')).toBeDisabled();
-  await expect(page.getByRole('alertdialog').getByRole('button')).toHaveText([
-    'Use alternative path', 'Continue on current route'
-  ]);
-  await expect(page.locator('#warning-title')).toBeFocused();
-  await page.keyboard.press('Tab');
-  await expect(page.locator('#take-detour')).toBeFocused();
-  await page.keyboard.press('Tab');
-  await expect(page.locator('#continue-original')).toBeFocused();
-  await page.keyboard.press('Enter');
-  await expect(page.locator('#blockage')).toBeHidden();
-  await expect(page.locator('#walk-now')).toHaveText(cue);
-  await expect(page.locator('#outside-report')).toBeHidden();
-  await expect(page.locator('#alternative-path')).toBeVisible();
-  await expect(page.locator('#alternative-path')).toBeEnabled();
-  await advance(page, 'bottom edge');
-  await page.locator('#sim-advance').click();
-  await expect(page.locator('#warning-text')).toContainText('Stop here');
-  await expect(page.locator('#continue-original')).toBeHidden();
-  await page.locator('#stay-paused').click();
-  await expect(page.locator('#sim-advance')).toBeDisabled();
-  await expect(page.getByRole('button', { name: 'Continue on current route' })).toHaveCount(0);
-  await page.locator('#alternative-path').click();
-  await expect(page.locator('#walk-now')).toContainText('Turn back');
-  await expect(page.locator('#direction-label')).toHaveText('Turn back');
-  await advance(page, 'north lakeside walkway');
-  await advance(page, 'west lakeside path');
-  await advance(page, 'D8, Main entrance');
-  await page.locator('#arrive-button').click();
-  await expect(page.locator('#finish-place')).toHaveText('D8');
-});
+}
 
-test('@walk Accept a detour directly from the advance report', async ({ page }) => {
-  await search(page, 'D8', 'D8', 'Walk');
-  await page.locator('#outside-report').click();
+test('@walk A spoken report returns to the same D8 landmark and offers the detour',async({page})=>{
+  await startD8(page);
+  await advance(page,'eastern lakeside');
+  await advance(page,'bottom edge');
+  await page.getByRole('button',{name:'Report obstacle'}).click();
+  await expect(page.locator('[data-text="reportPlace"]')).toHaveText('South edge of Hồ Tiền');
+  await expect(page.locator('#submit')).toBeDisabled();
+  await page.locator('#speak').click();
+  await expect(page.locator('#description')).toHaveValue('Construction materials block the sidewalk.');
+  await page.locator('#description').fill('Boxes on the walkway');
+  await page.locator('#submit').click();
+  await expect(page.locator('#warning-title')).toHaveText('Report received');
+  await expect(page.locator('#warning-text')).toContainText('South edge of Hồ Tiền');
+  await expect(page.locator('#camera-label')).not.toContainText('Camera');
+  await expect(page.locator('#sim-advance')).toBeDisabled();
+  expect(await page.evaluate(()=>JSON.stringify(history.state))).not.toContain('Boxes on the walkway');
   await page.locator('#take-detour').click();
-  await expect(page.locator('#blockage')).toBeHidden();
-  await expect(page.locator('#walk-now')).toContainText('turn right onto the eastern lakeside path');
-  await expect(page.locator('#sim-advance')).toBeEnabled();
-});
-
-test('@walk Back dismisses an advance report without opening a paused screen', async ({ page }) => {
-  await search(page, 'D8', 'D8', 'Walk');
-  await advance(page, 'eastern lakeside path');
-  const cue = await page.locator('#walk-now').textContent();
-  await page.locator('#outside-report').click();
-  await expect(page.locator('#continue-original')).toBeVisible();
-  await page.goBack();
-  await expect(page.locator('#blockage')).toBeHidden();
-  await expect(page.locator('#walk-now')).toHaveText(cue);
-  await expect(page.locator('#pause-label')).toHaveText('Pause');
-  await expect(page.locator('#sim-advance')).toBeEnabled();
-});
-
-test('@walk Change paths before reaching the reported spot without restarting from D9', async ({ page }) => {
-  await search(page, 'D8', 'D8', 'Walk');
-  await page.locator('#outside-report').click();
-  await page.locator('#continue-original').click();
-  await advance(page, 'eastern lakeside path');
-  await page.locator('#alternative-path').click();
-  await expect(page.locator('#walk-now')).toContainText('Turn right at Hồ Tiền');
+  await expect(page.locator('#walk-now')).toContainText('eastern lakeside path');
   await expect(page.locator('#walk-target')).toContainText('D8');
-  await expect(page.locator('#alternative-path')).toBeHidden();
 });
 
-test('@walk Turn back when changing paths just short of the reported spot', async ({ page }) => {
-  await search(page, 'D8', 'D8', 'Walk');
-  await advance(page, 'eastern lakeside path');
-  await advance(page, 'bottom edge');
-  await page.locator('#sim-approach').click();
-  await page.locator('#outside-report').click();
-  await page.locator('#continue-original').click();
-  await expect(page.locator('#direction-label')).toHaveText('Obstacle ahead');
-  await page.locator('#alternative-path').click();
-  await expect(page.locator('#direction-label')).toHaveText('Turn back');
-  await expect(page.locator('#walk-now')).toContainText('Turn back to the lake corner');
+test('@walk Cancelling a report preserves the cue and the camera still blocks the route',async({page})=>{
+  await startD8(page);
+  await advance(page,'eastern lakeside');
+  const cue=await page.locator('#walk-now').textContent();
+  await page.locator('[data-action="report"]').click();
+  await page.locator('#description').fill('Unsent text');
+  await page.getByRole('button',{name:'Cancel',exact:true}).click();
+  await expect(page.locator('#walk-now')).toHaveText(cue);
+  await detect(page,'full');
+  await page.keyboard.press('Escape');
+  await page.locator('[data-action="report"]').click();
+  await expect(page.locator('#description')).toHaveValue('');
+  await page.locator('#description').fill('Blocked path');
+  await page.locator('#submit').click();
+  await page.locator('#return-guidance').click();
+  await expect(page.locator('#pause-toggle')).toBeHidden();
+  await expect(page.locator('#sim-advance')).toBeDisabled();
+  await expect(page.locator('#alternative-path')).toBeVisible();
 });
 
-test('@ride Keep going to Cổng Parabol and reroute at the reported motorbikes', async ({ page }) => {
-  await search(page, 'cinema', cinema, 'Taxi');
-  await page.locator('[data-pickup-index="1"]').click();
-  await page.locator('#continue').click();
+test('@ride Pickup walk accepts a manual report without suggesting the D8 route',async({page})=>{
+  await search(page,'cinema',cinema,'Taxi');
+  await page.locator('[data-pickup-index="0"]').click();
   await page.locator('#book').click();
   await page.locator('#sim-accept').click();
   await page.locator('[data-walk="pickup"]').click();
-  await expect(page.locator('#continue-original')).toBeVisible();
-  await expect(page.locator('#stay-paused')).toBeHidden();
-  await page.keyboard.press('Escape');
-  await expect(page.locator('#blockage')).toBeHidden();
-  await expect(page.locator('#sim-advance')).toBeEnabled();
-  await expect(page.locator('#direction-label')).toHaveText('Go straight');
-  await expect(page.locator('#alternative-path')).toBeVisible();
-  await advance(page, 'At the courtyard');
-  await page.locator('#sim-approach').click();
-  await expect(page.locator('#direction-label')).toHaveText('Obstacle ahead');
-  await page.locator('#sim-advance').click();
-  await expect(page.locator('#warning-text')).toContainText('Parked motorbikes');
-  await expect(page.locator('#continue-original')).toBeHidden();
-  await page.locator('#take-detour').click();
-  await expect(page.locator('#walk-now')).toContainText('Return to the courtyard');
-  await expect(page.locator('#walk-target')).toHaveText('Cổng Parabol');
-  await advance(page, 'pedestrian path');
-  await advance(page, 'street side of Cổng Parabol');
+  await page.locator('[data-action="report"]').click();
+  await page.locator('#description').fill('   ');
+  await expect(page.locator('#submit')).toBeDisabled();
+  await page.locator('#description').fill('Motorbikes on the sidewalk');
+  await page.locator('#submit').click();
+  await expect(page.locator('#warning-title')).toHaveText('Report received');
+  await expect(page.locator('#take-detour')).toBeHidden();
+  await expect(page.locator('#route-option')).toBeHidden();
+  await page.locator('#return-guidance').click();
+  await expect(page.locator('#walk-target')).toContainText(gate);
+  await expect(page.locator('#pause-label')).toHaveText('Resume');
+  await expect(page.locator('#sim-advance')).toBeDisabled();
+});
+
+test('@walk D8 partial blockage allows continuing the original walk to the entrance',async({page})=>{
+  await startD8(page);
+  await advance(page,'eastern lakeside');
+  await detect(page,'partial');
+  await expect(page.locator('#warning-title')).toHaveText('Space to pass');
+  await expect(page.locator('#take-detour')).toBeVisible();
+  await page.locator('#continue-original').click();
+  await expect(page.locator('#direction-label')).toContainText('Turn left');
+  await advance(page,'bottom edge');
+  await advance(page,'south shore');
+  await advance(page,'Main entrance');
   await page.locator('#arrive-button').click();
-  await expect(page.locator('#title')).toHaveText('Waiting for driver');
-  await page.locator('#simulate-arrival').click();
-  await page.locator('#verify-driver').click();
-  await page.locator('#driver-match').click();
-  await expect(page.locator('#title')).toHaveText('Pickup confirmed');
-  await page.locator('#driver-start').click();
-  await expect(page.locator('#ride-message')).toContainText('6 minutes');
-  await page.locator('#reach-dropoff').click();
-  await expect(page.locator('#title')).toHaveText('Drop-off reached');
-  await page.reload();
-  await expect(page.locator('#actions').getByRole('button')).toHaveText(['Finish trip']);
-  await page.locator('#finish-trip').click();
-  await expect(page.locator('#title')).toHaveText('Ride complete');
-  await expect(page.locator('#finish-landmark')).toContainText('87 Láng Hạ');
-  await expect(page.locator('#finish-place')).toHaveText(cinema);
-  await page.locator('.ride-details summary').click();
-  await expect(page.locator('.ride-details')).toContainText('30A 245 18');
+  await expect(page.locator('#title')).toHaveText('Navigation complete');
+  await expect(page.locator('#finish-location')).toHaveClass('sr');
+  await expect(page.locator('#title')).toHaveAccessibleDescription(/D8.*Main entrance/);
   await restart(page);
 });
 
-test('@walk Cancel clears a typed draft and preserves the original route and warning', async ({ page }) => {
-  await search(page, 'D8', 'D8', 'Walk');
-  await advance(page, 'eastern lakeside path');
-  const cue = await page.locator('#walk-now').innerText();
-  await page.locator('[data-action="report"]').click();
-  await expect(page.locator('[data-text="reportPlace"]')).toHaveText('East shore of Hồ Tiền');
-  await page.locator('#description').fill('Parked motorbikes on the sidewalk');
-  await expect(page.locator('#submit')).toBeEnabled();
-  await page.getByRole('button', { name: 'Cancel' }).click();
-  await expect(page.locator('#walk-now')).toHaveText(cue);
-  await page.locator('[data-action="report"]').click();
-  await expect(page.locator('#description')).toHaveValue('');
-  await page.getByRole('button', { name: 'Cancel' }).click();
-  await expect(page.locator('#walk-now')).toHaveText(cue);
-  await advance(page, 'bottom edge');
-  await page.locator('#sim-advance').click();
-  await expect(page.locator('#warning-title')).toHaveText('Sidewalk blocked ahead');
+test('@walk Full blockage requires a detour even after dismissal and reload',async({page})=>{
+  await startD8(page);
+  await advance(page,'eastern lakeside');
+  await advance(page,'bottom edge');
+  await page.locator('#sim-approach').click();
+  await detect(page,'full');
+  await expect(page.locator('#warning-title')).toHaveText('Path blocked');
+  await expect(page.locator('#continue-original')).toBeHidden();
+  const warning = page.getByRole('alertdialog');
+  await expect(warning.getByRole('button')).toHaveCount(1);
+  await expect(warning.getByRole('button')).toHaveAccessibleName('Use alternative path');
+  await expect(warning).toHaveAccessibleDescription(/via Hồ Tiền/);
+  await expect(page.locator('#route-option')).toHaveCSS('border-top-width','0px');
+  await expect(page.locator('#route-option')).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
+  await page.reload();
+  await expect(page.getByRole('alertdialog')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#direction-label')).toHaveText('Guidance paused');
   await expect(page.locator('#sim-advance')).toBeDisabled();
-  await page.locator('#take-detour').click();
-  await expect(page.locator('#walk-now')).toContainText('eastern lakeside path');
+  await expect(page.locator('#pause-toggle')).toBeHidden();
+  await page.locator('#alternative-path').click();
+  await expect(page.locator('#walk-now')).toContainText('Turn back to the lake corner');
+  await expect(page.locator('#camera-demo')).toBeHidden();
+  await expect(page.locator('.campus-map figcaption')).toContainText('Lakeside detour');
+  await advance(page,'north lakeside');
+  await advance(page,'west lakeside');
+  await advance(page,'Main entrance');
+  await page.locator('#arrive-button').click();
+  await expect(page.locator('#title')).toHaveText('Navigation complete');
 });
 
-test('@walk Submit a typed report without saving its text in trip history', async ({ page }) => {
-  await search(page, 'D8', 'D8', 'Walk');
-  await page.locator('[data-action="report"]').click();
-  const draft = 'Boxes blocking the entrance';
-  const landmark = page.locator('[data-text="reportPlace"]');
-  await expect(landmark).toHaveText('Walkway beside D9');
-  const reportedAt = await landmark.innerText();
-  await page.locator('#description').fill('   ');
-  await expect(page.locator('#submit')).toBeDisabled();
-  await page.locator('#description').fill(draft);
-  await expect.poll(() => page.evaluate(() => JSON.stringify(history.state))).not.toContain(draft);
-  await page.locator('#submit').click();
-  await expect(page.locator('#warning-title')).toHaveText('Report received');
-  await expect(page.locator('#warning-text')).toContainText(reportedAt);
-  expect(await page.evaluate(() => JSON.stringify(history.state))).not.toContain(draft);
+test('@walk Repeated camera demo can change from partial to blocked without changing destination',async({page})=>{
+  await startD8(page);
+  await detect(page,'partial');
+  await page.locator('#continue-original').click();
+  await detect(page,'full');
+  await page.locator('#take-detour').click();
+  await expect(page.locator('#walk-target')).toContainText('D8');
+  await expect(page.locator('#sim-advance')).toBeEnabled();
+  await expect(page.locator('#alternative-path')).toBeHidden();
+});
+
+test('@walk TalkBack reads the simulated warning and lets the rider choose a detour',async({page})=>{
+  await startD8(page);
+  await page.getByRole('switch',{name:'TalkBack simulation'}).click();
+  await detect(page,'partial');
+  await expect(page.locator('.demo-mode__readout')).toContainText('A box');
+  await page.keyboard.press('ArrowRight');
+  await expect(page.locator('.demo-mode__readout')).toContainText('Use alternative path');
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('alertdialog')).toBeHidden();
+  await expect(page.locator('.campus-map figcaption')).toContainText('Lakeside detour');
+});
+
+test('@walk Pausing prevents camera triggers and Back from an advisory stays paused',async({page})=>{
+  await startD8(page);
+  await page.locator('#pause-toggle').click();
+  await expect(page.locator('#detect-obstacle')).toBeDisabled();
+  await page.locator('#pause-toggle').click();
+  await detect(page,'partial');
+  await page.goBack();
+  await expect(page.locator('#pause-label')).toHaveText('Resume');
+  await page.locator('#pause-toggle').click();
+  await expect(page.locator('#sim-advance')).toBeEnabled();
+});
+
+test('@ride Review opens directly, edits return to review, and Parabol no longer triggers a report',async({page})=>{
+  await expect(page.locator('.demo-mode__screen option')).toHaveCount(13);
+  await search(page,'cinema',cinema,'Taxi');
+  await page.locator('[data-pickup-index="0"]').click();
+  await expect(page.locator('#title')).toHaveText('Review ride');
+  await expect(page.locator('.summary-row')).toHaveCount(3);
+  await expect(page.locator('#cards')).not.toContainText('Driver instructions');
+  await page.locator('[data-edit="search"]').click();
+  await page.locator('#recent-place').click();
+  await expect(page.locator('#top button')).toHaveCount(2);
+  await page.getByRole('button', { name: 'Cancel edit' }).click();
+  await expect(page.locator('[data-edit="search"]')).toContainText(cinema);
+  await page.locator('[data-edit="pickup"]').click();
+  await page.locator('[data-pickup-index="1"]').click();
+  await expect(page.locator('#pickup-value')).toContainText('Parabol');
+  await page.locator('#book').click();
+  await page.locator('#sim-accept').click();
+  await page.locator('[data-walk="pickup"]').click();
+  await expect(page.locator('#walk-target')).toContainText('Parabol');
+  await expect(page.locator('#camera-demo')).toBeHidden();
+  await expect(page.getByRole('alertdialog')).toHaveCount(0);
+  await advance(page,'courtyard');
+  await advance(page,'street side');
+  await page.locator('#arrive-button').click();
+  await expect(page.locator('#title')).toHaveText('Waiting for driver');
+  await expect(page.locator('#driver-disclosure')).toBeHidden();
+  await page.locator('#driver-confirm').click();
+  await page.locator('#confirm-car').click();
+  await expect(page.locator('#ride-message')).toContainText('6 minutes');
+  await page.locator('#reach-dropoff').click();
+  await page.reload();
+  await expect(page.locator('#title')).toHaveText('Drop-off reached');
+  await page.locator('#finish-trip').click();
+  await expect(page.locator('#title')).toContainText('Where to?');
 });
 
 test('@walk Direct cinema walk shows both maps and starts at D9', async ({ page }) => {
@@ -433,148 +641,92 @@ test('@walk Direct cinema walk shows both maps and starts at D9', async ({ page 
   await expect(page.locator('#direction-label')).toContainText('Turn right');
 });
 
-test('@ride TalkBack announces both driver events and offers only Finish trip at drop-off', async ({ page }) => {
+test('@ride TalkBack announces drop-off with vibration and Finish trip returns to search', async ({ page }) => {
   const picker = page.getByRole('combobox', {name:'Jump to demo screen'});
   await expect(picker.locator('option')).not.toContainText([/Screen 16 /]);
   await picker.selectOption({label: 'Screen 15 · Ride status'});
-  await expect(page.locator('#title')).toHaveText('Pickup confirmed');
+  await expect(page.locator('#title')).toHaveText('On the way');
   await expect(page.locator('.place-card')).toContainText('87 Láng Hạ');
   await expect(page.locator('#ride-entrance')).toHaveText('Main entrance');
+  await expect(page.locator('.ride-details')).toHaveCount(0);
   await page.getByRole('switch', {name:'TalkBack simulation'}).click();
   const readout = page.locator('.demo-mode__readout');
-  await expect(readout).toContainText('Both checks matched');
-  await page.locator('#driver-start').click();
-  await expect(readout).toContainText('On the way');
+  await expect(readout).toContainText('About 7 minutes remaining');
   await expect(page.locator('#ride-status')).toBeVisible();
   await page.locator('#reach-dropoff').click();
   await expect(readout).toContainText(/Drop-off reached.*Finish your trip.*87 Láng Hạ/);
-  await expect(page.locator('.ride-details')).toBeHidden();
+  await expect(page.locator('.vibration-cue')).toBeVisible();
   await expect(page.locator('#actions').getByRole('button')).toHaveText(['Finish trip']);
   await page.keyboard.press('ArrowRight');
   await expect(readout).toContainText('Main entrance');
   await page.keyboard.press('ArrowRight');
   await expect(readout).toContainText('Finish trip');
   await page.keyboard.press('Enter');
-  await expect(page.locator('#title')).toHaveText('Ride complete');
-  await expect(readout).toContainText('Ride complete');
+  await expect(page.locator('#destination-query')).toBeVisible();
+  await expect(readout).toContainText('Where to?');
 });
 
-test('@ride Rejecting a vehicle clears verification and preserves the booked driver until cancellation', async ({page}) => {
+test('@ride The driver confirms the rider aboard before the rider answers the driver check', async ({page}) => {
   await page.getByRole('combobox', {name:'Jump to demo screen'}).selectOption('arrived');
-  await expect(page.locator('#wrong-vehicle')).toBeHidden();
-  await page.locator('#simulate-arrival').click();
-  await page.getByRole('button',{name:'Name and plate match'}).click();
-  await expect(page.locator('#driver-match')).toBeVisible();
-  await page.getByRole('button',{name:'Wrong vehicle'}).click();
-  const dialog=page.getByRole('alertdialog');
-  await expect(dialog).toHaveAccessibleName('Vehicle rejected');
-  await expect(dialog).toHaveAccessibleDescription(/booking is still active/);
-  await expect(page.locator('#driver-match')).toBeHidden();
-  await page.locator('#rebook').click();
-  await expect(dialog).toHaveAccessibleName('Cancel this ride?');
-  await page.keyboard.press('Escape');
-  await expect(dialog).toHaveAccessibleName('Vehicle rejected');
-  await page.locator('#retry-check').click();
-  await expect(page.locator('#verify-driver')).toBeVisible();
-  await expect(page.locator('#driver-match')).toBeHidden();
-  await page.locator('#wrong-vehicle').click();
-  await page.locator('#call-booked').click();
-  await expect(page.locator('#connection')).toHaveText('Connected');
-  await page.locator('#end-call').click();
-  await expect(page.locator('#title')).toHaveText('Driver coming to you');
-  await expect(page.locator('.plate-badge')).toHaveText('30A 245 18');
-  await page.locator('#cancel-ride').click();
-  await page.locator('#keep-ride').click();
-  await expect(page.locator('#title')).toHaveText('Driver coming to you');
-  await page.locator('#cancel-ride').click();
-  await page.locator('#confirm-cancel').click();
-  await expect(page.locator('#destination-query')).toHaveValue('');
-});
-
-test('@ride TalkBack keeps rejection choices separate from cancellation and announces each step', async ({page}) => {
-  await page.getByRole('combobox', {name:'Jump to demo screen'}).selectOption('arrived');
-  await page.locator('#simulate-arrival').click();
-  await page.getByRole('switch',{name:'TalkBack simulation'}).click();
-  const readout=page.locator('.demo-mode__readout');
-  await page.locator('#wrong-vehicle').focus();
-  await page.keyboard.press('Enter');
-  await expect(readout).toContainText('Your booking is still active');
-  for(let i=0;i<3;i++)await page.keyboard.press('ArrowRight');
-  await expect(readout).toContainText('Cancel and rebook');
-  await page.keyboard.press('Enter');
-  await expect(readout).toContainText('Cancel this ride?');
-  await page.keyboard.press('ArrowRight');
-  await expect(readout).toContainText('Keep current booking');
-  await page.keyboard.press('ArrowRight');
-  await page.keyboard.press('Enter');
-  await expect(readout).toContainText('Previous ride cancelled');
-  await expect(page.locator('#book')).toBeEnabled();
-});
-
-test('@ride Cancel and rebook opens a private, editable review and requires a fresh driver check', async ({page}) => {
-  await search(page,'cinema',cinema,'Motorbike taxi');
-  await page.locator('[data-pickup-index="0"]').click();
-  await page.locator('#sharing').click();
-  await page.locator('#note').fill('Please call at the gate.');
-  await page.locator('#continue').click();
-  await page.locator('#book').click();
-  await page.locator('#sim-accept').click();
-  await page.locator('[data-walk="pickup"]').click();
-  for(let i=0;i<3;i++)await page.locator('#sim-advance').click();
-  await page.locator('#arrive-button').click();
-  await page.locator('#simulate-arrival').click();
-  await expect(page.locator('#driver-disclosure')).toBeVisible();
-  await page.locator('#wrong-vehicle').click();
-  await page.locator('#rebook').click();
-  await page.locator('#keep-booking').click();
-  await expect(page.locator('#reject-title')).toHaveText('Vehicle rejected');
-  await page.locator('#rebook').click();
-  await page.locator('#confirm-rebook').click();
-  await expect(page.locator('#title')).toHaveText('Review ride');
-  await expect(page.locator('#rebook-notice')).toContainText('Previous ride cancelled');
-  for(const text of [cinema,gate,'Motorbike taxi','Private','Please call at the gate.']){
-    await expect(page.locator('#cards')).toContainText(text);
-  }
-  await page.locator('[data-edit="sharing"]').last().click();
-  await expect(page.locator('#sharing')).toHaveAttribute('aria-checked','false');
-  await page.locator('#note').fill('Meet at the sign.');
-  await page.locator('#continue').click();
-  await page.locator('#book').click();
-  await expect(page.locator('#title')).toHaveText('Finding a driver');
-  await page.locator('#sim-accept').click();
-  await page.getByRole('button',{name:'View pickup status'}).click();
   await expect(page.locator('#title')).toHaveText('Waiting for driver');
-  await expect(page.locator('#verify-driver')).toBeHidden();
-  await expect(page.locator('#driver-disclosure')).toBeHidden();
-  await expect(page.locator('.driver-meta')).toContainText('Meet at the sign.');
-  await expect(page.locator('.plate-badge')).not.toHaveText('29-B1 123.45');
-  await page.locator('#simulate-arrival').click();
-  await page.locator('#verify-driver').click();
-  await expect(page.locator('#title')).toHaveText('Waiting for driver confirmation');
-  await page.locator('#driver-match').click();
-  await expect(page.locator('#title')).toHaveText('Pickup confirmed');
+  await expect(page.locator('#confirm-car')).toHaveCount(0);
+  await expect(page.locator('#call-driver')).toBeVisible();
+  await expect(page.locator('.plate-badge')).toHaveText('30A 245 18');
+  await page.locator('#driver-confirm').click();
+  await expect(page.locator('#title')).toHaveText('Is this your driver?');
+  await expect(page.locator('#call-driver')).toHaveCount(0);
+  await expect(page.locator('.plate-badge')).toHaveText('30A 245 18');
+  await page.locator('#not-my-driver').click();
+  await expect(page.locator('#title')).toHaveText('Waiting for driver');
+  await expect(page.locator('#confirm-car')).toHaveCount(0);
+  await expect(page.locator('#driver-confirm')).toBeVisible();
+  await page.locator('#driver-confirm').click();
+  await expect(page.locator('#title')).toHaveText('Is this your driver?');
+  await page.locator('#confirm-car').click();
+  await expect(page.locator('#title')).toHaveText('On the way');
 });
 
-test('@ride Only a connected meeting call after arrival brings the driver to the rider', async ({page}) => {
+test('@ride Previewing the driver check and declining returns to waiting', async ({page}) => {
+  await page.locator('.demo-mode__screen').selectOption('confirm');
+  await expect(page.locator('#title')).toHaveText('Is this your driver?');
+  await expect(page.locator('.campus-map figcaption')).toContainText('Rider at');
+  await page.locator('#not-my-driver').click();
+  await expect(page.locator('#title')).toHaveText('Waiting for driver');
+  await page.locator('#driver-confirm').click();
+  await page.locator('.back').click();
+  await expect(page.locator('#title')).toHaveText('Waiting for driver');
+  await page.locator('#call-driver').click();
+  await expect(page.locator('#gate-dialogue')).toBeVisible();
+});
+
+test('@ride Calling the driver returns to the waiting screen', async ({page}) => {
   await page.getByRole('combobox', {name:'Jump to demo screen'}).selectOption('arrived');
   await page.locator('#call-driver').click();
+  await expect(page.locator('#title')).toHaveText('Pickup call');
   await expect(page.locator('#on-way')).toBeVisible();
   await page.locator('#end-call').click();
   await expect(page.locator('#title')).toHaveText('Waiting for driver');
-  await page.locator('#simulate-arrival').click();
-  await page.locator('#driver-calls').click();
-  await page.locator('#decline').click();
-  await expect(page.locator('#title')).toHaveText('Driver has arrived');
-  await page.locator('#driver-calls').click();
-  await page.locator('#answer').click();
-  await expect(page.locator('#gate-dialogue')).toContainText('Driver comes to the rider');
-  await page.locator('#end-call').click();
-  await expect(page.locator('#title')).toHaveText('Driver coming to you');
-  await page.locator('#verify-driver').click();
-  await page.locator('#call-driver').click();
-  await expect(page.locator('#verify-dialogue')).toBeVisible();
-  await page.locator('#end-call').click();
-  await expect(page.locator('#title')).toHaveText('Waiting for driver confirmation');
+  await expect(page.locator('#confirm-car')).toHaveCount(0);
+});
+
+test('@ride TalkBack hears the driver confirmation before reaching the yes and no answer', async ({page}) => {
+  await page.getByRole('combobox', {name:'Jump to demo screen'}).selectOption('arrived');
+  await page.getByRole('switch',{name:'TalkBack simulation'}).click();
+  const readout=page.locator('.demo-mode__readout');
+  await page.locator('#title').focus();
+  await expect(readout).toContainText('Waiting for driver');
+  await page.locator('#driver-confirm').click();
+  await expect(readout).toContainText('Is this your driver?');
+  await page.keyboard.press('ArrowRight');
+  await expect(readout).toContainText('30A 245 18');
+  await page.keyboard.press('ArrowRight');
+  await expect(readout).toContainText('Yes, this is my driver');
+  await expect(readout).toContainText('Only confirm when the driver’s name and full plate match your booking');
+  await page.keyboard.press('ArrowRight');
+  await expect(readout).toContainText('No, that’s not my driver');
+  await page.keyboard.press('ArrowLeft');
+  await page.keyboard.press('Enter');
+  await expect(readout).toContainText('On the way');
 });
 
 test('@ride D9 to the National Cinema Center with pickup and driver verification', async ({ page }) => {
@@ -583,10 +735,12 @@ test('@ride D9 to the National Cinema Center with pickup and driver verification
     const gates = page.locator('[data-pickup-index]');
     await expect(gates).toHaveCount(4);
     await gates.filter({ hasText: gate }).click();
-    await expect(page.locator('#sharing')).toHaveAttribute('aria-checked', 'false');
-    await page.locator('#continue').click();
+    await expect(page.locator('#title')).toHaveText('Review ride');
     await expect(page.locator('#cards')).toContainText(cinema);
     await expect(page.locator('#pickup-value')).toContainText(gate);
+    await page.locator('#preferences-button').click();
+    await page.locator('#share-vision').click();
+    await page.locator('#preferences-done').click();
     await page.locator('#book').click();
     await page.locator('#sim-accept').click();
     await expect(page.locator('#title')).toHaveText('Ride booked');
@@ -607,48 +761,35 @@ test('@ride D9 to the National Cinema Center with pickup and driver verification
     await advance(page, 'sidewalk edge');
     await page.getByRole('button', { name: 'Confirm pickup arrival' }).click();
     await expect(page.locator('#title')).toHaveText('Waiting for driver');
-    await expect(page.locator('#verify-driver')).toBeHidden();
-    await page.locator('#simulate-arrival').click();
-    await expect(page.locator('#title')).toHaveText('Driver has arrived');
+    await expect(page.locator('#confirm-car')).toHaveCount(0);
     await expect(page.locator('.plate-badge')).toHaveText('29-B1 123.45');
+    await expect(page.locator('#driver-disclosure')).toBeVisible();
   });
 
-  await test.step('Find each other by phone, then verify both identities', async () => {
-    await page.locator('#call-driver').click();
-    await expect(page.locator('#connection')).toHaveText('Connected');
-    await expect(page.locator('#call-events input')).toHaveCount(0);
-    await expect(page.locator('#gate-dialogue')).toContainText('Driver comes to the rider');
-    await page.locator('#end-call').click();
-    await expect(page.locator('#title')).toHaveText('Driver coming to you');
-    await expect(page.locator('.driver-meta')).toContainText(gate);
-    await page.locator('#replay-driver').click();
+  await test.step('Wait for the driver to confirm, then close the rider check', async () => {
+    await page.locator('#driver-confirm').click();
+    await expect(page.locator('#title')).toHaveText('Is this your driver?');
     await expect(page.locator('.driver-name')).toContainText('Nguyen Van An');
-    await page.locator('#verify-driver').click();
-    await expect(page.locator('#title')).toHaveText('Waiting for driver confirmation');
+    await page.locator('#preferences-button').click();
+    await expect(page.locator('#share-vision')).toBeDisabled();
+    await expect(page.locator('#share-vision')).toHaveAttribute('aria-checked','true');
+    await page.locator('#preferences-done').click();
     await expect(page.getByRole('button', { name: 'Start ride' })).toHaveCount(0);
-    await page.locator('#driver-match').click();
-    await expect(page.locator('#title')).toHaveText('Pickup confirmed');
-    await expect(page.locator('#title')).toHaveAccessibleDescription(/Both checks matched.*Waiting for your driver/);
-    await expect(page.locator('.phone')).not.toContainText('Start ride');
-    await expect(page.locator('.phone #driver-start')).toHaveCount(0);
-    await expect(page.locator('#reach-dropoff')).toBeDisabled();
+    await page.locator('#confirm-car').click();
+    await expect(page.locator('#title')).toHaveText('On the way');
+    await expect(page.locator('.phone')).not.toContainText('Driver starts ride');
+    await expect(page.locator('.phone .ride-details')).toHaveCount(0);
     await expect(page.locator('#finish-trip')).toBeHidden();
     await page.locator('#ride-status').click();
   });
 
-  await test.step('Follow driver events on 15 and finish directly at the drop-off', async () => {
+  await test.step('Follow the drop-off event and finish directly there', async () => {
     const statusURL = page.url();
-    await page.locator('.demo-events #driver-start').click();
-    await expect(page.locator('#title')).toHaveText('On the way');
-    await expect(page.locator('#title')).toBeFocused();
     await expect(page.locator('#ride-message')).toContainText('7 minutes');
     await expect(page).toHaveURL(statusURL);
     await page.reload();
     await expect(page.locator('#title')).toHaveText('On the way');
-    await expect(page.locator('#driver-start')).toBeDisabled();
     await expect(page.locator('#finish-trip')).toBeHidden();
-    await page.locator('.ride-details summary').click();
-    await expect(page.locator('.ride-details')).toContainText('29-B1 123.45');
     await page.locator('#reach-dropoff').click();
     await expect(page.locator('#title')).toHaveText('Drop-off reached');
     await expect(page.locator('.ride-details')).toBeHidden();
@@ -657,12 +798,9 @@ test('@ride D9 to the National Cinema Center with pickup and driver verification
     await expect(page.locator('#reach-dropoff')).toBeDisabled();
     await expect(page.locator('[data-walk="entrance"]')).toHaveCount(0);
     await page.locator('#finish-trip').click();
-    await expect(page.locator('#title')).toHaveText('Ride complete');
-    await expect(page.locator('#finish-place')).toHaveText(cinema);
-    await expect(page.locator('#finish-landmark')).toContainText('87 Láng Hạ');
-    await page.locator('.ride-details summary').click();
-    await expect(page.locator('.ride-details')).toContainText('29-B1 123.45');
-    await expect(page.locator('#actions button')).toHaveCount(1);
-    await restart(page);
+    await expect(page.locator('#title')).toContainText('Where to?');
+    await expect(page.locator('#destination-query')).toHaveValue('');
+    await page.locator('#preferences-button').click();
+    await expect(page.locator('#share-vision')).toHaveAttribute('aria-checked','false');
   });
 });

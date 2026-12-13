@@ -49,7 +49,6 @@
   const project = ([x, y]) => lakeWalk ? [(x - 110) * zoom, (y - 306) * zoom] : [x, y];
 
   function routeAhead(path, vertex, next) {
-    if (trip.blockageReached && isPathBlocked()) return path.slice(next);
     if (!trip.approaching) return path.slice(vertex);
     return approachSegment(path, vertex, next);
   }
@@ -170,7 +169,7 @@
     track.drawImage(base, -left, -top, 640 * scale, 512 * scale);
     const local = ([px, py]) => [px * scale - left, py * scale - top];
     if (isPathBlocked()) {
-      line(path.slice(0, 2), red, track, local);
+      line(path.slice(-2), red, track, local);
     } else {
       line(path, blue, track, local);
     }
@@ -261,19 +260,16 @@
         path = [position, ...path.slice(origin === 1 ? 0 : 1)];
       }
     }
-    const steps = bypass ? [0, path.length - 5, path.length - 3, path.length - 1] : [0, 1, 2, 7];
+    const steps = bypass ? [0, path.length - 5, path.length - 3, path.length - 1] : [0, 1, 2, 4, 7];
     const index = trip.walkStep || 0;
     const vertex = steps[index];
-    const next = !bypass && index === 2 ? 4 : steps[index + 1] ?? vertex;
-    const ahead = routeAhead(trip.followingOriginal ? path.slice(0, path.indexOf(blockage) + 1) : path, vertex, next);
+    const next = steps[index + 1] ?? vertex;
+    const ahead = routeAhead(path, vertex, next);
     if (!blocked) line(ahead, blue);
-    if (blocked && trip.blockageMessage) {
-      line(ahead.slice(0, 2), red);
-      label(ahead[0], "Blocked", red, 0, -38);
-    } else if (blocked || trip.followingOriginal || (bypass && origin === 3)) {
-      line([[216, 455], [257, 458]], red);
-      label(blockage, trip.followingOriginal && !blocked ? "Reported" : "Blocked", red, 0, 39);
-      dot(blockage, red);
+    if (blocked) {
+      // The staged obstruction lies on the south path, beyond the detour junction.
+      line(direct.slice(3,5), red);
+      label(blockage, "Blocked", red, 0, 36);
     }
     dot(d8, green);
     label(d8, "D8", green);
@@ -282,21 +278,21 @@
     if (current === "walking") {
       dot(ahead[0], blue, 12);
       const preview = !bypass && vertex < 4 ? ahead.slice(0, ahead.indexOf(blockage) + 1) : ahead;
-      drawSegment(preview, path[next]);
+      drawSegment(preview, blocked ? blockage : path[next]);
     }
   }
 
   function drawCampus(pickupIndex) {
     const selected = pickups[pickupIndex];
     const gate = selected?.name.split(" (")[0];
-    const bypass = selected?.report && trip.detour;
+    const bypass = selected?.alternative && trip.detour;
     let path = bypass ? gateDetour : gates[gate];
-    const atPickup = ["arrived","call"].includes(current);
+    const atPickup = ["arrived","confirm","call"].includes(current);
     if (bypass && trip.detourStart) {
       path = gateDetour.slice(gateDetour.indexOf(courtyard));
       if (trip.detourApproach) {
         const route = gates[gate];
-        const next = trip.detourStart === 2 ? gateBlockage : courtyard;
+        const next = trip.detourStart === 2 ? route.at(-1) : courtyard;
         path.unshift(approachSegment(route, 0, route.indexOf(next))[0]);
       } else if (trip.detourStart === 2) path.unshift(gateBlockage);
     }
@@ -317,16 +313,15 @@
     const inGuidance = guidanceScreens.includes(current);
     const index = inGuidance ? trip.walkStep || 0 : 0;
     const last = path ? path.length - 1 : 0;
-    const originalApproach = selected?.report && !bypass && inGuidance;
+    const originalApproach = selected?.alternative && !bypass && inGuidance;
     const steps = originalApproach
-      ? [0, path.indexOf(courtyard), path.indexOf(gateBlockage)]
+      ? [0, path.indexOf(courtyard), last]
       : selected?.steps && !bypass
       ? [0, 2, 3, last]
       : [0, Math.ceil(last / 2), last];
     const vertex = atPickup ? last : steps[index] ?? 0;
     const next = steps[index + 1] ?? vertex;
-    const approach = originalApproach && trip.followingOriginal ? path.slice(0, steps[2] + 1) : path;
-    const ahead = path && routeAhead(approach, vertex, next);
+    const ahead = path && routeAhead(path, vertex, next);
     if (!atPickup && ahead && !isPathBlocked()) line(ahead, blue);
     for (const [name, route] of Object.entries(gates)) {
       const end = name === gate ? path.at(-1) : route.at(-1);
@@ -334,11 +329,6 @@
       dot(end, color);
       if (name === eastGate) label(end, name, color, 77, -29);
       else label(end, name, color);
-    }
-    if (path && (selected?.report || isPathBlocked())) {
-      const obstruction = isPathBlocked() && trip.blockageMessage ? ahead[0] : gateBlockage;
-      dot(obstruction, red);
-      label(obstruction, "Obstruction", red, 18, 34);
     }
     if(atPickup)dot(path.at(-1),blue,10);
     else {

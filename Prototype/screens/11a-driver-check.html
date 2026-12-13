@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Driver check · HanoiPath</title>
+  <link rel="stylesheet" href="../assets/trip.css">
+  <link rel="stylesheet" href="../talkback-demo.css">
+</head>
+<body data-screen="confirm">
+<div class="shell">
+  <main class="phone" aria-label="HanoiPath rider prototype">
+    <div class="top" id="top"></div>
+    <header class="pickup-status">
+      <div class="status-icon status-arrival" id="status-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M5 17h14v-5l-2-5H7l-2 5v5Z"/><circle cx="7.5" cy="17" r="1.8"/><circle cx="16.5" cy="17" r="1.8"/><path d="M5 12h14"/></svg>
+      </div>
+      <h1 id="title" tabindex="-1" class="status-title">Is this your driver?</h1>
+    </header>
+    <div id="cards">
+      <div class="wf box plate-card">
+        <span class="driver-label">Booked driver<span class="sr">: </span></span>
+        <b class="driver-name"><span data-text="driverName"></span><span class="sr">. </span></b>
+        <span class="vehicle-type"><span data-text="vehicleType"></span><span class="sr">, plate </span></span>
+        <span class="plate-badge" data-text="plate"></span>
+      </div>
+    </div>
+    <div id="actions">
+      <button class="action primary" id="confirm-car" aria-describedby="confirm-hint">Yes, this is my driver</button>
+      <button class="action danger" id="not-my-driver" aria-describedby="confirm-hint">No, that’s not my driver</button>
+      <span class="sr" id="confirm-hint">Only confirm when the driver’s name and full plate match your booking.</span>
+    </div>
+  </main>
+</div>
+<div id="status" class="sr" role="status"></div>
+<script src="../assets/trip.js"></script>
+<script>
+if(trip.vibrate){delete trip.vibrate;remember();showVibration();}
+if(trip.service==="Motorbike taxi"){
+  el("status-icon").innerHTML='<svg viewBox="0 0 24 24"><circle cx="6.5" cy="17" r="2.8"/><circle cx="17.5" cy="17" r="2.8"/><path d="M9.3 17h4.2l2-6h-4l-1.5 3H8l-1.5 3M13.5 11l-1-3H10M15.5 11h2.5l1.5 3"/></svg>';
+}
+el("confirm-car").onclick=()=>{
+  trip.riderOK=true;
+  notifyTransition("matched",[523,659],true);
+};
+el("not-my-driver").onclick=()=>{
+  trip.driverArrived=trip.driverOK=trip.riderOK=false;
+  playCue("failure");
+  for(const b of document.querySelectorAll(".phone button,.demo-events button"))b.disabled=true;
+  setTimeout(back,560);
+};
+if(!window.hanoiGestures?.enabled)
+  window.addEventListener("load",()=>speak(el("title").textContent+". "+values.driverAndVehicle()));
+</script>
+<script src="../talkback-demo.js"></script>
+</body>
+</html>

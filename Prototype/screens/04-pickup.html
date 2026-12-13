@@ -23,7 +23,6 @@
           <span class="meeting-side"></span>
           <span class="sidewalk-status">
             <svg class="unknown" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 5 2.2q-2 1.2-2 2.6m0 3v.1"/></svg>
-            <svg class="warning" aria-hidden="true" viewBox="0 0 24 24"><path d="M10.3 4a2 2 0 0 1 3.4 0l8 14a2 2 0 0 1-1.7 3H4a2 2 0 0 1-1.7-3zM12 10v4m0 3v.1"/></svg>
           </span>
         </button>
       </template>
@@ -41,7 +40,7 @@ async function showChoices() {
   for (const i of gates) {
     const p = pickups[i], b = el("pickup-row").content.firstElementChild.cloneNode(true);
     b.dataset.pickupIndex = i;
-    const condition = p.report ? "Obstruction reported" : "Sidewalk condition unknown";
+    const condition = "Sidewalk condition unknown";
     const gate = p.name.split(" (")[0];
     const side = p.meetingLabel || p.address + " · Street side";
     b.setAttribute("aria-label", [gate, side, p.metres + " metres on foot", condition].join(". "));
@@ -50,9 +49,8 @@ async function showChoices() {
     b.querySelector(".meeting-side").textContent = side;
     b.querySelector(".walk-distance").append(p.metres + " m");
     const flag = b.querySelector(".sidewalk-status");
-    if (p.report) flag.className = "pickup-obstruction";
     flag.append(condition);
-    b.onclick=()=>{trip.pickup=i;completeSetting("sharing");};
+    b.onclick=()=>{trip.pickup=i;completeSetting("review");};
     group.append(b);
   }
 }

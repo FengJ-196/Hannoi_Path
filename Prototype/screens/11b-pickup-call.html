@@ -61,8 +61,8 @@
 <script src="../assets/trip.js"></script>
 <script>
 if(trip.vibrate){delete trip.vibrate;remember();showVibration();}
-const fromGate=!trip.riderOK;
-const coordinate=fromGate && trip.driverArrived;
+const verifying=trip.driverOK && !trip.riderOK;
+const coordinate=!verifying && trip.driverArrived;
 const previous=trail.at(-1)===trip.callFrom?trail.slice(0,-1):trail;
 function returnToCaller(){
   trip.incomingCall=false;
@@ -87,8 +87,8 @@ function renderCall(){
   for(const id of ["answer","decline","ringing"])el(id).hidden=!ringing;
   for(const id of ["duration","audio-controls","end-call"])el(id).hidden=ringing;
   el("gate-dialogue").hidden=ringing || !coordinate;
-  el("on-way").hidden=ringing || !fromGate || coordinate;
-  el("verify-dialogue").hidden=ringing || fromGate;
+  el("on-way").hidden=ringing || verifying || coordinate;
+  el("verify-dialogue").hidden=ringing || !verifying;
   if(ringing)return;
   const started=Date.now();
   const pad=n=>String(n).padStart(2,"0");

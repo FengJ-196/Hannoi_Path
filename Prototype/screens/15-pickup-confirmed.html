@@ -7,15 +7,15 @@
   <link rel="stylesheet" href="../assets/trip.css">
   <link rel="stylesheet" href="../talkback-demo.css">
 </head>
-<body data-screen="matched">
+<body data-screen="matched" data-stage="moving">
 <div class="shell">
   <main class="phone" aria-label="HanoiPath rider prototype">
     <div class="top" id="top"></div>
     <header class="ride-heading">
-      <div class="status-icon status-ok" id="ride-icon" aria-hidden="true">
+      <div class="status-icon status-ok in-transit" id="ride-icon" aria-hidden="true">
         <svg viewBox="0 0 24 24"><path id="ride-symbol"/></svg>
       </div>
-      <h1 id="title" tabindex="-1" aria-describedby="ride-message ride-location">Pickup confirmed</h1>
+      <h1 id="title" tabindex="-1" aria-describedby="ride-message ride-location">On the way</h1>
       <p id="ride-message"></p>
       <span class="sr" id="ride-location" data-text="dropDetails"></span>
     </header>
@@ -26,14 +26,6 @@
         <span data-text="address"></span>
         <span id="ride-entrance" data-text="entrance"></span>
       </div>
-      <details class="ride-details">
-        <summary>Driver and vehicle</summary>
-        <dl>
-          <div class="wf"><dt>Driver</dt><dd data-text="driverName"></dd></div>
-          <div class="wf"><dt>Vehicle</dt><dd data-text="vehicleType"></dd></div>
-          <div class="wf"><dt>License plate</dt><dd data-text="plate"></dd></div>
-        </dl>
-      </details>
     </div>
     <div id="actions">
       <button class="action primary" id="ride-status">
@@ -45,26 +37,18 @@
   </main>
   <aside class="demo-events" aria-label="Driver demo controls">
     <h2>Driver view</h2>
-    <p>Start the ride after boarding. End it when the vehicle reaches the drop-off.</p>
-    <button class="action primary" id="driver-start">Driver starts ride</button>
-    <button class="action" id="reach-dropoff" disabled>Driver ends ride at drop-off</button>
+    <button class="action primary" id="reach-dropoff">Driver ends ride at drop-off</button>
   </aside>
 </div>
 <div id="status" class="sr" role="status"></div>
 <script src="../assets/trip.js"></script>
 <script>
-// The two driver events update this page in place. Reload and Back keep the current stage.
-const start = el("driver-start");
+// The rider's confirmation on 11a opens this page already moving.
 const dropoff = el("reach-dropoff");
 const finish = el("finish-trip");
 // Offline estimates for the two cinema demo routes from Trần Đại Nghĩa and Parabol.
 const minutes = displayName() === places[0].name ? [7, 6][trip.pickup] : null;
 const stages = {
-  confirmed: {
-    title: "Pickup confirmed",
-    message: "Both checks matched. Waiting for your driver to start the ride.",
-    symbol: "M4.5 12.5l5 5 10-11"
-  },
   moving: {
     title: "On the way",
     message: minutes ? "About " + minutes + " minutes remaining." : "Your ride has started.",
@@ -76,7 +60,7 @@ const stages = {
     symbol: "M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0ZM15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z"
   }
 };
-trip.rideStage ??= "confirmed";
+if (trip.rideStage !== "dropped") trip.rideStage = "moving";
 function renderRide(){
   const stage = stages[trip.rideStage];
   const arrived = trip.rideStage === "dropped";
@@ -87,13 +71,9 @@ function renderRide(){
   // Keep the drop-off prompt in the spoken announcement.
   el("ride-message").classList.toggle("sr", arrived);
   el("ride-symbol").setAttribute("d", stage.symbol);
-  el("ride-icon").classList.toggle("in-transit", trip.rideStage === "moving");
-  start.disabled = trip.rideStage !== "confirmed" || !trip.riderOK || !trip.driverOK;
-  dropoff.disabled = trip.rideStage !== "moving";
-  start.classList.toggle("primary", !start.disabled);
-  dropoff.classList.toggle("primary", !dropoff.disabled);
+  el("ride-icon").classList.toggle("in-transit", !arrived);
+  dropoff.disabled = arrived;
   finish.hidden = !arrived;
-  document.querySelector(".ride-details").hidden = arrived;
   el("ride-status").hidden = arrived;
   remember();
 }
@@ -109,10 +89,16 @@ function changeStage(next){
   if (window.hanoiGestures?.enabled) notifyScreen();
   else speak(rideMessage());
 }
-start.onclick = () => changeStage("moving");
 dropoff.onclick = () => changeStage("dropped");
-el("ride-status").onclick = () => speak(rideMessage() + " " + values.driverAndVehicle(), true);
-finish.onclick = () => { if (trip.rideStage === "dropped") finishJourney(); };
+el("ride-status").onclick = () => speak(rideMessage(), true);
+// The ride ends here, so Finish trip clears the booking and returns to search.
+finish.onclick = () => {
+  if (trip.rideStage !== "dropped") return;
+  for (const button of document.querySelectorAll(".phone button, .demo-events button")) button.disabled = true;
+  window.speechSynthesis?.cancel();
+  playEarcon([523, 659, 784], [90, 60, 90]);
+  setTimeout(() => navigate("search", [], newTrip(), null), 550);
+};
 if (trip.vibrate) { delete trip.vibrate; showVibration(); }
 renderRide();
 window.addEventListener("load", () => {

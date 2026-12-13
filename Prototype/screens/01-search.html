@@ -21,15 +21,26 @@
       </span>
     </h1>
     <div id="cards">
-      <button class="action primary" id="speak">
-        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4m-4 0h8"/></svg>
-        <span id="speak-label">Voice search</span>
+      <form id="destination-search" role="search" aria-label="Destination">
+        <button type="button" id="speak">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <g class="mic-icon"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4m-4 0h8"/></g>
+            <rect class="stop-icon" x="5" y="5" width="14" height="14" rx="2" fill="currentColor"/>
+          </svg>
+          <span class="sr" id="speak-label">Voice search</span>
+        </button>
+        <label class="destination-entry">
+          <span>Destination</span>
+          <input id="destination-query" type="text" data-field="query" placeholder="Type a place" aria-describedby="search-hint" enterkeyhint="search">
+        </label>
+        <span id="search-hint" class="sr">Press Search or Enter on your keyboard, or use the Search button below after typing.</span>
+      </form>
+      <button type="submit" form="destination-search" class="action primary" id="search-button" hidden>
+        <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+          <circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
+        </svg>
+        Search
       </button>
-    </div>
-    <div id="actions">
-      <div class="divider" aria-hidden="true">or</div>
-      <input id="destination-query" class="field" type="text" data-field="query" placeholder="Type a place" aria-label="Type a place" enterkeyhint="search">
-      <button class="action" id="search">Search</button>
       <button class="option destination-option" id="recent-place" aria-label="Recent destination, D8, Main entrance">
         <span class="recent-label">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg>
@@ -65,8 +76,15 @@ const query = document.querySelector("[data-field=query]");
 const mic = el("speak");
 const micLabel = el("speak-label");
 
+function syncSearchButton() {
+  el("search-button").hidden = !query.value.trim() || mic.classList.contains("listening");
+}
+syncSearchButton();
+window.addEventListener("pageshow", syncSearchButton);
+
 function setQuery(text) {
   query.value = text;
+  syncSearchButton();
   trip.query = text;
   remember();
 }
@@ -80,29 +98,39 @@ function stopListening() {
   typingTimer = null;
   mic.classList.remove("listening");
   micLabel.textContent = "Voice search";
+  query.placeholder = "Type a place";
+  syncSearchButton();
 }
 
 for (const button of document.querySelectorAll("#demo-queries button")) {
   button.onclick = () => {
     stopListening();
     setQuery(button.textContent);
-    el("search").focus();
+    query.focus();
   };
 }
 
 function typeWord(i) {
-  if (i >= demoPhrase.length) { stopListening(); return; }
+  if (i >= demoPhrase.length) { findDestination(); return; }
   setQuery(demoPhrase.slice(0, i + 1).join(" "));
   typingTimer = setTimeout(() => typeWord(i + 1), 700);
 }
 
 mic.onclick = () => {
-  if (typingTimer) { stopListening(); return; }
+  if (typingTimer) { stopListening(); query.focus(); return; }
   mic.classList.add("listening");
-  micLabel.textContent = "Listening…";
+  syncSearchButton();
+  micLabel.textContent = "Stop voice search";
+  query.placeholder = "Listening…";
   speak("Listening. Say your destination.");
   typingTimer = setTimeout(() => typeWord(0), 900);
 };
+// Manual edits and other actions take precedence over the simulated dictation.
+query.addEventListener("input", stopListening);
+document.addEventListener("focusin", event => {
+  if (typingTimer && event.target !== mic) stopListening();
+});
+window.addEventListener("pagehide", stopListening);
 
 const sheet=el("no-match");
 const searchPage=el("search-page");
@@ -152,13 +180,15 @@ function findDestination() {
   trip.place = matches.length === 1 ? matches[0] : null;
   go("destination");
 }
-el("search").onclick = findDestination;
+el("destination-search").onsubmit = event => {
+  event.preventDefault();
+  findDestination();
+};
 // Fixed example only. The prototype never records actual recent journeys.
 el("recent-place").onclick = () => {
   setQuery("D8");
   findDestination();
 };
-query.onkeydown = event => { if (event.key === "Enter") findDestination(); };
 </script>
 <script src="../talkback-demo.js"></script>
 </body>

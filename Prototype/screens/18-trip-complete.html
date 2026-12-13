@@ -15,7 +15,7 @@
       <svg viewBox="0 0 24 24"><path d="M4.5 12.5l5 5 10-11"/></svg>
     </div>
     <h1 id="title" tabindex="-1" class="status-title" aria-describedby="finish-place finish-landmark">Trip complete</h1>
-    <p class="finish-location">
+    <p id="finish-location" class="sr">
       <strong id="finish-place" data-text="destination"></strong>
       <span id="finish-landmark"></span>
     </p>
@@ -48,6 +48,8 @@ const landmark = atDropOff && !walkingOnly ? trip.place.address : trip.place.ent
 el("title").textContent = heading;
 document.title = heading + " · HanoiPath";
 el("finish-landmark").textContent = landmark;
+// Keep the arrival details in the spoken confirmation for walking trips.
+if (!walkingOnly) el("finish-location").className = "finish-location";
 document.querySelector(".ride-details").hidden = walkingOnly;
 el("title").focus({preventScroll:true});
 if (trip.vibrate) {

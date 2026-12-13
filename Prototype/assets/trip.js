@@ -6,19 +6,19 @@ const routes = {
   destination: "02-destination.html",
   transport: "03-transport.html",
   pickup: "04-pickup.html",
-  sharing: "05-trip-sharing.html",
   review: "06-review-ride.html",
   pending: "07-request-pending.html",
   walking: "09-walking.html",
   arrived: "11-driver-arrived.html",
-  call: "11a-pickup-call.html",
+  confirm: "11a-driver-check.html",
+  call: "11b-pickup-call.html",
   matched: "15-pickup-confirmed.html",
   done: "18-trip-complete.html",
   report: "19-report-obstacle.html"
 };
 const el = id => document.getElementById(id);
-// Only feedback choices persist between trips. No locations or rider details.
-const feedbackPrefs = {contrast:false, voice:true, vibration:true};
+// Only interface preferences persist between trips. No locations or rider details.
+const feedbackPrefs = {contrast:true, voice:true, vibration:true, rightHanded:false};
 function loadFeedbackPrefs(){
   try {
     const saved = JSON.parse(localStorage.getItem("hanoipath-feedback"));
@@ -41,7 +41,7 @@ function setFeedbackPref(key, value){
 const current = document.body.dataset.screen;
 const rootUrl = new URL("../", location.href);
 const transferKey = "hanoipath:d9:next:" + rootUrl.pathname;
-const stateKey = "hanoipathD9Page";
+const stateKey = "hanoipathD9PageV2";
 // Offline walking estimates from the D7–D9 parking area. See README for the route query.
 const cinemaTerms = ["rạp chiếu phim", "rạp phim", "cinema", "movie theater"];
 const places = [
@@ -63,8 +63,6 @@ const places = [
   {name: "D8", address: "Đại học Bách khoa Hà Nội", entrance: "Main entrance", walkMetres:315, aliases: ["Building D8", "Tòa D8", "Nhà D8"],
     demoWalk: {
       firstCue: "From D9 parking, walk straight for 35 m toward Hồ Tiền lake.",
-      obstaclePlace: "South walkway under Hồ Tiền lake",
-      obstruction: "Construction materials reported on the south walkway at Hồ Tiền.",
       detourLabel: "Via Hồ Tiền lake · 235 m from the southeast corner",
       alternative: "Follow the east shore of Hồ Tiền north. Turn left near the library, then left at D6 to reach D8. About 235 m from the southeast corner."
     }}
@@ -80,7 +78,6 @@ const pickups = [
       {direction:"Arrived area", phase:"Check landmark", icon:"●", now:"You are at the sidewalk edge inside Cổng Trần Đại Nghĩa, the HUST entrance pickup point.", next:"Stop before the street curb and confirm only if you recognize the gate area.", landmark:"Cổng Trần Đại Nghĩa (HUST Entrance)", arrival:true}
     ]},
   {name:"Cổng Parabol", address:"Giải Phóng", metres:380, landmark:"the street side of Cổng Parabol", location:[21.0050208,105.8416152],
-    report:"Parked motorbikes reported on the sidewalk near Cổng Parabol.",
     detourLabel:"Via the courtyard · 420 m from D9",
     alternative:"Turn left at the courtyard and pass the security booth to reach Cổng Parabol on Giải Phóng. About 420 m from D9."},
   {name:"Cổng A", address:"Đại Cồ Việt", metres:620, landmark:"the street side of Cổng A on Đại Cồ Việt", location:[21.0083,105.8458]},
@@ -88,17 +85,18 @@ const pickups = [
 ];
 function newTrip() {
   return {query:"", place:null, service:"", pickup:null, shared:false,
-    note:"", walking:"", detour:false,
+    walking:"", detour:false,
     pauseReason:"", walkStep:0, approaching:false,
     riderOK:false, driverOK:false,
     callFrom:"arrived", driverArrived:false,
-    meetingAgreed:false, incomingCall:false, passengerMismatch:false};
+    meetingAgreed:false, incomingCall:false};
 }
 function previewTrip(screen=current) {
   const sample = newTrip();
   if (screen !== "search") {
     Object.assign(sample,{place:places[0],query:places[0].name,service:"Taxi",pickup:0,walking:"pickup"});
     if (screen === "call")sample.driverArrived=true;
+    if (screen === "confirm") Object.assign(sample,{driverArrived:true,driverOK:true});
     if (screen === "matched") Object.assign(sample,{driverArrived:true,riderOK:true,driverOK:true});
   }
   return sample;
@@ -135,7 +133,8 @@ function navigate(screen, nextTrail, nextTrip=trip, nextEdit=reviewEdit) {
   try {sessionStorage.setItem(transferKey,JSON.stringify(handoff));}
   catch {el("status").textContent="Allow session storage to keep trip choices between pages.";return;}
   const url = new URL("screens/"+target,rootUrl).href;
-  if ((current === "done" && screen === "search") ||
+  if ((current === "report" && screen === "walking") ||
+      (["done","matched"].includes(current) && screen === "search") ||
       (current === "arrived" && (screen === "review" || screen === "search"))) location.replace(url);
   else location.assign(url);
 }
@@ -146,6 +145,11 @@ function returnToGuidance(){
   navigate("walking", walk < 0 ? trail : trail.slice(0, walk));
 }
 function back(){
+  if(current==="confirm"){
+    trip.driverOK=trip.riderOK=false;
+    boundary("arrived");
+    return;
+  }
   if(reviewEdit && !trail.length){returnToReview(false);return;}
   navigate(trail.at(-1)||"search",trail.slice(0,-1));
 }
@@ -154,7 +158,11 @@ function editFromReview(screen){
   if(screen==="search")draft.query=displayName();
   navigate(screen,[],draft,{original:trip,trail,screen});
 }
-function returnToReview(save){navigate("review",reviewEdit.trail,save?trip:reviewEdit.original,null);}
+function returnToReview(save){
+  // Changes in Preferences apply to the ride even if a separate field edit is discarded.
+  const draft=save ? trip : {...reviewEdit.original,shared:trip.shared};
+  navigate("review",reviewEdit.trail,draft,null);
+}
 function completeSetting(screen){if(reviewEdit)returnToReview(true);else go(screen);}
 function displayName(){return trip.place?.name || places[0].name;}
 function normalize(s){return s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().toLowerCase().replace(/đ/g,"d");}
@@ -198,24 +206,22 @@ function lakeDetourStart(){
   return trip.detourStart ?? 3;
 }
 function alternativeDescription(){
-  if (trip.detour) return "";
+  if (trip.detour || walkStep().arrival || (campusWalk() && trip.walkStep > 2)) return "";
   const route = campusWalk() || pickupRoute();
   if (!route?.alternative) return "";
-  const backtrack = trip.blockageReached || (trip.approaching && walkStep().reportable)
+  const backtrack = trip.approaching && trip.walkStep === (campusWalk() ? 2 : 1)
     ? (campusWalk() ? "Return to the southeast corner of Hồ Tiền. " : "Return to the courtyard. ")
     : "";
   return backtrack + route.alternative + " Current sidewalk conditions are unknown.";
 }
 function acceptDetour(){
-  if (!alternativeDescription() || blockedAlertPending) return false;
+  if (!alternativeDescription()) return false;
   // A rider approaching a turn is already past the previous waypoint.
   trip.detourApproach = trip.approaching;
-  trip.detourStart = trip.walkStep + (trip.blockageReached || trip.approaching ? 1 : 0);
+  trip.detourStart = trip.walkStep + (trip.approaching ? 1 : 0);
   trip.detour = true;
-  trip.blockageReached = false;
-  trip.followingOriginal = false;
   trip.pauseReason = "";
-  trip.blockageNotice = "";
+  trip.cameraFinding = "";
   trip.walkStep = 0;
   trip.approaching = false;
   remember();
@@ -229,33 +235,36 @@ function lakeDetourCue(){
   if (origin === 2) return "Turn around and follow the eastern lakeside path north, keeping Hồ Tiền on your left.";
   return "Turn back to the lake corner and turn left onto the eastern lakeside path, keeping Hồ Tiền on your left. Walk ahead for about 110 m.";
 }
-function isPathBlocked(){
-  return trip.pauseReason === "blocked" || trip.pauseReason === "declined";
-}
-// Only an advance community report leaves an original approach to follow.
-function canContinueOriginal(){
-  return trip.pauseReason === "advance-report";
-}
+function isPathBlocked(){return trip.pauseReason === "blocked";}
 function reportLocation(){
-  const step=walkStep();
-  if(trip.approaching && !step.arrival){
-    const next=walkSteps()[trip.walkStep+1];
-    if(next?.landmark)return "Near "+next.landmark;
-  }
-  return step.landmark || walkTarget();
+  const next = trip.approaching && walkSteps()[trip.walkStep + 1];
+  return next?.landmark ? "Near " + next.landmark : walkStep().landmark || walkTarget();
+}
+function submitReport({location,description}){
+  if (!location || !description.trim()) return;
+  // Keep free text on the form. A manual report does not assess clearance.
+  trip.reportReceived = true;
+  if (!isPathBlocked()) trip.pauseReason = "manual";
+  returnToGuidance();
+}
+function cameraMessage(){
+  return isPathBlocked()
+    ? "Stop. Construction materials block the south path at Hồ Tiền. A detour is required."
+    : "A box partly blocks the south path at Hồ Tiền. Space remains in this demo. Pause if unsure.";
 }
 function walkSteps(){
   if (trip.walking === "pickup") {
     const p=pickupRoute() || pickup();
     if (p.steps && !trip.detour) return p.steps;
-    if (p.report && !trip.detour) return [
-      {direction:"Ahead", icon:"↑", now:"From D9, follow the campus walkway to the courtyard.", next:"Stop before the reported obstruction on the approach to "+p.name+".", landmark:"D9 parking area"},
-      {direction:"Obstacle ahead", icon:"●", now:"At the courtyard, the reported obstruction is ahead toward "+p.name+".", next:"Stop before the reported spot.", landmark:"Approach to "+p.name, reportable:true}
+    if (p.alternative && !trip.detour) return [
+      {direction:"Ahead", icon:"↑", now:"From D9, follow the campus walkway to the courtyard.", next:"Continue toward "+p.name+".", landmark:"D9 parking area"},
+      {direction:"Ahead", icon:"↑", now:"At the courtyard, follow the path toward "+p.name+".", next:"Prepare to stop at the gate.", landmark:"Courtyard"},
+      {direction:"Arrived area", icon:"●", now:"You are near "+p.landmark+".", next:"Confirm only if you recognize it.", landmark:p.landmark, arrival:true}
     ];
     if (trip.detour) return [
       trip.detourStart === 2
         ? {direction:"Turn around", icon:"↶", now:"Return to the courtyard and take the pedestrian path to the security booth.", next:"Pass the booth to reach "+p.name+".", landmark:"Approach to "+p.name}
-        : {direction:"Turn left", icon:"↰", now:"Turn left at the courtyard, away from the blocked sidewalk.", next:"Pass the security booth, then continue on the pedestrian path to the same gate.", landmark:"Courtyard and security booth"},
+        : {direction:"Turn left", icon:"↰", now:"Turn left at the courtyard, toward the security booth.", next:"Pass the security booth, then continue on the pedestrian path to the same gate.", landmark:"Courtyard and security booth"},
       {direction:"Ahead", phase:"Keep going", icon:"↑", now:"Follow the pedestrian path toward "+p.name+". Keep the booth behind you.", next:"Continue to "+p.landmark+".", landmark:"Pedestrian path past the security booth"},
       {direction:"Arrived area", phase:"Check landmark", icon:"●", now:"You are near "+p.landmark+".", next:"Stop when you recognize it. Confirm only if it matches.", landmark:p.landmark, arrival:true}
     ];
@@ -279,7 +288,8 @@ function walkSteps(){
   if (demo) return [
     {direction:"Ahead", phase:"Start walking", icon:"↑", metres:35, now:demo.firstCue, next:"At the lakeside walkway, prepare to turn left.", landmark:"Walkway beside D9"},
     {direction:"Turn left", phase:"Keep going", icon:"↰", metres:60, now:"Turn left onto the eastern lakeside path, keeping Hồ Tiền on your right. Walk straight ahead for about 60 m.", next:"At the southeast corner of the lake, turn right onto the path under Hồ Tiền.", landmark:"East shore of Hồ Tiền"},
-    {direction:"Turn right", phase:"Prepare to stop", icon:"↱", now:"Turn right onto the path along the bottom edge of Hồ Tiền.", next:"Stop before the reported obstacle on the south edge of the lake.", landmark:"South edge of Hồ Tiền", reportable:true},
+    {direction:"Turn right", phase:"Prepare to stop", icon:"↱", now:"Turn right onto the path along the bottom edge of Hồ Tiền.", next:"Follow the south shore toward the D8 entrance.", landmark:"South edge of Hồ Tiền"},
+    {direction:"Ahead", icon:"↑", now:"Continue along the south shore of Hồ Tiền and follow the path to D8.", next:"Stop at the main entrance.", landmark:"South walkway at Hồ Tiền"},
     {direction:"Arrived area", phase:"Check landmark", icon:"●", now:"You are at "+place.name+", "+place.entrance+".", next:"Confirm only if you recognize the entrance.", landmark:place.name+", "+place.entrance, arrival:true}
   ];
   return [
@@ -290,11 +300,10 @@ function walkSteps(){
 }
 function walkStep(){const steps=walkSteps();return steps[Math.max(0,Math.min(trip.walkStep||0,steps.length-1))];}
 function advanceWalkStep(){
-  if (trip.pauseReason || blockedAlertPending) return;
+  if (trip.pauseReason) return;
   const steps=walkSteps(); const step=walkStep();
   if (step.arrival) return;
   trip.approaching = false;
-  if (step.reportable && !trip.detour) { alertBlocked(true); return; }
   if (trip.walkStep < steps.length-1) {
     trip.walkStep++; remember();
     if (steps[trip.walkStep].arrival) {
@@ -309,14 +318,10 @@ function beginWalk(purpose){
   trip.detourStart = null;
   trip.detourApproach = false;
   trip.pauseReason = "";
-  trip.blockageNotice = "";
-  trip.blockageMessage = "";
-  trip.blockageReached = false;
-  trip.followingOriginal = false;
+  trip.cameraFinding = "";
   trip.walkStep = 0;
   trip.approaching = false;
-  if (pickupRoute()?.report) alertBlocked();
-  else go("walking");
+  go("walking");
 }
 function vehicleType(){
   if(trip.replacement) return trip.service==="Motorbike taxi"?"Black Yamaha Sirius":"Silver taxi";
@@ -336,12 +341,7 @@ const values={
   pickupName:()=>pickup().name, landmark:()=>pickup().landmark,
   pickupDetails:()=>pickup().name+" · "+pickup().address+" · "+pickup().metres+" m walk",
   serviceAndPickup:()=>trip.service+" · "+pickup().name,
-  privacy:()=>trip.shared?"Shared after a driver accepts":"Private",
-  note:()=>trip.note.trim()||"No note", walkTarget,
-  obstruction:()=>{
-    const message = trip.blockageMessage || campusWalk()?.obstruction || pickupRoute()?.report || "A sidewalk obstruction has been reported ahead.";
-    return trip.blockageReached ? "Stop here. " + message : message;
-  },
+  walkTarget, obstruction:cameraMessage, reportPlace:reportLocation,
   cue:()=>{
     const step = walkStep();
     if (step.arrival) return step.now + " " + step.next;
@@ -351,10 +351,7 @@ const values={
   driverName:()=>trip.replacement?"Tran Minh Duc":"Nguyen Van An", vehicleType, plate:plateNumber,
   vehicle:vehicleDetails, driverAndVehicle:()=>values.driverName()+". "+vehicleDetails(),
   meetingSpot:meetingSpotText,
-  arrivalRequest:()=>"Please say your name and plate number when you arrive.",
-  driverViewNote:()=>[values.arrivalRequest(), trip.note.trim()].filter(Boolean).join(" "),
-  arrivedPlace:()=>displayName()+" · "+trip.place.entrance, dropDetails:()=>displayName()+". "+trip.place.address+", "+trip.place.entrance,
-  reportPlace:reportLocation
+  arrivedPlace:()=>displayName()+" · "+trip.place.entrance, dropDetails:()=>displayName()+". "+trip.place.address+", "+trip.place.entrance
 };
 function bindText(){for(const n of document.querySelectorAll("[data-text]"))n.textContent=values[n.dataset.text]();}
 function speak(message, requested = false){
@@ -370,7 +367,6 @@ function speak(message, requested = false){
   requestAnimationFrame(()=>{el("status").textContent=message;});
 }
 // Start the alert during the triggering gesture, before the spoken warning.
-let blockedAlertPending=false;
 function playBlockedAlert(){
   vibrate([160,70,120], false);
   try{
@@ -388,30 +384,6 @@ function playBlockedAlert(){
     if(ctx.state==="suspended")ctx.resume().then(start).catch(()=>{});
     else start();
   }catch{}
-}
-function alertBlocked(reached = false){
-  if(blockedAlertPending)return;
-  blockedAlertPending=true;
-  trip.pauseReason = reached ? "blocked" : "advance-report";
-  trip.blockageReached = reached;
-  trip.blockageNotice = "warning";
-  remember();
-  try{speechSynthesis.cancel();}catch{}
-  playBlockedAlert();
-  if (current === "walking") {
-    document.dispatchEvent(new Event("path-blocked"));
-    blockedAlertPending = false;
-  } else {
-    setTimeout(()=>{blockedAlertPending=false;go("walking");},450);
-  }
-}
-function submitReport({location,description}){
-  if(!location || !description.trim())return;
-  // Simulated receipt only. Keep free text out of trip snapshots and navigation history.
-  trip.blockageMessage = "Obstacle reported here.";
-  trip.blockageNotice = "reported";
-  trip.pauseReason = "blocked";
-  returnToGuidance();
 }
 // Flow 4 sound design. Each cue means one thing, is shorter than 0.5 s and is played before any speech,
 // so it never covers TalkBack or traffic for long (H2). Sounds only follow a tap, as browsers require.
@@ -440,10 +412,15 @@ function vibrate(pattern, preview = true){
 function showVibration(){
   if(!feedbackPrefs.vibration) return;
   const phone=document.querySelector(".phone");
-  if(!phone||phone.querySelector(".vibration-cue"))return;
-  const tag=document.createElement("span");tag.className="vibration-cue";tag.setAttribute("aria-hidden","true");
-  tag.textContent="Phone vibrates";phone.append(tag);phone.classList.add("vibrating");
-  setTimeout(()=>{phone.classList.remove("vibrating");tag.remove();},1600);
+  if(!phone)return;
+  clearTimeout(phone.vibrationTimer);
+  let tag=phone.querySelector(".vibration-cue");
+  if(!tag){
+    tag=document.createElement("span");tag.className="vibration-cue";tag.setAttribute("aria-hidden","true");
+    tag.textContent="Phone vibrates";phone.append(tag);
+  }
+  phone.classList.add("vibrating");
+  phone.vibrationTimer=setTimeout(()=>{phone.classList.remove("vibrating");tag.remove();},1600);
 }
 function playEarcon(freqs,pattern=[160]){
   try{
@@ -495,7 +472,6 @@ function setupDriverArrival(onArrival){
 const sharedActions={
   finishJourney,
   restart:()=>navigate("search",[],newTrip(),null),
-  call:()=>{trip.callFrom=current;trip.incomingCall=false;notifyTransition("call",[440,554]);},
   report:()=>go("report"),
   returnToWalk:returnToGuidance
 };
@@ -514,16 +490,24 @@ for(const input of document.querySelectorAll("[data-field]")){
   input.value=trip[key]??"";
   input.addEventListener("input",()=>{trip[key]=input.value;});
 }
-function navButton(text, action) {
+// Calls return through End call or Decline so the meeting outcome is applied.
+if (current !== "call" && (trail.length || reviewEdit)) {
   const button = document.createElement("button");
   button.className = "back";
-  button.textContent = text;
-  button.onclick = action;
+  button.title = "Back";
+  button.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M20 12H4m8-8-8 8 8 8"/>
+  </svg><span class="sr">Back</span>`;
+  button.onclick = back;
   el("top").append(button);
 }
-// Calls return through End call or Decline so the meeting outcome is applied.
-if (current !== "call" && (trail.length || reviewEdit)) navButton("Back", back);
-if (reviewEdit && trail.length) navButton("Cancel edit", () => returnToReview(false));
+if (reviewEdit && trail.length) {
+  const cancel = document.createElement("button");
+  cancel.className = "action soft";
+  cancel.textContent = "Cancel edit";
+  cancel.onclick = () => returnToReview(false);
+  (el("actions") || el("cards")).append(cancel);
+}
 el("top").insertAdjacentHTML("beforeend", `
   <span class="wordmark" aria-hidden="true">
     <svg viewBox="0 0 36 40" width="31" height="36">
@@ -534,9 +518,9 @@ el("top").insertAdjacentHTML("beforeend", `
 function addScreenPicker(toolbar){
   const labels={
     search:"Search", destination:"Confirm destination",
-    transport:"Choose transport", pickup:"Choose pickup", sharing:"Driver note",
+    transport:"Choose transport", pickup:"Choose pickup",
     review:"Review ride", pending:"Finding a driver", walking:"Walking directions",
-    arrived:"Pickup status", call:"Pickup call",
+    arrived:"Pickup status", confirm:"Driver check", call:"Pickup call",
     matched:"Ride status",
     done:"Trip complete", report:"Report obstacle"
   };
@@ -559,7 +543,6 @@ function addScreenPicker(toolbar){
       sample.query=findPlaces(trip.query).length?trip.query:sample.place.name;
       sample.pickup=trip.pickup ?? sample.pickup;
       sample.shared=trip.shared;
-      sample.note=trip.note;
       if(trip.service==="Walk" && ["walking","done","report"].includes(screen)){
         sample.service="Walk";
         sample.walking="destination";
@@ -574,7 +557,7 @@ remember();
 if (current !== "done") el("title").focus({preventScroll:true});
 
 // The map uses the selected journey's geometry, including off-campus walks.
-const campusScreens = ["search", "pickup", "review", "pending", "arrived", "call"];
+const campusScreens = ["search", "pickup", "review", "pending", "arrived", "confirm", "call"];
 const guidanceScreens = ["walking","report"];
 if (campusScreens.includes(current) ||
     (["destination", "transport"].includes(current) && trip.place?.demoWalk) ||
