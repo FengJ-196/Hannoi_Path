@@ -12,6 +12,7 @@
   <main class="phone" aria-label="HanoiPath rider prototype">
     <div class="top" id="top"></div>
     <h1 id="title" tabindex="-1">Review ride</h1>
+    <p id="rebook-notice" class="wf hint" hidden>Previous ride cancelled.</p>
     <div id="cards">
       <h2 class="group-title">Your trip</h2>
       <div class="summary-list">
@@ -46,7 +47,12 @@
 <script src="../assets/trip.js"></script>
 <script>
 const rows=[...document.querySelectorAll(".summary-row")];
-el("pickup-value").textContent=pickup().name+" · "+pickup().metres+" m";
+if(trip.rebookAt!=null){
+  el("rebook-notice").hidden=false;
+  el("title").setAttribute("aria-describedby","rebook-notice");
+  if(!window.hanoiGestures?.enabled) speak(el("rebook-notice").textContent);
+}
+el("pickup-value").textContent=pickup().name+(trip.rebookAt===trip.pickup?"":" · "+pickup().metres+" m");
 // Native Android says "Double-tap to change" when the click action has a custom label (AccessibilityAction).
 // The demo gets the same words from aria-describedby. Sighted low-vision riders see a "Change" link on each row.
 for(const row of rows){

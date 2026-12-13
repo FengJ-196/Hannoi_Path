@@ -267,7 +267,7 @@ button:active:not(:disabled) { filter: brightness(.93); }
 @media (max-width: 379px) {
   #preferences-button span, .top:has(.back) .wordmark { display: none; }
 }
-#preferences {
+.phone dialog {
   position: fixed;
   inset: 50% auto auto;
   transform: translate(-50%, -50%);
@@ -280,12 +280,15 @@ button:active:not(:disabled) { filter: brightness(.93); }
   background: var(--paper);
   color: var(--ink);
 }
-#preferences::backdrop { background: transparent; }
-.phone:has(#preferences[open])::after {
+.phone dialog::backdrop { background: transparent; }
+.phone:has(dialog[open])::after {
   content: ""; position: absolute; inset: 0; z-index: 4;
   border-radius: inherit; background: #040b2099;
 }
-#preferences h2 { font-size: 1.875rem; margin: 0 0 16px; }
+.phone dialog h2 { font-size: 1.875rem; margin: 0 0 16px; }
+#reject-message { font-weight: 600; margin: 0 0 20px; }
+#vehicle-rejection .action + .action { margin-top: 12px; }
+#rebook-notice { margin: 0; }
 #preferences .sharing-control { font-weight: 700; margin-top: 12px; }
 #preferences p { color: var(--muted); font-size: 1.0625rem; margin: 8px 4px 14px; }
 #preferences-done { margin-top: 22px; }

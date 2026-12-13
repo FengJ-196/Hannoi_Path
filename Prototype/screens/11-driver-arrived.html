@@ -30,12 +30,23 @@
     <div id="actions">
       <button class="action soft" id="replay-driver" data-say="driverAndVehicle">Replay ride details</button>
       <button class="action primary" id="call-driver" data-action="call">Call driver</button>
-      <button class="action primary" id="verify-driver" aria-describedby="verify-hint" hidden>Verify driver</button>
+      <button class="action primary" id="verify-driver" aria-describedby="verify-hint" hidden>Name and plate match</button>
       <span class="sr" id="verify-hint">Confirm the driver’s spoken name and full plate match your booking.</span>
+      <button class="action danger" id="wrong-vehicle" aria-describedby="reject-hint" hidden>Wrong vehicle</button>
+      <span class="sr" id="reject-hint">Reject this vehicle and keep your booking active.</span>
       <button class="action" id="cancel-ride">Cancel ride</button>
       <button class="action primary" id="keep-ride" hidden>Keep ride</button>
       <button class="action danger" id="confirm-cancel" hidden>Yes, cancel ride</button>
     </div>
+    <dialog id="vehicle-rejection" role="alertdialog" aria-labelledby="reject-title" aria-describedby="reject-message">
+      <h2 id="reject-title" tabindex="-1" autofocus aria-describedby="reject-message">Vehicle rejected</h2>
+      <p id="reject-message"></p>
+      <button class="action primary" id="call-booked">Call booked driver</button>
+      <button class="action" id="retry-check">Check another vehicle</button>
+      <button class="action danger" id="rebook">Cancel and rebook</button>
+      <button class="action primary" id="keep-booking" hidden>Keep current booking</button>
+      <button class="action danger" id="confirm-rebook" hidden>Yes, cancel and review</button>
+    </dialog>
   </main>
   <aside class="demo-events" aria-label="Driver demo controls">
     <h2>Driver view</h2>
@@ -78,6 +89,7 @@ function renderPickup(){
   el("arrival-sr").textContent=note || values.driverAndVehicle();
   el("replay-driver").hidden=el("call-driver").hidden=cancelling;
   el("verify-driver").hidden=!arrived||checking||cancelling;
+  el("wrong-vehicle").hidden=!arrived||cancelling;
   el("call-driver").textContent=trip.meetingAgreed?"Call driver again":"Call driver";
   el("call-driver").classList.toggle("primary",!arrived||checking);
   el("cancel-ride").hidden=cancelling;
@@ -105,6 +117,51 @@ el("driver-mismatch").onclick=()=>{
   trip.driverOK=trip.riderOK=false;
   trip.passengerMismatch=true;
   updatePickup();
+};
+const rejection=el("vehicle-rejection");
+function showRejection(confirming=false){
+  el("reject-title").textContent=confirming?"Cancel this ride?":"Vehicle rejected";
+  el("reject-message").textContent=confirming
+    ? "This ends your booking with "+values.driverName()+". Review the details before booking another ride."
+    : "Your booking is still active. Check the driver’s name and full plate before boarding.";
+  el("call-booked").hidden=el("retry-check").hidden=el("rebook").hidden=confirming;
+  el("keep-booking").hidden=el("confirm-rebook").hidden=!confirming;
+  if (!rejection.open) openPhoneDialog(rejection);
+  const heading=el("reject-title");
+  heading.focus();
+  if (window.hanoiGestures?.enabled) {
+    if (!heading.classList.contains("gesture-focus")) notifyScreen();
+  } else speak(heading.textContent+" "+el("reject-message").textContent);
+}
+el("wrong-vehicle").onclick=()=>{
+  trip.riderOK=trip.driverOK=trip.meetingAgreed=trip.passengerMismatch=false;
+  renderPickup();
+  remember();
+  showRejection();
+};
+el("call-booked").onclick=()=>{
+  rejection.close();
+  sharedActions.call();
+};
+el("retry-check").onclick=()=>{
+  rejection.close();
+  updatePickup();
+  if(!window.hanoiGestures?.enabled) speak(values.driverAndVehicle());
+};
+el("rebook").onclick=()=>showRejection(true);
+el("keep-booking").onclick=()=>showRejection();
+rejection.oncancel=event=>{
+  if (!el("confirm-rebook").hidden) {
+    event.preventDefault();
+    showRejection();
+  }
+};
+el("confirm-rebook").onclick=()=>{
+  // Copy only the editable itinerary. A new ride starts private and unverified.
+  const {query,place,service,pickup,note}=trip;
+  const draft={...newTrip(),query,place,service,pickup,note,rebookAt:pickup,
+    nextSampleDriver:!trip.replacement};
+  navigate("review",[],draft,null);
 };
 el("cancel-ride").onclick=()=>{cancelling=true;updatePickup();};
 el("keep-ride").onclick=()=>{cancelling=false;updatePickup();};

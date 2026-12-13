@@ -459,6 +459,102 @@ test('@ride TalkBack announces both driver events and offers only Finish trip at
   await expect(readout).toContainText('Ride complete');
 });
 
+test('@ride Rejecting a vehicle clears verification and preserves the booked driver until cancellation', async ({page}) => {
+  await page.getByRole('combobox', {name:'Jump to demo screen'}).selectOption('arrived');
+  await expect(page.locator('#wrong-vehicle')).toBeHidden();
+  await page.locator('#simulate-arrival').click();
+  await page.getByRole('button',{name:'Name and plate match'}).click();
+  await expect(page.locator('#driver-match')).toBeVisible();
+  await page.getByRole('button',{name:'Wrong vehicle'}).click();
+  const dialog=page.getByRole('alertdialog');
+  await expect(dialog).toHaveAccessibleName('Vehicle rejected');
+  await expect(dialog).toHaveAccessibleDescription(/booking is still active/);
+  await expect(page.locator('#driver-match')).toBeHidden();
+  await page.locator('#rebook').click();
+  await expect(dialog).toHaveAccessibleName('Cancel this ride?');
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveAccessibleName('Vehicle rejected');
+  await page.locator('#retry-check').click();
+  await expect(page.locator('#verify-driver')).toBeVisible();
+  await expect(page.locator('#driver-match')).toBeHidden();
+  await page.locator('#wrong-vehicle').click();
+  await page.locator('#call-booked').click();
+  await expect(page.locator('#connection')).toHaveText('Connected');
+  await page.locator('#end-call').click();
+  await expect(page.locator('#title')).toHaveText('Driver coming to you');
+  await expect(page.locator('.plate-badge')).toHaveText('30A 245 18');
+  await page.locator('#cancel-ride').click();
+  await page.locator('#keep-ride').click();
+  await expect(page.locator('#title')).toHaveText('Driver coming to you');
+  await page.locator('#cancel-ride').click();
+  await page.locator('#confirm-cancel').click();
+  await expect(page.locator('#destination-query')).toHaveValue('');
+});
+
+test('@ride TalkBack keeps rejection choices separate from cancellation and announces each step', async ({page}) => {
+  await page.getByRole('combobox', {name:'Jump to demo screen'}).selectOption('arrived');
+  await page.locator('#simulate-arrival').click();
+  await page.getByRole('switch',{name:'TalkBack simulation'}).click();
+  const readout=page.locator('.demo-mode__readout');
+  await page.locator('#wrong-vehicle').focus();
+  await page.keyboard.press('Enter');
+  await expect(readout).toContainText('Your booking is still active');
+  for(let i=0;i<3;i++)await page.keyboard.press('ArrowRight');
+  await expect(readout).toContainText('Cancel and rebook');
+  await page.keyboard.press('Enter');
+  await expect(readout).toContainText('Cancel this ride?');
+  await page.keyboard.press('ArrowRight');
+  await expect(readout).toContainText('Keep current booking');
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('Enter');
+  await expect(readout).toContainText('Previous ride cancelled');
+  await expect(page.locator('#book')).toBeEnabled();
+});
+
+test('@ride Cancel and rebook opens a private, editable review and requires a fresh driver check', async ({page}) => {
+  await search(page,'cinema',cinema,'Motorbike taxi');
+  await page.locator('[data-pickup-index="0"]').click();
+  await page.locator('#sharing').click();
+  await page.locator('#note').fill('Please call at the gate.');
+  await page.locator('#continue').click();
+  await page.locator('#book').click();
+  await page.locator('#sim-accept').click();
+  await page.locator('[data-walk="pickup"]').click();
+  for(let i=0;i<3;i++)await page.locator('#sim-advance').click();
+  await page.locator('#arrive-button').click();
+  await page.locator('#simulate-arrival').click();
+  await expect(page.locator('#driver-disclosure')).toBeVisible();
+  await page.locator('#wrong-vehicle').click();
+  await page.locator('#rebook').click();
+  await page.locator('#keep-booking').click();
+  await expect(page.locator('#reject-title')).toHaveText('Vehicle rejected');
+  await page.locator('#rebook').click();
+  await page.locator('#confirm-rebook').click();
+  await expect(page.locator('#title')).toHaveText('Review ride');
+  await expect(page.locator('#rebook-notice')).toContainText('Previous ride cancelled');
+  for(const text of [cinema,gate,'Motorbike taxi','Private','Please call at the gate.']){
+    await expect(page.locator('#cards')).toContainText(text);
+  }
+  await page.locator('[data-edit="sharing"]').last().click();
+  await expect(page.locator('#sharing')).toHaveAttribute('aria-checked','false');
+  await page.locator('#note').fill('Meet at the sign.');
+  await page.locator('#continue').click();
+  await page.locator('#book').click();
+  await expect(page.locator('#title')).toHaveText('Finding a driver');
+  await page.locator('#sim-accept').click();
+  await page.getByRole('button',{name:'View pickup status'}).click();
+  await expect(page.locator('#title')).toHaveText('Waiting for driver');
+  await expect(page.locator('#verify-driver')).toBeHidden();
+  await expect(page.locator('#driver-disclosure')).toBeHidden();
+  await expect(page.locator('.driver-meta')).toContainText('Meet at the sign.');
+  await expect(page.locator('.plate-badge')).not.toHaveText('29-B1 123.45');
+  await page.locator('#simulate-arrival').click();
+  await page.locator('#verify-driver').click();
+  await expect(page.locator('#title')).toHaveText('Waiting for driver confirmation');
+  await page.locator('#driver-match').click();
+  await expect(page.locator('#title')).toHaveText('Pickup confirmed');
+});
+
 test('@ride Only a connected meeting call after arrival brings the driver to the rider', async ({page}) => {
   await page.getByRole('combobox', {name:'Jump to demo screen'}).selectOption('arrived');
   await page.locator('#call-driver').click();

@@ -48,7 +48,13 @@ el("walk-m").textContent=pickup().metres;
 if (trip.service === "Motorbike taxi") {
   document.querySelector(".vehicle-tag svg").innerHTML = '<circle cx="5" cy="16" r="3.5"/><circle cx="19" cy="16" r="3.5"/><path d="M5 16l4-7h7m-5 7 5-7m-11 7h6L8 9H4m15 7-4-11h-3"/>';
 }
-function labelPlace(){const c=el("place-card");c.setAttribute("aria-label",c.querySelector(".place-label").textContent+": "+pickup().name+", "+pickup().metres+" m walk");}
+const atPickup=trip.rebookAt!=null && trip.rebookAt===trip.pickup;
+function labelPlace(){
+  const card=el("place-card");
+  card.querySelector(".place-walk").hidden=atPickup;
+  const detail=atPickup ? values.meetingSpot() : pickup().name+", "+pickup().metres+" m walk";
+  card.setAttribute("aria-label",card.querySelector(".place-label").textContent+": "+detail);
+}
 labelPlace();
 el("cancel-request").onclick=()=>{playCue("close");setTimeout(()=>boundary("review"),300);};
 
@@ -88,13 +94,27 @@ function showBooked(){
   el("state-icon").innerHTML='<svg viewBox="0 0 24 24"><path d="M4.5 12.5l5 5 10-11"/></svg>';
   el("title").textContent="Ride booked";
   el("place-card").querySelector(".place-label").textContent="Meet the driver at";
-  const go=document.createElement("button");go.className="action primary";go.dataset.walk="pickup";go.textContent="Start walking guidance";
+  const go=document.createElement("button");
+  go.className="action primary";
+  if(atPickup){
+    go.textContent="View pickup status";
+    go.dataset.boundary="arrived";
+  } else {
+    go.dataset.walk="pickup";
+    go.textContent="Start walking guidance";
+  }
   el("actions").replaceChildren(go);
   labelPlace();
 }
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&popup){e.preventDefault();closePopup();}});
 el("sim-accept").onclick = () => {
   trip.status = "booked";
+  if(trip.rebookAt!=null){
+    // Alternate between two demo drivers even if the rider rebooks again.
+    trip.replacement=trip.nextSampleDriver;
+    delete trip.nextSampleDriver;
+    if(atPickup)trip.walking="pickup";
+  }
   remember();
   showBooked();
   playCue("success");

@@ -56,21 +56,25 @@
     <button class="action primary" id="preferences-done">Done</button>`;
   surface.append(dialog);
   const switches = dialog.querySelectorAll("[data-pref]");
-  function positionPreferences() {
+  function positionPhoneDialog(target) {
     if (matchMedia("(max-width: 600px)").matches) surface.scrollIntoView({block:"start"});
     const rect = surface.getBoundingClientRect();
     const top = Math.max(0,rect.top, getComputedStyle(panel).position === "sticky" ? panel.offsetHeight : 0);
     const bottom = Math.min(innerHeight,rect.bottom);
-    dialog.style.left = (rect.left + rect.width / 2) + "px";
-    dialog.style.top = (top + bottom) / 2 + "px";
-    dialog.style.maxHeight = Math.max(120, bottom - top - 24) + "px";
-    dialog.style.width = (rect.width - 24) + "px";
+    target.style.left = (rect.left + rect.width / 2) + "px";
+    target.style.top = (top + bottom) / 2 + "px";
+    target.style.maxHeight = Math.max(120, bottom - top - 24) + "px";
+    target.style.width = (rect.width - 24) + "px";
   }
-  opener.onclick = () => {
-    positionPreferences();
-    dialog.showModal();
+  window.openPhoneDialog = target => {
+    positionPhoneDialog(target);
+    target.showModal();
   };
-  window.addEventListener("resize", () => { if(dialog.open) positionPreferences(); });
+  opener.onclick = () => openPhoneDialog(dialog);
+  window.addEventListener("resize", () => {
+    const active = surface.querySelector('dialog[open]');
+    if(active) positionPhoneDialog(active);
+  });
   dialog.querySelector("#preferences-done").onclick = () => dialog.close();
   dialog.onclose = () => opener.focus({preventScroll:true});
   for (const button of switches) button.onclick = () => {
@@ -133,7 +137,8 @@
     speech.speak(utterance);
   }
   function items() {
-    return Array.from((dialog.open ? dialog : surface).querySelectorAll(itemSelector)).filter(node =>
+    const scope = surface.querySelector("dialog[open]") || surface;
+    return Array.from(scope.querySelectorAll(itemSelector)).filter(node =>
       node.getClientRects().length && !node.closest('[hidden],[aria-hidden="true"]') &&
       (!node.closest("details:not([open])") || node.matches("summary")) &&
       (node.textContent.trim() || node.matches("input,textarea"))

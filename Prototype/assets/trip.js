@@ -135,7 +135,8 @@ function navigate(screen, nextTrail, nextTrip=trip, nextEdit=reviewEdit) {
   try {sessionStorage.setItem(transferKey,JSON.stringify(handoff));}
   catch {el("status").textContent="Allow session storage to keep trip choices between pages.";return;}
   const url = new URL("screens/"+target,rootUrl).href;
-  if (current === "done" && screen === "search") location.replace(url);
+  if ((current === "done" && screen === "search") ||
+      (current === "arrived" && (screen === "review" || screen === "search"))) location.replace(url);
   else location.assign(url);
 }
 function go(screen){navigate(screen,[...trail,current]);}
@@ -317,8 +318,14 @@ function beginWalk(purpose){
   if (pickupRoute()?.report) alertBlocked();
   else go("walking");
 }
-function vehicleType(){return trip.service==="Motorbike taxi"?"Blue Honda Wave":"White taxi";}
-function plateNumber(){return trip.service==="Motorbike taxi"?"29-B1 123.45":"30A 245 18";}
+function vehicleType(){
+  if(trip.replacement) return trip.service==="Motorbike taxi"?"Black Yamaha Sirius":"Silver taxi";
+  return trip.service==="Motorbike taxi"?"Blue Honda Wave":"White taxi";
+}
+function plateNumber(){
+  if(trip.replacement) return trip.service==="Motorbike taxi"?"29-C1 678.90":"30B 612 45";
+  return trip.service==="Motorbike taxi"?"29-B1 123.45":"30A 245 18";
+}
 function vehicleDetails(){return vehicleType()+" · plate "+plateNumber();}
 function meetingSpotText(){return pickup().landmark;}
 const values={
@@ -341,8 +348,8 @@ const values={
     if (trip.approaching) return "Approaching. " + step.next;
     return step.now + " Next: " + step.next;
   },
-  driverName:()=>"Nguyen Van An", vehicleType, plate:plateNumber,
-  vehicle:vehicleDetails, driverAndVehicle:()=>"Nguyen Van An. "+vehicleDetails(),
+  driverName:()=>trip.replacement?"Tran Minh Duc":"Nguyen Van An", vehicleType, plate:plateNumber,
+  vehicle:vehicleDetails, driverAndVehicle:()=>values.driverName()+". "+vehicleDetails(),
   meetingSpot:meetingSpotText,
   arrivalRequest:()=>"Please say your name and plate number when you arrive.",
   driverViewNote:()=>[values.arrivalRequest(), trip.note.trim()].filter(Boolean).join(" "),
@@ -464,7 +471,7 @@ function notifyTransition(screen,freqs,useBoundary=false){
 }
 function finishJourney(){
   const finish = current === "matched" ? "drop" : trip.walking;
-  const summary = {...newTrip(), place:trip.place, service:trip.service, finish, vibrate:true};
+  const summary = {...newTrip(), place:trip.place, service:trip.service, replacement:trip.replacement, finish, vibrate:true};
   for (const button of document.querySelectorAll(".phone button, .demo-events button")) {
     button.disabled = true;
   }
