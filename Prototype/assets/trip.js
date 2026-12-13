@@ -86,13 +86,17 @@ const pickups = [
 function newTrip() {
   return {query:"", place:null, service:"", pickup:null, shared:false,
     walking:"", detour:false,
-    pauseReason:"", walkStep:0, approaching:false,
+    pathBlocked:false, cameraFinding:"", reportReceived:false, walkStep:0, approaching:false,
     riderOK:false, driverOK:false,
     callFrom:"arrived", driverArrived:false,
     meetingAgreed:false, incomingCall:false};
 }
 function previewTrip(screen=current) {
   const sample = newTrip();
+  if (screen === "walking") {
+    const place = places.find(p=>p.demoWalk);
+    return {...sample,place,query:place.name,service:"Walk",walking:"destination"};
+  }
   if (screen !== "search") {
     Object.assign(sample,{place:places[0],query:places[0].name,service:"Taxi",pickup:0,walking:"pickup"});
     if (screen === "call")sample.driverArrived=true;
@@ -220,7 +224,7 @@ function acceptDetour(){
   trip.detourApproach = trip.approaching;
   trip.detourStart = trip.walkStep + (trip.approaching ? 1 : 0);
   trip.detour = true;
-  trip.pauseReason = "";
+  trip.pathBlocked = false;
   trip.cameraFinding = "";
   trip.walkStep = 0;
   trip.approaching = false;
@@ -235,7 +239,7 @@ function lakeDetourCue(){
   if (origin === 2) return "Turn around and follow the eastern lakeside path north, keeping Hồ Tiền on your left.";
   return "Turn back to the lake corner and turn left onto the eastern lakeside path, keeping Hồ Tiền on your left. Walk ahead for about 110 m.";
 }
-function isPathBlocked(){return trip.pauseReason === "blocked";}
+function isPathBlocked(){return trip.pathBlocked;}
 function reportLocation(){
   const next = trip.approaching && walkSteps()[trip.walkStep + 1];
   return next?.landmark ? "Near " + next.landmark : walkStep().landmark || walkTarget();
@@ -244,13 +248,12 @@ function submitReport({location,description}){
   if (!location || !description.trim()) return;
   // Keep free text on the form. A manual report does not assess clearance.
   trip.reportReceived = true;
-  if (!isPathBlocked()) trip.pauseReason = "manual";
   returnToGuidance();
 }
 function cameraMessage(){
   return isPathBlocked()
     ? "Stop. Construction materials block the south path at Hồ Tiền. A detour is required."
-    : "A box partly blocks the south path at Hồ Tiền. Space remains in this demo. Pause if unsure.";
+    : "A box is at the edge of the south path at Hồ Tiền. There is space to pass on the left in this demo.";
 }
 function walkSteps(){
   if (trip.walking === "pickup") {
@@ -300,7 +303,7 @@ function walkSteps(){
 }
 function walkStep(){const steps=walkSteps();return steps[Math.max(0,Math.min(trip.walkStep||0,steps.length-1))];}
 function advanceWalkStep(){
-  if (trip.pauseReason) return;
+  if (isPathBlocked() || trip.cameraFinding || trip.reportReceived) return;
   const steps=walkSteps(); const step=walkStep();
   if (step.arrival) return;
   trip.approaching = false;
@@ -317,7 +320,8 @@ function beginWalk(purpose){
   trip.detour = false;
   trip.detourStart = null;
   trip.detourApproach = false;
-  trip.pauseReason = "";
+  trip.pathBlocked = false;
+  trip.reportReceived = false;
   trip.cameraFinding = "";
   trip.walkStep = 0;
   trip.approaching = false;
@@ -546,7 +550,10 @@ function addScreenPicker(toolbar){
       if(trip.service==="Walk" && ["walking","done","report"].includes(screen)){
         sample.service="Walk";
         sample.walking="destination";
-      }else if(trip.service && trip.service!=="Walk")sample.service=trip.service;
+      }else if(trip.service && trip.service!=="Walk"){
+        sample.service=trip.service;
+        if(screen==="walking")sample.walking="pickup";
+      }
     }
     navigate(screen,[],sample,null);
   };

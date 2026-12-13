@@ -72,14 +72,14 @@ Select **Driver ends ride at drop-off** outside the phone. The rider hears the d
 
 ## Report an obstacle
 
-On a pickup or direct walk, choose **Report obstacle**. Check the current landmark, then type or use **Speak** to insert editable sample text. **Cancel** returns to the same step. **Submit report** shows a simulated receipt with a detour when available. Returning to guidance leaves the walk paused. A full camera blockage still requires a detour to proceed. The prototype sends no report to a server.
+On a pickup or direct walk, choose **Report obstacle**. Check the current landmark, then type or use **Speak** to insert editable sample text. **Cancel** returns to the same step. **Submit report** shows a simulated receipt with a detour when available. **Return to guidance** restores the current direction. A full camera blockage still requires a detour to proceed. The prototype sends no report to a server.
 
 ## Camera demo on the D9 to D8 walk
 
-Select **D8, Main entrance**, confirm the destination, then choose **Walk**. In the external movement panel select a scene and press **Simulate camera detection**. Use the same trigger again after continuing to compare both results.
+From a fresh start, jump to **Screen 09 · Walking directions** or select **D8, Main entrance**, confirm the destination and choose **Walk**. In the external panel under **Simulate camera detection**, press either button to trigger the example immediately.
 
-- **Box at the edge of the path** leaves room in the sample scene. Continue on the original route or take the lakeside alternative.
-- **Materials across the whole path** stops movement. Choose the alternative to proceed. Dismissing the warning with Back or Escape keeps the original route blocked. The rider can replay the warning or end navigation.
+- **Mild obstacle · Space to pass** shows a box at the edge of the path. Continue on the original route or take the lakeside alternative.
+- **Unavoidable obstacle · Path blocked** shows construction materials across the path. Choose the alternative to proceed. Dismissing the warning with Back or Escape keeps the original route blocked. The rider can replay the warning or end navigation.
 
 The examples are scripted before the path splits. They do not access a camera, measure clearance or assess a real street.
 

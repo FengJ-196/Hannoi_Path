@@ -2,7 +2,7 @@
 
 | ID | Workstream | Screens | What the rider must be able to do |
 |---|---|---|---|
-| 1 | Walking guidance | 09 | Walk from D9 to D8. Use the external camera demo to try a partly obstructed path and a blocked path. Test replay, pause, detour and arrival. |
+| 1 | Walking guidance | 09 | Walk from D9 to D8. Use the two external camera buttons to try a mild obstacle and an unavoidable obstacle. Test replay, continuing, detour and arrival. |
 | 2 | Destination, transport and pickup | 01–04 | Search, choose transport and compare campus gates. Selecting a pickup opens Review ride. |
 | 3 | Meeting, verification and ride completion | 11, 11a, 11b, 15 | Call the driver if needed, answer the driver check after the driver confirms, then finish at drop-off. |
 | 4 | Booking and privacy | 06–07 | Check the three editable trip details. Set vision sharing in Preferences before booking. New trips start private. |

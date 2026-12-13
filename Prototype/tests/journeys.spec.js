@@ -174,7 +174,7 @@ test('Preferences keep the previous theme, voice and vibration choices across th
   expect(await page.evaluate(()=>window.spoken)).toEqual([]);
   await page.locator('#repeat-direction').click();
   expect(await page.evaluate(()=>window.spoken[0])).toContain('Turn left');
-  await page.locator('#detect-obstacle').click();
+  await page.getByRole('button',{name:/Mild obstacle/}).click();
   expect(await page.evaluate(()=>window.pulses)).toEqual([]);
   await page.locator('#continue-original').click();
   await prefs.click();
@@ -440,8 +440,7 @@ async function startD8(page) {
 }
 
 async function detect(page,scene) {
-  await page.locator('#camera-scene').selectOption(scene);
-  await page.locator('#detect-obstacle').click();
+  await page.getByRole('button',{name:scene==='partial'?/Mild obstacle/:/Unavoidable obstacle/}).click();
   await expect(page.getByRole('alertdialog')).toBeVisible();
   await expect(page.locator('#sim-advance')).toBeDisabled();
 }
@@ -482,7 +481,7 @@ test('@walk Cancelling a report preserves the cue and the camera still blocks th
   await page.locator('#description').fill('Blocked path');
   await page.locator('#submit').click();
   await page.locator('#return-guidance').click();
-  await expect(page.locator('#pause-toggle')).toBeHidden();
+  await expect(page.locator('#direction-label')).toHaveText('Path blocked');
   await expect(page.locator('#sim-advance')).toBeDisabled();
   await expect(page.locator('#alternative-path')).toBeVisible();
 });
@@ -503,8 +502,8 @@ test('@ride Pickup walk accepts a manual report without suggesting the D8 route'
   await expect(page.locator('#route-option')).toBeHidden();
   await page.locator('#return-guidance').click();
   await expect(page.locator('#walk-target')).toContainText(gate);
-  await expect(page.locator('#pause-label')).toHaveText('Resume');
-  await expect(page.locator('#sim-advance')).toBeDisabled();
+  await expect(page.locator('#sim-advance')).toBeEnabled();
+  await advance(page,'Tạ Quang Bửu');
 });
 
 test('@walk D8 partial blockage allows continuing the original walk to the entrance',async({page})=>{
@@ -542,9 +541,12 @@ test('@walk Full blockage requires a detour even after dismissal and reload',asy
   await page.reload();
   await expect(page.getByRole('alertdialog')).toBeVisible();
   await page.keyboard.press('Escape');
-  await expect(page.locator('#direction-label')).toHaveText('Guidance paused');
+  await expect(page.locator('#direction-label')).toHaveText('Path blocked');
   await expect(page.locator('#sim-advance')).toBeDisabled();
-  await expect(page.locator('#pause-toggle')).toBeHidden();
+  await expect(page.getByRole('button',{name:/Repeat warning/})).toBeVisible();
+  await page.reload();
+  await expect(page.locator('#sim-advance')).toBeDisabled();
+  await expect(page.locator('[data-obstacle="partial"]')).toBeDisabled();
   await page.locator('#alternative-path').click();
   await expect(page.locator('#walk-now')).toContainText('Turn back to the lake corner');
   await expect(page.locator('#camera-demo')).toBeHidden();
@@ -579,16 +581,20 @@ test('@walk TalkBack reads the simulated warning and lets the rider choose a det
   await expect(page.locator('.campus-map figcaption')).toContainText('Lakeside detour');
 });
 
-test('@walk Pausing prevents camera triggers and Back from an advisory stays paused',async({page})=>{
-  await startD8(page);
-  await page.locator('#pause-toggle').click();
-  await expect(page.locator('#detect-obstacle')).toBeDisabled();
-  await page.locator('#pause-toggle').click();
+test('@walk Screen 09 opens the camera demo and Back from a mild obstacle keeps the cue active',async({page})=>{
+  await page.locator('.demo-mode__screen').selectOption('walking');
+  await expect(page.locator('#walk-target')).toContainText('D8');
+  await expect(page.locator('#camera-demo button')).toHaveCount(2);
+  await expect(page.locator('#camera-demo select')).toHaveCount(0);
+  await expect(page.getByRole('button',{name:/pause|resume/i})).toHaveCount(0);
+  const cue = await page.locator('#walk-now').textContent();
   await detect(page,'partial');
+  await expect(page.locator('[data-obstacle="full"]')).toBeDisabled();
   await page.goBack();
-  await expect(page.locator('#pause-label')).toHaveText('Resume');
-  await page.locator('#pause-toggle').click();
+  await expect(page.getByRole('alertdialog')).toBeHidden();
+  await expect(page.locator('#walk-now')).toHaveText(cue);
   await expect(page.locator('#sim-advance')).toBeEnabled();
+  await advance(page,'eastern lakeside');
 });
 
 test('@ride Review opens directly, edits return to review, and Parabol no longer triggers a report',async({page})=>{

@@ -52,7 +52,7 @@ The earlier **6-Sitemap – HanoiPath** uses 15 numbered screens. Use task names
 |---|---|---|---|
 | Entry | Rider Home offers walk, find pickup, book, and resume. A driver has a separate entry. | Search opens first. The rider chooses transport after confirming a destination. Gate selection is inside booking. | For someone comparing gates before choosing a destination, is the current order workable? |
 | Booking feedback | Booking status belongs to one screen. | 07, 07a and 08 distinguish waiting, failure and confirmation. | Can someone listening distinguish “not booked yet” from a final failure and identify the next action? |
-| Walking | One guidance group serves independent walks and pickup walks. | The prototype retains that reuse and separates blockage, detour, pause and arrival. | After accepting a detour or dismissing an alert, does the rider hear the next cue for the same destination? |
+| Walking | One guidance group serves independent walks and pickup walks. | Both walks share the same controls. A mild obstacle allows continuing, while a blocked path requires a detour. | After accepting a detour or dismissing an alert, does the rider hear the next cue for the same destination? |
 | Driver handoff | A driver entry and shared pickup check lead into the ride. | The driver confirms first on 11. The rider then checks the name and plate on 11a. | Can the rider tell that choosing No keeps the booking active? |
 | Obstacle response | The earlier flow allowed rider reports. | Riders can report an obstacle on either walk. The D8 camera demo is separate. | Can a rider tell when a detour is required? |
 

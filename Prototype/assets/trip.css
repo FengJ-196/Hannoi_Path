@@ -384,7 +384,7 @@ button:active:not(:disabled) { filter: brightness(.93); }
 .field textarea:focus { outline: none; }
 input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 
-.origin svg, .transport-choice svg, .pickup-choice svg, .walk-controls svg, .vehicle-tag svg, .call-contact svg, .call-actions svg, #end-call svg, #call-driver svg {
+.origin svg, .transport-choice svg, .pickup-choice svg, #repeat-direction svg, .vehicle-tag svg, .call-contact svg, .call-actions svg, #end-call svg, #call-driver svg {
   width: 24px;
   height: 24px;
   fill: none;
@@ -705,9 +705,7 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
   filter: brightness(.92) invert(1) grayscale(1) sepia(1) hue-rotate(172deg) saturate(2.8) brightness(1.5);
 }
 #guidance #actions { padding-top: 16px; }
-.walk-controls { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 12px; }
-.walk-controls .action { min-height: 70px; padding: 8px; font-size: 1.3125rem; }
-.walk-controls svg { width: 26px; height: 26px; }
+#repeat-direction svg { width: 26px; height: 26px; }
 .blockage-sheet { padding-top: 0; gap: 16px; }
 .warning-heading {
   margin-inline: calc(-1 * var(--pad));
@@ -722,10 +720,9 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 .camera-label { font-weight: 700; margin-bottom: 6px; }
 #walk-events { order: -1; }
 #camera-demo { margin-top: 18px; border-top: 2px solid var(--rule); padding-top: 12px; }
-#camera-demo label { display: block; font-weight: 700; }
-#camera-scene { width: 100%; min-height: 48px; margin: 8px 0; font: inherit; padding: 6px; border-radius: 10px; border: 2px solid var(--line); color: var(--ink); background: var(--paper); }
 #camera-demo p { margin: 8px 0 0; color: var(--muted); }
-#camera-demo button { background: var(--night); color: white; }
+#camera-demo [data-obstacle="partial"] { background: var(--wash); }
+#camera-demo [data-obstacle="full"] { background: var(--night); border-color: var(--night); color: white; }
 #camera-demo button:disabled { background: var(--wash); color: var(--muted); }
 #warning-text { text-align: left; }
 #route-option, #alternative-summary { color: var(--ink); font-weight: 600; text-align: left; margin: 0; }
@@ -875,9 +872,8 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 .phone .sharing-control:disabled { border-style: dashed; }
 .phone #pickup-message { background: var(--paper); border: 3px solid var(--danger); }
 .phone #edit-search { background: var(--sun); color: var(--night); }
-#replay-driver, #pause-toggle:not(.primary), #retry-check, #change { background: var(--secondary); }
+#replay-driver, #retry-check, #change { background: var(--secondary); }
 #alternative-path { background: var(--accent-panel); border-color: var(--blue); color: white; }
-#repeat-direction:has(+ #pause-toggle.primary) { background: var(--secondary); border-color: var(--blue); color: var(--blue); }
 #reject-vehicle, #confirm-cancel, #rebook, #confirm-rebook { background: var(--red); border-color: var(--danger); color: white; }
 #cancel-request, #cancel-ride, .phone .soft[data-action="restart"] { background: var(--paper); border: 3px solid currentColor; }
 .phone .call-actions #speaker[aria-checked=false] { background: var(--alternate); }
@@ -916,7 +912,6 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 [data-theme=contrast] #recent-place { border-color: white; }
 [data-theme=contrast] .action.primary, [data-theme=contrast] #repeat-direction { border-color: white; }
 [data-theme=contrast] #alternative-path { background: white; color: black; border-color: black; }
-[data-theme=contrast] #pause-toggle:not(.primary) { color: white; border-color: white; }
 [data-theme=contrast] .plate-badge { color: black; background: white; }
 [data-theme=contrast] .vehicle-tag { background: white; color: black; }
 [data-theme=contrast] .sharing-control .switch-track { box-shadow: inset 0 0 0 3px white; }
@@ -943,11 +938,10 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 @media (max-width: 360px) {
   .phone h1, .phone .popup h1 { font-size: 1.875rem; }
   #direction-label { font-size: 2rem; }
-  .walk-controls .action { gap: 6px; font-size: 1.125rem; }
 }
 @media (max-width: 21rem) {
   .pickup-choice { grid-template-columns: minmax(0,1fr); }
   .summary-row { grid-template-columns: minmax(0,1fr); }
   .summary-change { grid-column: 1; grid-row: auto; }
-  .walk-controls, .call-actions { grid-auto-flow: row; grid-template-columns: minmax(0,1fr); }
+  .call-actions { grid-auto-flow: row; grid-template-columns: minmax(0,1fr); }
 }
