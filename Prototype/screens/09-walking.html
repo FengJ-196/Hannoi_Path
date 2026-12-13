@@ -18,14 +18,13 @@
       <span class="destination-label">Destination</span>
       <span id="walk-target"></span>
     </h1>
+    <span id="walk-now" data-text="cue" hidden></span>
     <div id="cards">
       <div class="navigation-card">
-        <div class="wf walk-direction" role="group" id="maneuver">
+        <div class="wf walk-direction" role="group" aria-labelledby="direction-label" id="maneuver">
           <span id="direction-icon" aria-hidden="true"></span>
           <strong id="direction-label"></strong>
-          <span id="walk-now" data-text="cue"></span>
         </div>
-        <div class="wf walk-next" id="upcoming"><b>Next</b> <span id="next-cue"></span></div>
         <canvas id="route-preview" width="680" height="310" aria-hidden="true" hidden></canvas>
       </div>
       <div class="box" id="alternative-summary" hidden></div>
@@ -116,13 +115,11 @@ function updatePauseState(step){
   el("repeat-label").textContent = blocked ? "Repeat warning" : "Repeat";
   el("end-navigation").hidden = !blocked;
   document.querySelector('[data-action="report"]').hidden = blocked;
-  el("upcoming").hidden = stopped || trip.approaching || step.arrival || step.reportable;
   if (stopped) {
     const message = blocked ? values.obstruction() : step.landmark + ". " + values.cue();
     el("direction-label").textContent = "Guidance paused";
     el("direction-icon").hidden = true;
     el("walk-now").textContent = message;
-    el("maneuver").setAttribute("aria-label", "Guidance paused. " + message);
   } else {
     el("direction-icon").hidden = false;
   }
@@ -134,8 +131,7 @@ pauseToggle.onclick = () => {
   refreshWalk();
   const step = walkStep();
   if (resuming) {
-    const instructions = trip.approaching || step.arrival ? values.cue() : step.now + " Next: " + step.next;
-    speak("Guidance resumed. Current location: " + step.landmark + ". " + instructions);
+    speak("Guidance resumed. Current location: " + step.landmark + ". " + values.cue());
   } else {
     speak("Guidance paused at " + step.landmark + ".");
   }
@@ -147,12 +143,9 @@ function refreshWalk(){
   const last=step.arrival === true;
   const maneuver = step.arrival ? "Check landmark" : step.direction === "Ahead" ? "Go straight" : step.direction;
   el("direction-label").textContent = step.metres ? maneuver + " · " + step.metres + "\u00a0m" : maneuver;
-  el("maneuver").setAttribute("aria-label", values.cue());
-  el("next-cue").textContent = step.next;
   if (trip.approaching) {
     const next = walkSteps()[trip.walkStep + 1];
     el("direction-label").textContent = step.reportable ? "Obstacle ahead" : "Approaching";
-    el("walk-now").textContent = step.next;
     paintDirectionIcon(step.reportable ? "●" : next.icon);
   } else {
     paintDirectionIcon(step.icon);
@@ -285,7 +278,7 @@ document.addEventListener("path-blocked", showWarning);
 refreshWalk();
 window.addEventListener("load", () => {
   if (trip.blockageNotice) return showWarning();
-  if (!window.hanoiGestures?.enabled) speak(trip.pauseReason ? el("walk-now").textContent : values.cue());
+  if (!window.hanoiGestures?.enabled) speak(el("walk-now").textContent);
 });
 </script>
 <script src="../talkback-demo.js"></script>

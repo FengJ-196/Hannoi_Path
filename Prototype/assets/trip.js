@@ -307,7 +307,8 @@ const values={
   cue:()=>{
     const step = walkStep();
     if (step.arrival) return step.now + " " + step.next;
-    return trip.approaching ? "Approaching. " + step.next : step.now;
+    if (trip.approaching) return "Approaching. " + step.next;
+    return step.now + " Next: " + step.next;
   },
   driverName:()=>"Nguyen Van An", vehicleType, plate:plateNumber,
   vehicle:vehicleDetails, driverAndVehicle:()=>"Nguyen Van An. "+vehicleDetails(),

@@ -1007,23 +1007,6 @@ body[data-screen="walking"] #title svg {
   grid-column: 1 / -1;
 }
 
-#walk-now {
-  grid-column: 1 / -1;
-  font-size: 19px;
-  line-height: 1.35;
-}
-
-.walk-next {
-  background: #063e36;
-  padding: 12px 18px;
-  line-height: 1.35;
-}
-
-.walk-next b {
-  margin-right: 6px;
-  color: #ffe280;
-}
-
 #route-preview {
   display: block;
   width: 100%;

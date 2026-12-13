@@ -82,7 +82,8 @@ test('@walk D9 to D8 with an obstacle report and lakeside detour', async ({ page
   await test.step('Choose D8, repeat guidance and pause without moving', async () => {
     await search(page, 'D8', 'D8', 'Walk');
     await expect(page.locator('#walk-target')).toContainText('D8');
-    await expect(page.locator('#walk-now')).toContainText('D9');
+    await expect(page.locator('.navigation-card')).toHaveText('Go straight · 35 m', { useInnerText: true });
+    await expect(page.locator('#title')).toHaveAccessibleDescription(/From D9 parking.*Next: At the lakeside walkway/);
     await page.locator('#repeat-direction').click();
     await page.locator('#pause-toggle').click();
     await expect(page.locator('#direction-label')).toHaveText('Guidance paused');
