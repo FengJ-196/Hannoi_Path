@@ -12,18 +12,31 @@
   <main class="phone" aria-label="HanoiPath rider prototype">
     <div class="statusbar" aria-hidden="true"><span>9:41</span><span>4G</span></div>
     <div class="top" id="top"></div>
-    <h1 id="title" tabindex="-1">Drop-off reached</h1>
+    <div class="status-icon status-ok" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M12 21s-7-5.7-7-11a7 7 0 0 1 14 0c0 5.3-7 11-7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+    </div>
+    <h1 id="title" tabindex="-1" class="status-title" aria-describedby="drop-sr">Drop-off reached</h1>
+    <p class="sr" id="drop-sr"></p>
     <div id="cards">
-      <div class="wf box"><b>Drop-off reached</b><span><span data-text="arrivedPlace"></span></span></div>
+      <div class="wf box spot-card">
+        <b><span data-text="destination"></span><span class="sr">. </span></b>
+        <span><span data-text="addressAndEntrance"></span></span>
+      </div>
     </div>
     <div id="actions">
-      <button class="action soft" data-walk="entrance">Walk to entrance</button>
+      <button class="action" data-walk="entrance" aria-describedby="walk-ent-sr">Walk to entrance</button>
       <button class="action primary" data-boundary="done">Finish trip</button>
     </div>
+    <p class="sr" id="walk-ent-sr"></p>
   </main>
 </div>
 <div id="status" class="sr" role="status"></div>
 <script src="../assets/trip.js"></script>
+<script>
+if(trip.vibrate){delete trip.vibrate;remember();showVibration();}
+el("drop-sr").textContent="Stopped near "+displayName()+", "+trip.place.address+".";
+el("walk-ent-sr").textContent="Starts spoken walking cues to "+trip.place.entrance+".";
+</script>
 <script src="../talkback-demo.js"></script>
 </body>
 </html>

@@ -12,21 +12,59 @@
   <main class="phone" aria-label="HanoiPath rider prototype">
     <div class="statusbar" aria-hidden="true"><span>9:41</span><span>4G</span></div>
     <div class="top" id="top"></div>
-    <h1 id="title" tabindex="-1">Verify driver</h1>
+    <div class="status-icon status-arrival" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3Z"/><path d="m9 12 2 2 4-4"/></svg>
+    </div>
+    <h1 id="title" tabindex="-1" class="status-title" aria-describedby="verify-sr">Verify driver</h1>
+    <p class="sr" id="verify-sr">Ask the driver to say their name and full plate before boarding.</p>
     <div id="cards">
-      <div class="wf box"><b>Booked driver</b><span><span data-text="driverAndVehicle"></span></span></div>
-      <p class="wf line">Compare both the name and plate with what the driver says.</p>
+      <div class="wf box plate-card">
+        <span class="driver-label">Expected ride<span class="sr">: </span></span>
+        <b class="driver-name"><span data-text="driverName"></span><span class="sr">. </span></b>
+        <span class="vehicle-type"><span data-text="vehicleType"></span><span class="sr">, full plate </span></span>
+        <span class="plate-badge" data-text="plate"></span>
+      </div>
+      <div class="wf box spot-card">
+        <b>Meeting spot<span class="sr">: </span></b>
+        <span><span data-text="meetingSpot"></span></span>
+      </div>
     </div>
     <div id="actions">
-      <button class="action soft" data-action="reject">Reject vehicle</button>
-      <button class="action primary" id="match">Confirm match</button>
+      <button class="action soft" data-say="driverAndVehicle">Replay booked plate</button>
+      <button class="action danger" data-action="reject">✕ Wrong vehicle — reject</button>
+      <button class="action primary" id="match">Name and plate match</button>
     </div>
   </main>
+  <aside class="demo-events" aria-label="Approaching vehicle simulator">
+    <h2>Simulate driver at gate</h2>
+    <p>Test both a full match and a partial-plate mismatch (HTA Task 9, Plan 1).</p>
+    <button class="action" id="sim-match">Driver says matching name &amp; full plate</button>
+    <button class="action soft" id="sim-wrong">Wrong driver says partial plate mismatch</button>
+    <p class="spoken-quote" id="driver-quote" hidden></p>
+  </aside>
 </div>
 <div id="status" class="sr" role="status"></div>
 <script src="../assets/trip.js"></script>
 <script>
-el("match").onclick=()=>{trip.riderOK=true;go("waiting");};
+if(trip.vibrate){delete trip.vibrate;remember();showVibration();}
+el("match").onclick=()=>{
+  trip.riderOK=true;
+  if(trip.driverOK)notifyTransition("matched",[523,659],true);
+  else go("waiting");
+};
+el("sim-match").onclick=()=>{
+  const line='Driver says: "I am '+values.driverName()+', '+values.vehicleType()+', plate '+values.plate()+'."';
+  el("driver-quote").textContent=line;
+  el("driver-quote").hidden=false;
+  speak(line);
+};
+el("sim-wrong").onclick=()=>{
+  const wrongPlate=trip.service==="Motorbike taxi"?"29-B1 123.99":"30A 245 89";
+  const line='Approaching driver says: "I am '+values.driverName()+', plate '+wrongPlate+'."';
+  el("driver-quote").textContent=line;
+  el("driver-quote").hidden=false;
+  speak(line);
+};
 </script>
 <script src="../talkback-demo.js"></script>
 </body>

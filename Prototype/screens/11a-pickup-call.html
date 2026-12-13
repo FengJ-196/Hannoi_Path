@@ -12,20 +12,90 @@
   <main class="phone" aria-label="HanoiPath rider prototype">
     <div class="statusbar" aria-hidden="true"><span>9:41</span><span>4G</span></div>
     <div class="top" id="top"></div>
-    <h1 id="title" tabindex="-1">Pickup call</h1>
+    <div class="status-icon status-ok" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 3.1 5.2 2 2 0 0 1 5.1 3h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L9 11a16 16 0 0 0 4 4l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.9.6 2.9.7A2 2 0 0 1 22 16.9Z"/></svg>
+    </div>
+    <span class="speaker-pill" aria-hidden="true">Speaker on · <span data-text="driverName"></span></span>
+    <h1 id="title" tabindex="-1" class="status-title" aria-describedby="call-sr">Pickup call</h1>
+    <p class="sr" id="call-sr"></p>
     <div id="cards">
-      <div class="wf box"><b>Call connected</b><span>Rider and driver · simulated call</span></div>
-      <p class="wf line">Which gate or landmark are you beside?</p>
+      <div class="wf box dialogue-card" id="gate-dialogue">
+        <p class="dialogue-turn"><b>You: </b><span>"I'm inside <span data-text="pickupName"></span>, beside the security booth."<span class="sr"> </span></span></p>
+        <p class="dialogue-turn"><b>Driver: </b><span>"I'm stopped outside <span data-text="pickupName"></span>, beside the gate sign."</span></p>
+      </div>
+      <div class="wf box dialogue-card" id="verify-dialogue" hidden>
+        <p class="dialogue-turn"><b>Driver: </b><span>"I'm <span data-text="driverName"></span>, <span data-text="vehicleType"></span>, plate <span data-text="plate"></span>, picking up Lan for <span data-text="destination"></span>."</span></p>
+      </div>
     </div>
     <div id="actions">
-      <button class="action primary" id="end">End call</button>
+      <div id="gate-actions" class="call-actions">
+        <button class="action primary" id="agree-booth">Wait at booth — driver pulls up<span class="sr">. </span><span class="action-sub">You stay inside; driver moves to gate curb</span></button>
+        <button class="action" id="agree-sign">Walk out to gate sign<span class="sr">. </span><span class="action-sub">You walk 15 m outside; driver stays stopped</span></button>
+        <button class="action soft" id="unresolved">End call — not agreed yet</button>
+      </div>
+      <button class="action primary" id="return-verify" hidden>End call — return to verification</button>
     </div>
   </main>
+  <aside class="demo-events" id="call-events" aria-label="Gate coordination demo controls">
+    <h2>Gate traffic condition</h2>
+    <p>Guards or traffic can prevent stopping at the booked gate (HTA Task 8, Plan 3).</p>
+    <button class="action" id="switch-gate">Guards block gate — switch pickup for both</button>
+  </aside>
 </div>
 <div id="status" class="sr" role="status"></div>
 <script src="../assets/trip.js"></script>
 <script>
-el("end").onclick=()=>go(trip.callFrom==="arrived"?"meeting":trip.callFrom);
+if(trip.vibrate){delete trip.vibrate;remember();showVibration();}
+const fromGate = !trip.callFrom || trip.callFrom==="arrived" || trip.callFrom==="meeting";
+if(trip.incomingCall)el("title").textContent="Driver calling";
+if(fromGate){
+  el("call-sr").textContent="Connected on speaker with Nguyen Van An. You are inside "+pickup().name+" beside the security booth. Driver is outside beside the gate sign.";
+  const nextIndex = trip.pickup===0 ? 1 : 0;
+  const altGate = pickups[nextIndex];
+  el("switch-gate").textContent="Guards block gate — switch both to "+altGate.name;
+  el("agree-booth").onclick=()=>{
+    trip.meetingSpot="Security booth at "+pickup().name;
+    trip.meetingMove="You stay at the security booth. Driver pulls up to the gate entrance.";
+    trip.pickupChanged=false;
+    trip.callUnresolved=false;
+    trip.incomingCall=false;
+    notifyTransition("meeting",[523,659]);
+  };
+  el("agree-sign").onclick=()=>{
+    trip.meetingSpot="Outside "+pickup().name+", beside the gate sign";
+    trip.meetingMove="You walk 15 m outside to the gate sign. Driver waits there.";
+    trip.pickupChanged=false;
+    trip.callUnresolved=false;
+    trip.incomingCall=false;
+    notifyTransition("meeting",[523,659]);
+  };
+  el("unresolved").onclick=()=>{
+    trip.callUnresolved=true;
+    trip.incomingCall=false;
+    if(trail.at(-1)==="arrived")back();else go("arrived");
+  };
+  el("switch-gate").onclick=()=>{
+    trip.pickup=nextIndex;
+    trip.meetingSpot="Street side of "+altGate.name;
+    trip.meetingMove="Active booking updated for both rider and driver to "+altGate.name+" ("+altGate.address+").";
+    trip.pickupChanged=true;
+    trip.callUnresolved=false;
+    trip.incomingCall=false;
+    notifyTransition("meeting",[523,659]);
+  };
+}else{
+  el("gate-dialogue").hidden=true;
+  el("gate-actions").hidden=true;
+  el("call-events").hidden=true;
+  el("verify-dialogue").hidden=false;
+  el("return-verify").hidden=false;
+  el("call-sr").textContent="Connected on speaker with Nguyen Van An to recheck booking details.";
+  el("return-verify").onclick=()=>{
+    trip.incomingCall=false;
+    const target=trip.callFrom==="waiting"?"waiting":"verify";
+    if(trail.at(-1)===target)back();else go(target);
+  };
+}
 </script>
 <script src="../talkback-demo.js"></script>
 </body>

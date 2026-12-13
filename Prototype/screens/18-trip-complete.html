@@ -12,9 +12,17 @@
   <main class="phone" aria-label="HanoiPath rider prototype">
     <div class="statusbar" aria-hidden="true"><span>9:41</span><span>4G</span></div>
     <div class="top" id="top"></div>
-    <h1 id="title" tabindex="-1">Trip complete</h1>
+    <div class="status-icon status-ok" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M4.5 12.5l5 5 10-11"/></svg>
+    </div>
+    <h1 id="title" tabindex="-1" class="status-title" aria-describedby="done-sr">Trip complete</h1>
+    <p class="sr" id="done-sr"></p>
     <div id="cards">
-      <div class="wf box"><b>Arrived at</b><span><span data-text="arrivedPlace"></span></span></div>
+      <div class="wf box spot-card">
+        <b>Arrived<span class="sr">: </span></b>
+        <span><span data-text="arrivedPlace"></span><span class="sr">. </span></span>
+        <span class="privacy-foot">Location off · No trip history saved</span>
+      </div>
     </div>
     <div id="actions">
       <button class="action primary" data-action="restart">Search for another place</button>
@@ -23,6 +31,9 @@
 </div>
 <div id="status" class="sr" role="status"></div>
 <script src="../assets/trip.js"></script>
+<script>
+el("done-sr").textContent="Arrived at "+values.arrivedPlace()+". Location sharing stopped.";
+</script>
 <script src="../talkback-demo.js"></script>
 </body>
 </html>

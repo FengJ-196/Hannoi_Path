@@ -12,18 +12,33 @@
   <main class="phone" aria-label="HanoiPath rider prototype">
     <div class="statusbar" aria-hidden="true"><span>9:41</span><span>4G</span></div>
     <div class="top" id="top"></div>
-    <h1 id="title" tabindex="-1">Pickup rejected</h1>
+    <div class="status-icon status-failed" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </div>
+    <h1 id="title" tabindex="-1" class="status-title" aria-describedby="reject-sr">Pickup rejected</h1>
+    <p class="sr" id="reject-sr">Do not board this vehicle.</p>
     <div id="cards">
-      <p class="wf hint">Pickup rejected. Recheck the booking together before boarding.</p>
+      <div class="wf box" id="reject-detail">
+        <b id="reject-reason">Do not board<span class="sr">. </span></b>
+        <span id="reject-sub"></span>
+      </div>
     </div>
     <div id="actions">
-      <button class="action soft" data-action="call">Call driver</button>
-      <button class="action primary" data-go="verify">Recheck details</button>
+      <button class="action" data-action="call">Call booked driver</button>
+      <button class="action primary" data-go="verify">Check another vehicle</button>
     </div>
   </main>
 </div>
 <div id="status" class="sr" role="status"></div>
 <script src="../assets/trip.js"></script>
+<script>
+if(trip.vibrate){delete trip.vibrate;remember();showVibration();}
+if(trip.rejectSource==="driver"){
+  el("reject-sub").textContent="Passenger name or destination did not match. Your booking with "+values.driverName()+" ("+values.plate()+") stays open.";
+}else{
+  el("reject-sub").textContent="Vehicle details did not match. Your booking with "+values.driverName()+" ("+values.plate()+") is still active.";
+}
+</script>
 <script src="../talkback-demo.js"></script>
 </body>
 </html>
