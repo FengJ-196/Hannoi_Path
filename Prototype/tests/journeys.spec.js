@@ -15,16 +15,27 @@ test.afterEach(async ({ page }) => {
   expect((await page.pageErrors()).map(error => error.message)).toEqual([]);
 });
 
-test('The external theme control overrides the system setting across screens', async ({ page }) => {
+test('The theme changes only the phone and persists across screens', async ({ page }) => {
   const toolbar = page.getByRole('region', { name: 'Demo controls' });
   const dark = toolbar.getByRole('radio', { name: 'Dark' });
   const light = toolbar.getByRole('radio', { name: 'Light' });
   const phone = page.locator('.phone');
+  async function checkWorkspace() {
+    await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(233, 238, 245)');
+    await expect(toolbar).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+    await expect(page.locator('.demo-events')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+    await expect(page.locator('.campus-map')).toHaveCSS('color', 'rgb(11, 23, 54)');
+    await expect(page.locator('.campus-map canvas')).toHaveCSS('filter', 'none');
+  }
   await page.emulateMedia({ colorScheme: 'dark' });
   await expect(dark).toBeChecked();
   await expect(phone).toHaveCSS('background-color', 'rgb(16, 31, 61)');
+  await expect(phone).toHaveCSS('color', 'rgb(255, 255, 255)');
+  await checkWorkspace();
   await page.locator('#destination-query').fill('D8');
   await light.check();
+  await expect(phone).toHaveCSS('color', 'rgb(11, 23, 54)');
+  await checkWorkspace();
   await expect(page.locator('#destination-query')).toHaveValue('D8');
   await page.locator('#search').click();
   await expect(page.locator('#result')).toBeVisible();
@@ -35,6 +46,28 @@ test('The external theme control overrides the system setting across screens', a
   await page.reload();
   await expect(dark).toBeChecked();
   await expect(phone).toHaveCSS('background-color', 'rgb(16, 31, 61)');
+  await expect(page.locator('.campus-map canvas')).toHaveCSS('filter', 'none');
+});
+
+test('Desktop keeps the phone aligned with or without a presenter panel', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 960 });
+  const phone = page.locator('.phone');
+  const position = async () => {
+    const { x, y, width } = await phone.boundingBox();
+    return { x, y, width };
+  };
+  await expect(page.locator('.campus-panel')).toBeVisible();
+  const start = await position();
+  expect(start.width).toBe(390);
+  await page.locator('#destination-query').fill('Rạp chiếu phim');
+  await page.locator('#search').click();
+  await expect(page.locator('#title')).toHaveText('Choose destination');
+  await expect(page.locator('.campus-panel, .demo-events')).toHaveCount(0);
+  expect(await position()).toEqual(start);
+  await page.getByRole('combobox', {name:'Jump to demo screen'}).selectOption('matched');
+  await expect(page.locator('#driver-start')).toBeVisible();
+  expect(await position()).toEqual(start);
+  expect((await page.locator('.demo-events').boundingBox()).x).toBeGreaterThan(start.x + start.width);
 });
 
 test('Demo destinations fill the search field without submitting', async ({ page }) => {
@@ -134,6 +167,7 @@ test('@walk D9 to D8 with an obstacle report and lakeside detour', async ({ page
     await page.locator('#submit').click();
     await expect(page.getByRole('alertdialog')).toBeVisible();
     await expect(page.locator('#warning-title')).toHaveText('Report received');
+    await expect(page.locator('#continue-original')).toBeHidden();
     await expect(page.locator('#warning-text')).toContainText('South edge of Hồ Tiền');
     await expect(page.locator('#sim-advance')).toBeDisabled();
     await page.locator('#take-detour').click();
@@ -151,6 +185,137 @@ test('@walk D9 to D8 with an obstacle report and lakeside detour', async ({ page
     await expect(page.locator('.ride-details')).toBeHidden();
     await restart(page);
   });
+});
+
+test('@walk Keep the D8 route after a volunteer alert and take the detour at the obstacle', async ({ page }) => {
+  await search(page, 'D8', 'D8', 'Walk');
+  await advance(page, 'eastern lakeside path');
+  const cue = await page.locator('#walk-now').textContent();
+  await page.locator('#outside-report').click();
+  await expect(page.locator('#warning-title')).toHaveText('Obstacle reported ahead');
+  await expect(page.locator('#direction-label')).toContainText('Turn left');
+  await expect(page.locator('#sim-advance')).toBeDisabled();
+  await expect(page.getByRole('alertdialog').getByRole('button')).toHaveText([
+    'Use alternative path', 'Continue on current route'
+  ]);
+  await expect(page.locator('#warning-title')).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.locator('#take-detour')).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.locator('#continue-original')).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#blockage')).toBeHidden();
+  await expect(page.locator('#walk-now')).toHaveText(cue);
+  await expect(page.locator('#outside-report')).toBeHidden();
+  await expect(page.locator('#alternative-path')).toBeVisible();
+  await expect(page.locator('#alternative-path')).toBeEnabled();
+  await advance(page, 'bottom edge');
+  await page.locator('#sim-advance').click();
+  await expect(page.locator('#warning-text')).toContainText('Stop here');
+  await expect(page.locator('#continue-original')).toBeHidden();
+  await page.locator('#stay-paused').click();
+  await expect(page.locator('#sim-advance')).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Continue on current route' })).toHaveCount(0);
+  await page.locator('#alternative-path').click();
+  await expect(page.locator('#walk-now')).toContainText('Turn back');
+  await expect(page.locator('#direction-label')).toHaveText('Turn back');
+  await advance(page, 'north lakeside walkway');
+  await advance(page, 'west lakeside path');
+  await advance(page, 'D8, Main entrance');
+  await page.locator('#arrive-button').click();
+  await expect(page.locator('#finish-place')).toHaveText('D8');
+});
+
+test('@walk Accept a detour directly from the advance report', async ({ page }) => {
+  await search(page, 'D8', 'D8', 'Walk');
+  await page.locator('#outside-report').click();
+  await page.locator('#take-detour').click();
+  await expect(page.locator('#blockage')).toBeHidden();
+  await expect(page.locator('#walk-now')).toContainText('turn right onto the eastern lakeside path');
+  await expect(page.locator('#sim-advance')).toBeEnabled();
+});
+
+test('@walk Back dismisses an advance report without opening a paused screen', async ({ page }) => {
+  await search(page, 'D8', 'D8', 'Walk');
+  await advance(page, 'eastern lakeside path');
+  const cue = await page.locator('#walk-now').textContent();
+  await page.locator('#outside-report').click();
+  await expect(page.locator('#continue-original')).toBeVisible();
+  await page.goBack();
+  await expect(page.locator('#blockage')).toBeHidden();
+  await expect(page.locator('#walk-now')).toHaveText(cue);
+  await expect(page.locator('#pause-label')).toHaveText('Pause');
+  await expect(page.locator('#sim-advance')).toBeEnabled();
+});
+
+test('@walk Change paths before reaching the reported spot without restarting from D9', async ({ page }) => {
+  await search(page, 'D8', 'D8', 'Walk');
+  await page.locator('#outside-report').click();
+  await page.locator('#continue-original').click();
+  await advance(page, 'eastern lakeside path');
+  await page.locator('#alternative-path').click();
+  await expect(page.locator('#walk-now')).toContainText('Turn right at Hồ Tiền');
+  await expect(page.locator('#walk-target')).toContainText('D8');
+  await expect(page.locator('#alternative-path')).toBeHidden();
+});
+
+test('@walk Turn back when changing paths just short of the reported spot', async ({ page }) => {
+  await search(page, 'D8', 'D8', 'Walk');
+  await advance(page, 'eastern lakeside path');
+  await advance(page, 'bottom edge');
+  await page.locator('#sim-approach').click();
+  await page.locator('#outside-report').click();
+  await page.locator('#continue-original').click();
+  await expect(page.locator('#direction-label')).toHaveText('Obstacle ahead');
+  await page.locator('#alternative-path').click();
+  await expect(page.locator('#direction-label')).toHaveText('Turn back');
+  await expect(page.locator('#walk-now')).toContainText('Turn back to the lake corner');
+});
+
+test('@ride Keep going to Cổng Parabol and reroute at the reported motorbikes', async ({ page }) => {
+  await search(page, 'cinema', cinema, 'Taxi');
+  await page.locator('[data-pickup-index="1"]').click();
+  await page.locator('#continue').click();
+  await page.locator('#book').click();
+  await page.locator('#sim-accept').click();
+  await page.locator('[data-walk="pickup"]').click();
+  await expect(page.locator('#continue-original')).toBeVisible();
+  await expect(page.locator('#stay-paused')).toBeHidden();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#blockage')).toBeHidden();
+  await expect(page.locator('#sim-advance')).toBeEnabled();
+  await expect(page.locator('#direction-label')).toHaveText('Go straight');
+  await expect(page.locator('#alternative-path')).toBeVisible();
+  await advance(page, 'At the courtyard');
+  await page.locator('#sim-approach').click();
+  await expect(page.locator('#direction-label')).toHaveText('Obstacle ahead');
+  await page.locator('#sim-advance').click();
+  await expect(page.locator('#warning-text')).toContainText('Parked motorbikes');
+  await expect(page.locator('#continue-original')).toBeHidden();
+  await page.locator('#take-detour').click();
+  await expect(page.locator('#walk-now')).toContainText('Return to the courtyard');
+  await expect(page.locator('#walk-target')).toHaveText('Cổng Parabol');
+  await advance(page, 'pedestrian path');
+  await advance(page, 'street side of Cổng Parabol');
+  await page.locator('#arrive-button').click();
+  await expect(page.locator('#title')).toHaveText('Waiting for driver');
+  await page.locator('#simulate-arrival').click();
+  await page.locator('#verify-driver').click();
+  await page.locator('#driver-match').click();
+  await expect(page.locator('#title')).toHaveText('Pickup confirmed');
+  await page.locator('#driver-start').click();
+  await expect(page.locator('#ride-message')).toContainText('6 minutes');
+  await page.locator('#reach-dropoff').click();
+  await expect(page.locator('#title')).toHaveText('Drop-off reached');
+  await page.reload();
+  await expect(page.locator('.phone').getByRole('button')).toHaveText(['Finish trip']);
+  await page.locator('#finish-trip').click();
+  await expect(page.locator('#title')).toHaveText('Ride complete');
+  await expect(page.locator('#finish-landmark')).toContainText('87 Láng Hạ');
+  await expect(page.locator('#finish-place')).toHaveText(cinema);
+  await page.locator('.ride-details summary').click();
+  await expect(page.locator('.ride-details')).toContainText('30A 245 18');
+  await restart(page);
 });
 
 test('@walk Cancel clears a typed draft and preserves the original route and warning', async ({ page }) => {
@@ -206,6 +371,32 @@ test('@walk Direct cinema walk shows both maps and starts at D9', async ({ page 
   await expect(page.locator('#direction-label')).toContainText('Turn right');
 });
 
+test('@ride TalkBack announces both driver events and offers only Finish trip at drop-off', async ({ page }) => {
+  const picker = page.getByRole('combobox', {name:'Jump to demo screen'});
+  await expect(picker.locator('option')).not.toContainText([/Screen 16 /]);
+  await picker.selectOption({label: 'Screen 15 · Ride status'});
+  await expect(page.locator('#title')).toHaveText('Pickup confirmed');
+  await expect(page.locator('.place-card')).toContainText('87 Láng Hạ');
+  await expect(page.locator('#ride-entrance')).toHaveText('Main entrance');
+  await page.getByRole('switch', {name:'TalkBack simulation'}).click();
+  const readout = page.locator('.demo-mode__readout');
+  await expect(readout).toContainText('Both checks matched');
+  await page.locator('#driver-start').click();
+  await expect(readout).toContainText('On the way');
+  await expect(page.locator('#ride-status')).toBeVisible();
+  await page.locator('#reach-dropoff').click();
+  await expect(readout).toContainText(/Drop-off reached.*Finish your trip.*87 Láng Hạ/);
+  await expect(page.locator('.ride-details')).toBeHidden();
+  await expect(page.locator('.phone').getByRole('button')).toHaveText(['Finish trip']);
+  await page.keyboard.press('ArrowRight');
+  await expect(readout).toContainText('Main entrance');
+  await page.keyboard.press('ArrowRight');
+  await expect(readout).toContainText('Finish trip');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#title')).toHaveText('Ride complete');
+  await expect(readout).toContainText('Ride complete');
+});
+
 test('@ride D9 to the National Cinema Center with pickup and driver verification', async ({ page }) => {
   await test.step('Select the cinema, motorbike taxi and Trần Đại Nghĩa gate', async () => {
     await search(page, 'rạp chiếu phim', cinema, 'Motorbike taxi');
@@ -255,18 +446,34 @@ test('@ride D9 to the National Cinema Center with pickup and driver verification
     await expect(page.getByRole('button', { name: 'Start ride' })).toHaveCount(0);
     await page.locator('#driver-match').click();
     await expect(page.locator('#title')).toHaveText('Pickup confirmed');
-    await page.getByRole('button', { name: 'Start ride' }).click();
+    await expect(page.locator('#title')).toHaveAccessibleDescription(/Both checks matched.*Waiting for your driver/);
+    await expect(page.locator('.phone')).not.toContainText('Start ride');
+    await expect(page.locator('.phone #driver-start')).toHaveCount(0);
+    await expect(page.locator('#reach-dropoff')).toBeDisabled();
+    await expect(page.locator('#finish-trip')).toBeHidden();
+    await page.locator('#ride-status').click();
   });
 
-  await test.step('Reach the cinema and complete the ride', async () => {
+  await test.step('Follow driver events on 15 and finish directly at the drop-off', async () => {
+    const statusURL = page.url();
+    await page.locator('.demo-events #driver-start').click();
     await expect(page.locator('#title')).toHaveText('On the way');
+    await expect(page.locator('#title')).toBeFocused();
+    await expect(page.locator('#ride-message')).toContainText('7 minutes');
+    await expect(page).toHaveURL(statusURL);
+    await page.reload();
+    await expect(page.locator('#title')).toHaveText('On the way');
+    await expect(page.locator('#driver-start')).toBeDisabled();
     await expect(page.locator('#finish-trip')).toBeHidden();
-    await page.locator('#ride-halfway').click();
-    await expect(page.locator('#ride-estimate')).toContainText('remaining');
-    await page.locator('#ride-near').click();
-    await expect(page.locator('#title')).toHaveText('Approaching destination');
+    await page.locator('.ride-details summary').click();
+    await expect(page.locator('.ride-details')).toContainText('29-B1 123.45');
     await page.locator('#reach-dropoff').click();
     await expect(page.locator('#title')).toHaveText('Drop-off reached');
+    await expect(page.locator('.ride-details')).toBeHidden();
+    await expect(page.locator('#title')).toHaveAccessibleDescription(/Finish your trip.*87 Láng Hạ/);
+    await expect(page).toHaveURL(statusURL);
+    await expect(page.locator('#reach-dropoff')).toBeDisabled();
+    await expect(page.locator('[data-walk="entrance"]')).toHaveCount(0);
     await page.locator('#finish-trip').click();
     await expect(page.locator('#title')).toHaveText('Ride complete');
     await expect(page.locator('#finish-place')).toHaveText(cinema);

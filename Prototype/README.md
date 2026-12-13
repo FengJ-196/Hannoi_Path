@@ -1,6 +1,6 @@
 # HanoiPath frontend
 
-Open [HanoiPath](index.html) and use **Light** or **Dark** in the demo toolbar above the phone. The prototype follows your device appearance until you choose a theme. It remembers your choice across screens and reloads when browser storage is available.
+Open [HanoiPath](index.html) and use **Light** or **Dark** in the demo toolbar to change only the phone preview. The page background, toolbar, presenter controls and external map stay light. The phone follows your device appearance until you choose a theme. It remembers your choice across screens and reloads when browser storage is available.
 
 ## Run the journey tests
 
@@ -17,7 +17,7 @@ npm.cmd test
 | Command in `Prototype/tests` | Journey |
 |---|---|
 | `npm.cmd run walk` | Check the D8 detour, simulated dictation, typed reports and cancellation. Verify that walking directly to the cinema starts at D9 and updates the phone preview alongside the overview. |
-| `npm.cmd run ride` | Search for “rạp chiếu phim”, select Rạp Chiếu phim Quốc gia, book a motorbike taxi, walk to Cổng Trần Đại Nghĩa, call the driver, confirm both identities, finish at 87 Láng Hạ and restart. |
+| `npm.cmd run ride` | Check both pickup walks, mutual verification and the three ride states on 15. Finish at 87 Láng Hạ. |
 | `npm.cmd test -- --headed` | Watch the demo destination buttons and both journeys in a visible browser. |
 | `npx.cmd playwright show-report` | Inspect the latest HTML report, including step names and failure diagnostics. |
 
@@ -44,10 +44,15 @@ Open a screen directly to review it with sample trip data. To test real selectio
 | 09a | Blockage notification on [Walking directions](screens/09-walking.html) |
 | 11 | [Waiting for driver / Driver has arrived](screens/11-driver-arrived.html) |
 | 11a | [Pickup call](screens/11a-pickup-call.html) |
-| 15 | [Pickup confirmed](screens/15-pickup-confirmed.html) |
-| 16 | [Ride and drop-off](screens/16-ride-in-progress.html) |
+| 15 | [Ride status](screens/15-pickup-confirmed.html) · Pickup confirmed, On the way, Drop-off reached |
 | 18 | [Trip complete](screens/18-trip-complete.html) |
 | 19 | [Report obstacle](screens/19-report-obstacle.html) |
+
+## Ride status demo
+
+Screen 15 opens after both identity checks match. For a standalone preview, it starts with a sample verified booking. Use **Driver starts ride** outside the phone after simulated boarding, then **Driver ends ride at drop-off**. Both events update the rider's status on 15. Before drop-off, **Replay ride details** reads the status, destination, entrance, driver and vehicle. The cinema estimates are simulated for the Trần Đại Nghĩa and Parabol routes.
+
+At drop-off, the rider hears the destination and entrance. **Finish trip** opens 18 directly.
 
 ## Obstacle reporting
 

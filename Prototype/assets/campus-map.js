@@ -35,23 +35,28 @@
   const parabol = mapPoint(pickups.find(p => p.name === "Cổng Parabol").location);
   const east = [start, [346, 422], [358, 422], [359, 317], [373, 322]];
   const west = [start, lakeCorner, [272, 316]];
+  const courtyard = [205, 316], gateBlockage = [167, 316];
   const north = [...west, [255, 316], [246, 299], [212, 244], [180, 244], [180, 132], [154, 132], [154, 86]];
   const gates = {
     "Cổng A": [...north, [165, 83], [165, 61]],
     "Cổng B": [...north, [165, 83], [256, 82], [257, 57]],
-    "Cổng Parabol": [...west, [144, 316], parabol],
+    "Cổng Parabol": [...west, courtyard, gateBlockage, [144, 316], parabol],
     [eastGate]: [...east, insideGate]
   };
-  const gateDetour = [...west, [205, 316], [205, 275], [143, 275], [143, 308], [89, 308], [77, 311], parabol];
+  const gateDetour = [...west, courtyard, [205, 275], [143, 275], [143, 308], [89, 308], [77, 311], parabol];
   const lakeWalk = Boolean(campusWalk() || (["destination", "transport"].includes(current) && trip.place?.demoWalk));
   const zoom = lakeWalk ? 2.5 : 1;
   const project = ([x, y]) => lakeWalk ? [(x - 110) * zoom, (y - 306) * zoom] : [x, y];
 
-  // Walk backwards along the bends from the next turn to stop about 10 m short.
-  // One base-map unit is approximately one metre on this campus.
   function routeAhead(path, vertex, next) {
     if (trip.blockageReached && isPathBlocked()) return path.slice(next);
     if (!trip.approaching) return path.slice(vertex);
+    return approachSegment(path, vertex, next);
+  }
+
+  // Walk backwards along the bends from the next turn to stop about 10 m short.
+  // One base-map unit is approximately one metre on this campus.
+  function approachSegment(path, vertex, next) {
     let remaining = 10;
     for (let i = next; i > vertex; i--) {
       const [x, y] = path[i];
@@ -251,19 +256,23 @@
     if (bypass) {
       // Join the northbound shore path from the rider's current turn.
       path = origin === 3 ? detour : [...direct.slice(origin, Math.max(2, origin + 1)), ...detour.slice(3)];
+      if (trip.detourApproach) {
+        const position = approachSegment(direct, origin - 1, origin === 3 ? direct.indexOf(blockage) : origin)[0];
+        path = [position, ...path.slice(origin === 1 ? 0 : 1)];
+      }
     }
     const steps = bypass ? [0, path.length - 5, path.length - 3, path.length - 1] : [0, 1, 2, 7];
     const index = trip.walkStep || 0;
     const vertex = steps[index];
     const next = !bypass && index === 2 ? 4 : steps[index + 1] ?? vertex;
-    const ahead = routeAhead(path, vertex, next);
+    const ahead = routeAhead(trip.followingOriginal ? path.slice(0, path.indexOf(blockage) + 1) : path, vertex, next);
     if (!blocked) line(ahead, blue);
     if (blocked && trip.blockageMessage) {
       line(ahead.slice(0, 2), red);
       label(ahead[0], "Blocked", red, 0, -38);
-    } else if (blocked || (bypass && origin === 3)) {
+    } else if (blocked || trip.followingOriginal || (bypass && origin === 3)) {
       line([[216, 455], [257, 458]], red);
-      label(blockage, "Blocked", red, 0, 39);
+      label(blockage, trip.followingOriginal && !blocked ? "Reported" : "Blocked", red, 0, 39);
       dot(blockage, red);
     }
     dot(d8, green);
@@ -284,6 +293,14 @@
     let path = bypass ? gateDetour : gates[gate];
     const origin=pickups[trip.walkFromGate];
     const atPickup = ["arrived","call"].includes(current);
+    if (bypass && !origin && trip.detourStart) {
+      path = gateDetour.slice(gateDetour.indexOf(courtyard));
+      if (trip.detourApproach) {
+        const route = gates[gate];
+        const next = trip.detourStart === 2 ? gateBlockage : courtyard;
+        path.unshift(approachSegment(route, 0, route.indexOf(next))[0]);
+      } else if (trip.detourStart === 2) path.unshift(gateBlockage);
+    }
     if(origin && path){
       const old=origin.report?gateDetour:gates[origin.name.split(" (")[0]];
       // Join the two campus paths at their last shared waypoint.
@@ -309,12 +326,16 @@
     const inGuidance = guidanceScreens.includes(current);
     const index = inGuidance ? trip.walkStep || 0 : 0;
     const last = path ? path.length - 1 : 0;
-    const steps = selected?.steps && !bypass
+    const originalApproach = selected?.report && !bypass && !origin && inGuidance;
+    const steps = originalApproach
+      ? [0, path.indexOf(courtyard), path.indexOf(gateBlockage)]
+      : selected?.steps && !bypass
       ? [0, 2, 3, last]
       : [0, Math.ceil(last / 2), last];
     const vertex = atPickup ? last : steps[index] ?? 0;
     const next = steps[index + 1] ?? vertex;
-    const ahead = path && routeAhead(path, vertex, next);
+    const approach = originalApproach && trip.followingOriginal ? path.slice(0, steps[2] + 1) : path;
+    const ahead = path && routeAhead(approach, vertex, next);
     if (!atPickup && ahead && !isPathBlocked()) line(ahead, blue);
     for (const [name, route] of Object.entries(gates)) {
       const end = name === gate ? path.at(-1) : route.at(-1);
@@ -324,7 +345,7 @@
       else label(end, name, color);
     }
     if (path && (selected?.report || isPathBlocked())) {
-      const obstruction = isPathBlocked() && trip.blockageMessage ? ahead[0] : [167, 316];
+      const obstruction = isPathBlocked() && trip.blockageMessage ? ahead[0] : gateBlockage;
       dot(obstruction, red);
       label(obstruction, "Obstruction", red, 18, 34);
     }

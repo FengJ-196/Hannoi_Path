@@ -61,10 +61,12 @@
         <p id="route-option"></p>
         <button class="action primary" id="take-detour" aria-describedby="route-details">Use alternative path</button>
         <span class="sr" id="route-details" hidden></span>
+        <button class="action" id="continue-original" aria-describedby="continue-help" hidden>Continue on current route</button>
         <button class="action soft" id="stay-paused">Stay paused</button>
       </section>
     </div>
   </main>
+  <span id="continue-help" hidden>Guidance will pause at the reported spot. You can switch paths before then.</span>
   <aside class="demo-events" id="walk-events" aria-label="Walking demo controls">
     <h2>Simulate movement</h2>
     <button class="action soft" id="sim-approach">Approach next point</button>
@@ -94,7 +96,7 @@ function paintDirectionIcon(icon){
 function updatePauseState(step){
   const blocked = isPathBlocked();
   const paused = trip.pauseReason === "manual";
-  const stopped = blocked || paused;
+  const stopped = blocked || paused || canContinueOriginal();
   const label = paused ? "Resume" : "Pause";
   pauseToggle.hidden = blocked;
   pauseToggle.classList.toggle("primary", paused);
@@ -114,7 +116,7 @@ function updatePauseState(step){
   el("repeat-label").textContent = blocked ? "Repeat warning" : "Repeat";
   el("end-navigation").hidden = !blocked;
   document.querySelector('[data-action="report"]').hidden = blocked;
-  if (stopped) {
+  if (blocked || paused) {
     const message = blocked ? values.obstruction() : step.landmark + ". " + values.cue();
     el("direction-label").textContent = "Guidance paused";
     el("direction-icon").hidden = true;
@@ -151,15 +153,13 @@ function refreshWalk(){
   }
   arrive.hidden=!step.arrival || isPathBlocked();
   const alternative = alternativeDescription();
-  const showActiveDetour = trip.detour && !last && !isPathBlocked();
-  el("alternative-path").hidden = (last && !isPathBlocked()) || (!alternative && !showActiveDetour);
-  el("alternative-path").disabled = !alternative || trip.pauseReason === "manual";
-  el("alternative-details").textContent = alternative || "Already following the alternative path.";
+  el("alternative-path").hidden = (last && !isPathBlocked()) || !alternative;
+  el("alternative-details").textContent = alternative;
   el("alternative-summary").textContent = alternative
     ? (campusWalk() || pickupRoute()).detourLabel
     : "No known pedestrian detour. Guidance will stay paused.";
   el("alternative-summary").hidden = !isPathBlocked();
-  el("outside-report").hidden = !campusWalk() || trip.detour || last || isPathBlocked();
+  el("outside-report").hidden = !campusWalk() || trip.detour || trip.followingOriginal || last || isPathBlocked();
   updatePauseState(step);
   approachBtn.hidden=last;
   nextBtn.hidden=last;
@@ -215,11 +215,15 @@ function showWarning(){
   const reported = trip.blockageNotice === "reported";
   warning.classList.toggle("reported", reported);
   const available = Boolean(alternativeDescription());
-  el("warning-title").textContent = reported ? "Report received" : "Sidewalk blocked ahead";
+  const advanceReport = canContinueOriginal();
+  el("warning-title").textContent = reported ? "Report received" : advanceReport ? "Obstacle reported ahead" : "Sidewalk blocked ahead";
   el("warning-text").textContent = reported ? "Guidance paused at " + reportLocation() + "." : values.obstruction();
+  if (advanceReport) el("warning-text").textContent += " Guidance will pause at the reported spot.";
   el("route-option").textContent = el("alternative-summary").textContent;
   el("route-details").textContent = alternativeDescription();
   el("take-detour").hidden = !available;
+  el("continue-original").hidden = !advanceReport;
+  el("stay-paused").hidden = advanceReport;
   el("guidance").inert = true;
   el("guidance").setAttribute("aria-hidden","true");
   warning.hidden = false;
@@ -234,43 +238,45 @@ function showWarning(){
     }
   }, reported ? 0 : 400);
 }
-function closeWarning(takeDetour){
+function closeWarning(choice){
   if (warning.hidden) return;
   clearTimeout(warningTimer);
   warning.hidden = true;
   el("guidance").inert = false;
   el("guidance").removeAttribute("aria-hidden");
   trip.blockageNotice = "";
-  if (takeDetour) useAlternative();
-  else announceGuidance("Guidance paused. " + values.obstruction());
+  if (choice === "detour") useAlternative();
+  else if (canContinueOriginal()) {
+    // Dismissing an advance report keeps the current route, including Back and Escape.
+    trip.pauseReason = "";
+    trip.followingOriginal = true;
+    announceGuidance("Continuing on the current route. " + values.cue());
+  } else announceGuidance("Guidance paused. " + values.obstruction());
   remember();
 }
-let detourRequested = false;
-function dismissWarning(accept){
-  if (warning.hidden || el("stay-paused").disabled) return;
-  detourRequested = accept;
-  el("stay-paused").disabled = el("take-detour").disabled = true;
+let warningChoice = null;
+function dismissWarning(choice){
+  if (warning.hidden || warningChoice) return;
+  warningChoice = choice;
   history.back();
 }
-el("take-detour").onclick = () => dismissWarning(true);
-el("stay-paused").onclick = () => dismissWarning(false);
+el("take-detour").onclick = () => dismissWarning("detour");
+el("continue-original").onclick = el("stay-paused").onclick = () => dismissWarning("dismiss");
 window.addEventListener("popstate", () => {
-  closeWarning(detourRequested);
-  el("stay-paused").disabled = el("take-detour").disabled = false;
-  detourRequested = false;
+  closeWarning(warningChoice);
+  warningChoice = null;
 });
 document.addEventListener("keydown", event => {
   if (warning.hidden) return;
   if (event.key === "Escape") {
     event.preventDefault();
-    dismissWarning(false);
+    dismissWarning("dismiss");
   } else if (event.key === "Tab") {
     event.preventDefault();
-    const first = el("take-detour").hidden ? el("stay-paused") : el("take-detour");
-    const last = el("stay-paused");
-    if (document.activeElement === first) last.focus();
-    else if (document.activeElement === last) first.focus();
-    else (event.shiftKey ? last : first).focus();
+    const buttons = [...warning.querySelectorAll("button:not([hidden])")];
+    const index = buttons.indexOf(document.activeElement);
+    const next = event.shiftKey ? (index <= 0 ? buttons.length - 1 : index - 1) : (index + 1) % buttons.length;
+    buttons[next].focus();
   }
 });
 document.addEventListener("path-blocked", showWarning);

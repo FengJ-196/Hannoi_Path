@@ -10,7 +10,7 @@
       <div class="demo-mode__row">
         <button type="button" class="demo-mode__switch" role="switch" aria-label="TalkBack simulation" aria-checked="false">TalkBack demo · Off</button>
         <button type="button" class="demo-mode__help" aria-expanded="false" aria-controls="gesture-guide">Gesture guide</button>
-        <div class="demo-theme" role="radiogroup" aria-label="Prototype theme">
+        <div class="demo-theme" role="radiogroup" aria-label="Phone preview theme">
           <label><input type="radio" name="theme" value="light"><span>Light</span></label>
           <label><input type="radio" name="theme" value="dark"><span>Dark</span></label>
         </div>
@@ -34,7 +34,7 @@
   let preference;
   function applyTheme() {
     const theme = preference || (systemTheme.matches ? "dark" : "light");
-    document.documentElement.dataset.theme = theme;
+    surface.dataset.theme = theme;
     themeControl.querySelector('input[value="' + theme + '"]').checked = true;
   }
   function restoreTheme() {

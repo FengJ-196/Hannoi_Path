@@ -13,7 +13,6 @@ const routes = {
   arrived: "11-driver-arrived.html",
   call: "11a-pickup-call.html",
   matched: "15-pickup-confirmed.html",
-  riding: "16-ride-in-progress.html",
   done: "18-trip-complete.html",
   report: "19-report-obstacle.html"
 };
@@ -44,7 +43,7 @@ const places = [
     demoWalk: {
       firstCue: "From D9 parking, walk straight for 35 m toward Hồ Tiền lake.",
       obstaclePlace: "South walkway under Hồ Tiền lake",
-      obstruction: "Construction materials block the south walkway at Hồ Tiền. Stop here.",
+      obstruction: "Construction materials reported on the south walkway at Hồ Tiền.",
       detourLabel: "Via Hồ Tiền lake · 235 m from the southeast corner",
       alternative: "Follow the east shore of Hồ Tiền north. Turn left near the library, then left at D6 to reach D8. About 235 m from the southeast corner."
     }}
@@ -60,7 +59,7 @@ const pickups = [
       {direction:"Arrived area", phase:"Check landmark", icon:"●", now:"You are at the sidewalk edge inside Cổng Trần Đại Nghĩa, the HUST entrance pickup point.", next:"Stop before the street curb and confirm only if you recognize the gate area.", landmark:"Cổng Trần Đại Nghĩa (HUST Entrance)", arrival:true}
     ]},
   {name:"Cổng Parabol", address:"Giải Phóng", metres:380, landmark:"the street side of Cổng Parabol", location:[21.0050208,105.8416152],
-    report:"Parked motorbikes block the sidewalk on the approach to Cổng Parabol.",
+    report:"Parked motorbikes reported on the sidewalk near Cổng Parabol.",
     detourLabel:"Via the courtyard · 420 m from D9",
     alternative:"Turn left at the courtyard and pass the security booth to reach Cổng Parabol on Giải Phóng. About 420 m from D9."},
   {name:"Cổng A", address:"Đại Cồ Việt", metres:620, landmark:"the street side of Cổng A on Đại Cồ Việt", location:[21.0083,105.8458]},
@@ -79,6 +78,7 @@ function previewTrip(screen=current) {
   if (screen !== "search") {
     Object.assign(sample,{place:places[0],query:places[0].name,service:"Taxi",pickup:0,walking:"pickup"});
     if (screen === "call")sample.driverArrived=true;
+    if (screen === "matched") Object.assign(sample,{driverArrived:true,riderOK:true,driverOK:true});
   }
   return sample;
 }
@@ -181,12 +181,20 @@ function lakeDetourStart(){
 function alternativeDescription(){
   if (trip.detour) return "";
   const route = campusWalk() || pickupRoute();
-  return route?.alternative ? route.alternative + " Current sidewalk conditions are unknown." : "";
+  if (!route?.alternative) return "";
+  const backtrack = trip.blockageReached || (trip.approaching && walkStep().reportable)
+    ? (campusWalk() ? "Return to the southeast corner of Hồ Tiền. " : "Return to the courtyard. ")
+    : "";
+  return backtrack + route.alternative + " Current sidewalk conditions are unknown.";
 }
 function acceptDetour(){
   if (!alternativeDescription() || blockedAlertPending) return false;
-  if (campusWalk()) trip.detourStart = trip.blockageReached ? 3 : trip.walkStep || 0;
+  // A rider approaching a turn is already past the previous waypoint.
+  trip.detourApproach = trip.approaching;
+  trip.detourStart = trip.walkStep + (trip.blockageReached || trip.approaching ? 1 : 0);
   trip.detour = true;
+  trip.blockageReached = false;
+  trip.followingOriginal = false;
   trip.pauseReason = "";
   trip.blockageNotice = "";
   trip.walkStep = 0;
@@ -197,12 +205,17 @@ function acceptDetour(){
 function lakeDetourCue(){
   const origin = lakeDetourStart();
   if (origin === 0) return "From D9 parking, walk to Hồ Tiền and turn right onto the eastern lakeside path.";
+  if (origin === 1 && trip.detourApproach) return "Just ahead at Hồ Tiền, turn right onto the eastern lakeside path.";
   if (origin === 1) return "Turn right at Hồ Tiền and follow the eastern lakeside path north.";
   if (origin === 2) return "Turn around and follow the eastern lakeside path north, keeping Hồ Tiền on your left.";
   return "Turn back to the lake corner and turn left onto the eastern lakeside path, keeping Hồ Tiền on your left. Walk ahead for about 110 m.";
 }
 function isPathBlocked(){
   return trip.pauseReason === "blocked" || trip.pauseReason === "declined";
+}
+// Only an advance community report leaves an original approach to follow.
+function canContinueOriginal(){
+  return trip.pauseReason === "advance-report";
 }
 function reportLocation(){
   const step=walkStep();
@@ -223,11 +236,15 @@ function walkSteps(){
         {direction:"Arrived area",icon:"●",now:"You are near "+p.landmark+".",next:"Confirm only if you recognize this pickup point.",landmark:p.landmark,arrival:true}
       ];
     }
-    // A pickup may carry its own route. It has no obstruction, so detour steps
-    // never apply to it; detours remain for pickups with a reported blockage.
     if (p.steps && !trip.detour) return p.steps;
+    if (p.report && !trip.detour) return [
+      {direction:"Ahead", icon:"↑", now:"From D9, follow the campus walkway to the courtyard.", next:"Stop before the reported obstruction on the approach to "+p.name+".", landmark:"D9 parking area"},
+      {direction:"Obstacle ahead", icon:"●", now:"At the courtyard, the reported obstruction is ahead toward "+p.name+".", next:"Stop before the reported spot.", landmark:"Approach to "+p.name, reportable:true}
+    ];
     if (trip.detour) return [
-      {direction:"Turn left", phase:"Turn now", icon:"↰", now:"Turn left at the courtyard, away from the blocked sidewalk.", next:"Pass the security booth, then continue on the pedestrian path to the same gate.", landmark:"Courtyard and security booth"},
+      trip.detourStart === 2
+        ? {direction:"Turn around", icon:"↶", now:"Return to the courtyard and take the pedestrian path to the security booth.", next:"Pass the booth to reach "+p.name+".", landmark:"Approach to "+p.name}
+        : {direction:"Turn left", icon:"↰", now:"Turn left at the courtyard, away from the blocked sidewalk.", next:"Pass the security booth, then continue on the pedestrian path to the same gate.", landmark:"Courtyard and security booth"},
       {direction:"Ahead", phase:"Keep going", icon:"↑", now:"Follow the pedestrian path toward "+p.name+". Keep the booth behind you.", next:"Continue to "+p.landmark+".", landmark:"Pedestrian path past the security booth"},
       {direction:"Arrived area", phase:"Check landmark", icon:"●", now:"You are near "+p.landmark+".", next:"Stop when you recognize it. Confirm only if it matches.", landmark:p.landmark, arrival:true}
     ];
@@ -241,8 +258,8 @@ function walkSteps(){
   if(cityWalk())return citySteps(cityWalk());
   const demo=campusWalk();
   if (trip.detour && demo) return [
-    {direction:["Go straight","Turn right","Turn around","Turn left"][lakeDetourStart()],
-      icon:["↑","↱","↶","↰"][lakeDetourStart()], metres:lakeDetourStart()===3 ? 110 : null,
+    {direction:["Go straight","Turn right","Turn around","Turn back"][lakeDetourStart()],
+      icon:["↑","↱","↶","↶"][lakeDetourStart()],
       now:lakeDetourCue(), next:"At the northeast corner near Tạ Quang Bửu Library, prepare to turn left.", landmark:"East shore of Hồ Tiền"},
     {direction:"Turn left", phase:"Keep going", icon:"↰", metres:70, now:"At the northeast corner of Hồ Tiền, turn left onto the north lakeside walkway, keeping the lake on your left. Follow it for about 70 m.", next:"At the northwest corner near Building D6, prepare to turn left.", landmark:"North shore of Hồ Tiền"},
     {direction:"Turn left", phase:"Approaching", icon:"↰", metres:55, now:"At the northwest corner of Hồ Tiền, turn left onto the west lakeside path, keeping the lake on your left. Walk ahead for about 55 m.", next:"Slow down. Building D8 will be on your right.", landmark:"West shore of Hồ Tiền"},
@@ -251,7 +268,7 @@ function walkSteps(){
   if (demo) return [
     {direction:"Ahead", phase:"Start walking", icon:"↑", metres:35, now:demo.firstCue, next:"At the lakeside walkway, prepare to turn left.", landmark:"Walkway beside D9"},
     {direction:"Turn left", phase:"Keep going", icon:"↰", metres:60, now:"Turn left onto the eastern lakeside path, keeping Hồ Tiền on your right. Walk straight ahead for about 60 m.", next:"At the southeast corner of the lake, turn right onto the path under Hồ Tiền.", landmark:"East shore of Hồ Tiền"},
-    {direction:"Turn right", phase:"Prepare to stop", icon:"↱", now:"Turn right onto the path along the bottom edge of Hồ Tiền.", next:"Obstacle reported along the south edge of the lake.", landmark:"South edge of Hồ Tiền", reportable:true},
+    {direction:"Turn right", phase:"Prepare to stop", icon:"↱", now:"Turn right onto the path along the bottom edge of Hồ Tiền.", next:"Stop before the reported obstacle on the south edge of the lake.", landmark:"South edge of Hồ Tiền", reportable:true},
     {direction:"Arrived area", phase:"Check landmark", icon:"●", now:"You are at "+place.name+", "+place.entrance+".", next:"Confirm only if you recognize the entrance.", landmark:place.name+", "+place.entrance, arrival:true}
   ];
   return [
@@ -280,10 +297,12 @@ function beginWalk(purpose){
   trip.walking = purpose;
   trip.detour = false;
   trip.detourStart = null;
+  trip.detourApproach = false;
   trip.pauseReason = "";
   trip.blockageNotice = "";
   trip.blockageMessage = "";
   trip.blockageReached = false;
+  trip.followingOriginal = false;
   trip.walkStep = 0;
   trip.approaching = false;
   if (pickupRoute()?.report) alertBlocked();
@@ -296,6 +315,7 @@ function vehicleDetails(){return vehicleType()+" · plate "+plateNumber();}
 function meetingSpotText(){return pickup().landmark;}
 const values={
   destination:displayName, query:()=>trip.query, service:()=>trip.service,
+  address:()=>trip.place.address, entrance:()=>trip.place.entrance,
   addressAndEntrance:()=>trip.place.address+" · "+trip.place.entrance,
   destinationDetails:()=>displayName()+" · "+values.addressAndEntrance(),
   pickupName:()=>pickup().name, landmark:()=>pickup().landmark,
@@ -303,7 +323,10 @@ const values={
   serviceAndPickup:()=>trip.service+" · "+pickup().name,
   privacy:()=>trip.shared?"Shared after a driver accepts":"Private",
   note:()=>trip.note.trim()||"No note", walkTarget,
-  obstruction:()=>trip.blockageMessage || campusWalk()?.obstruction || pickupRoute()?.report || "A sidewalk obstruction has been reported ahead.",
+  obstruction:()=>{
+    const message = trip.blockageMessage || campusWalk()?.obstruction || pickupRoute()?.report || "A sidewalk obstruction has been reported ahead.";
+    return trip.blockageReached ? "Stop here. " + message : message;
+  },
   cue:()=>{
     const step = walkStep();
     if (step.arrival) return step.now + " " + step.next;
@@ -354,7 +377,7 @@ function playBlockedAlert(){
 function alertBlocked(reached = false){
   if(blockedAlertPending)return;
   blockedAlertPending=true;
-  trip.pauseReason="blocked";
+  trip.pauseReason = reached ? "blocked" : "advance-report";
   trip.blockageReached = reached;
   trip.blockageNotice = "warning";
   remember();
@@ -426,7 +449,7 @@ function notifyTransition(screen,freqs,useBoundary=false){
   setTimeout(()=>useBoundary?boundary(screen):go(screen),delay);
 }
 function finishJourney(){
-  const finish = current === "riding" ? "drop" : trip.walking;
+  const finish = current === "matched" ? "drop" : trip.walking;
   const summary = {...newTrip(), place:trip.place, service:trip.service, finish, vibrate:true};
   for (const button of document.querySelectorAll(".phone button, .demo-events button")) {
     button.disabled = true;
@@ -493,7 +516,7 @@ function addScreenPicker(toolbar){
     transport:"Choose transport", pickup:"Choose pickup", sharing:"Driver note",
     review:"Review ride", pending:"Finding a driver", walking:"Walking directions",
     arrived:"Pickup status", call:"Pickup call",
-    matched:"Pickup confirmed", riding:"Ride in progress",
+    matched:"Ride status",
     done:"Trip complete", report:"Report obstacle"
   };
   const picker=document.createElement("select");

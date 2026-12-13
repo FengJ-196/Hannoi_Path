@@ -76,7 +76,7 @@
   font: 100%/1.42 "Be Vietnam Pro", system-ui, sans-serif;
 }
 
-:root[data-theme="dark"] {
+.phone[data-theme="dark"] {
   color-scheme: dark;
   --ink: white;
   --paper: #101f3d;
@@ -87,7 +87,6 @@
   --rule: #6c83a9;
   --blue: #a6d1ff;
   --danger: #ffb5af;
-  --workspace: #050c1d;
   --lake: url("lake.svg#night");
 }
 
@@ -138,6 +137,7 @@ button:active:not(:disabled) { filter: brightness(.93); }
   width: 100%;
   min-height: min(844px, 100svh - var(--demo-bar-height, 64px) - 48px);
   padding: 0 var(--pad) 22px;
+  color: var(--ink);
   background: var(--paper);
   border-radius: 32px;
   box-shadow: 0 0 0 6px var(--night), 0 16px 46px #142e5118;
@@ -194,22 +194,17 @@ button:active:not(:disabled) { filter: brightness(.93); }
 }
 .campus-map a { color: inherit; }
 @media (min-width: 800px) {
-  .shell:has(> .campus-panel) {
+  /* Reserve the presenter column even when the current screen has no controls. */
+  :root { scrollbar-gutter: stable; }
+  .shell {
     display: grid;
     grid-template-columns: 390px minmax(0, 1fr);
     max-width: 1040px;
     gap: 28px;
     align-items: start;
   }
-  .campus-panel { margin-top: 0; }
-  .shell:has(> .demo-events:not([hidden])) {
-    display: grid;
-    max-width: 760px;
-    grid-template-columns: 390px 1fr;
-    gap: 24px;
-    align-items: start;
-  }
-  .demo-events { margin-top: 0; }
+  .shell > .phone { grid-area: 1 / 1; }
+  .shell > :is(.campus-panel, .demo-events) { grid-column: 2; margin-top: 0; }
 }
 
 
@@ -614,8 +609,7 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 #direction-icon svg { display: block; width: 92px; height: 92px; stroke-width: 2.6; color: var(--sun); }
 #direction-label { font-weight: 800; font-size: 2.4375rem; line-height: 1.15; letter-spacing: -.04em; }
 #route-preview { display: block; width: 100%; height: auto; border-radius: 20px 20px 0 0; }
-[data-theme=dark] #route-preview,
-[data-theme=dark] .campus-map canvas {
+[data-theme=dark] #route-preview {
   filter: brightness(.92) invert(1) grayscale(1) sepia(1) hue-rotate(172deg) saturate(2.8) brightness(1.5);
 }
 #guidance #actions { padding-top: 16px; }
@@ -696,19 +690,38 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 
 /* Ride progress and trip completion */
 .finish-location { display: grid; gap: 4px; text-align: center; margin: 4px 0 14px; color: var(--muted); }
-.finish-location strong, .ride-destination strong { font-size: 1.5rem; color: var(--ink); line-height: 1.25; }
-.ride-destination { display: grid; gap: 4px; }
-.ride-overview { border-radius: 14px; overflow: hidden; background: var(--night); }
-.ride-overview svg { width: 100%; display: block; }
-#ride-estimate { padding: 13px; color: white; text-align: center; font-weight: 700; }
-[data-theme=dark] .ride-overview rect { fill: #1d3353; }
-[data-theme=dark] .ride-overview .park { fill: #225155; }
-[data-theme=dark] .ride-overview .water { stroke: #185b85; }
-[data-theme=dark] .ride-overview g { stroke: #486482; }
-[data-theme=dark] .ride-overview text { fill: white; }
-[data-theme=dark] #route-line { stroke: var(--sun); }
-[data-theme=dark] #ride-marker { fill: var(--sun); stroke: var(--night); }
-[data-theme=dark] .ride-overview circle:first-of-type { fill: #48cf9b; }
+.finish-location strong { font-size: 1.5rem; color: var(--ink); line-height: 1.25; }
+[data-screen=matched] .phone { gap: 14px; }
+[data-screen=matched] .place-card { gap: 3px; padding: 14px; text-wrap: balance; }
+[data-screen=matched] #actions { padding-top: 6px; }
+#ride-entrance { font-weight: 700; color: var(--blue); }
+.ride-heading { text-align: center; }
+.ride-heading .status-icon { margin: 6px auto 16px; }
+#ride-icon.in-transit { background: var(--sun); box-shadow: none; }
+#ride-icon.in-transit svg { stroke: var(--night); transform: rotate(35deg); }
+#ride-message { margin: 8px 0 0; color: var(--muted); font-weight: 600; text-wrap: balance; }
+@media (max-height: 900px) {
+  body:not([data-stage=dropped]) .ride-heading {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 8px 12px;
+    text-align: left;
+  }
+  body:not([data-stage=dropped]) .ride-heading .status-icon { width: 50px; height: 50px; margin: 0; }
+  body:not([data-stage=dropped]) .phone .ride-heading h1 { font-size: 2rem; margin: 0; }
+  #ride-message { grid-column: 1 / -1; margin: 0; }
+}
+#ride-status svg {
+  width: 26px;
+  height: 26px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 .ride-details summary {
   display: flex;
   align-items: center;
