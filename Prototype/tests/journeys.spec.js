@@ -127,7 +127,7 @@ test('Desktop keeps the phone aligned with or without a presenter panel', async 
   await expect(page.locator('.campus-panel, .demo-events')).toHaveCount(0);
   expect(await position()).toEqual(start);
   await page.getByRole('combobox', {name:'Jump to demo screen'}).selectOption('matched');
-  await expect(page.locator('#driver-start')).toBeVisible();
+  await expect(page.locator('#reach-dropoff')).toBeVisible();
   expect(await position()).toEqual(start);
   expect((await page.locator('.demo-events').boundingBox()).x).toBeGreaterThan(start.x + start.width);
 });
@@ -361,23 +361,18 @@ test('@ride Keep going to Cổng Parabol and reroute at the reported motorbikes'
   await advance(page, 'street side of Cổng Parabol');
   await page.locator('#arrive-button').click();
   await expect(page.locator('#title')).toHaveText('Waiting for driver');
-  await page.locator('#simulate-arrival').click();
-  await page.locator('#verify-driver').click();
-  await page.locator('#driver-match').click();
-  await expect(page.locator('#title')).toHaveText('Pickup confirmed');
-  await page.locator('#driver-start').click();
+  await page.locator('#driver-confirm').click();
+  await expect(page.locator('#title')).toHaveText('Is this your driver?');
+  await page.locator('#confirm-car').click();
+  await expect(page.locator('#title')).toHaveText('On the way');
   await expect(page.locator('#ride-message')).toContainText('6 minutes');
   await page.locator('#reach-dropoff').click();
   await expect(page.locator('#title')).toHaveText('Drop-off reached');
   await page.reload();
   await expect(page.locator('#actions').getByRole('button')).toHaveText(['Finish trip']);
   await page.locator('#finish-trip').click();
-  await expect(page.locator('#title')).toHaveText('Ride complete');
-  await expect(page.locator('#finish-landmark')).toContainText('87 Láng Hạ');
-  await expect(page.locator('#finish-place')).toHaveText(cinema);
-  await page.locator('.ride-details summary').click();
-  await expect(page.locator('.ride-details')).toContainText('30A 245 18');
-  await restart(page);
+  await expect(page.locator('#title')).toContainText('Where to?');
+  await expect(page.locator('#destination-query')).toHaveValue('');
 });
 
 test('@walk Cancel clears a typed draft and preserves the original route and warning', async ({ page }) => {
@@ -433,148 +428,79 @@ test('@walk Direct cinema walk shows both maps and starts at D9', async ({ page 
   await expect(page.locator('#direction-label')).toContainText('Turn right');
 });
 
-test('@ride TalkBack announces both driver events and offers only Finish trip at drop-off', async ({ page }) => {
+test('@ride TalkBack announces drop-off with vibration and Finish trip returns to search', async ({ page }) => {
   const picker = page.getByRole('combobox', {name:'Jump to demo screen'});
   await expect(picker.locator('option')).not.toContainText([/Screen 16 /]);
   await picker.selectOption({label: 'Screen 15 · Ride status'});
-  await expect(page.locator('#title')).toHaveText('Pickup confirmed');
+  await expect(page.locator('#title')).toHaveText('On the way');
   await expect(page.locator('.place-card')).toContainText('87 Láng Hạ');
   await expect(page.locator('#ride-entrance')).toHaveText('Main entrance');
+  await expect(page.locator('.ride-details')).toHaveCount(0);
   await page.getByRole('switch', {name:'TalkBack simulation'}).click();
   const readout = page.locator('.demo-mode__readout');
-  await expect(readout).toContainText('Both checks matched');
-  await page.locator('#driver-start').click();
-  await expect(readout).toContainText('On the way');
+  await expect(readout).toContainText('About 7 minutes remaining');
   await expect(page.locator('#ride-status')).toBeVisible();
   await page.locator('#reach-dropoff').click();
   await expect(readout).toContainText(/Drop-off reached.*Finish your trip.*87 Láng Hạ/);
-  await expect(page.locator('.ride-details')).toBeHidden();
+  await expect(page.locator('.vibration-cue')).toBeVisible();
   await expect(page.locator('#actions').getByRole('button')).toHaveText(['Finish trip']);
   await page.keyboard.press('ArrowRight');
   await expect(readout).toContainText('Main entrance');
   await page.keyboard.press('ArrowRight');
   await expect(readout).toContainText('Finish trip');
   await page.keyboard.press('Enter');
-  await expect(page.locator('#title')).toHaveText('Ride complete');
-  await expect(readout).toContainText('Ride complete');
+  await expect(page.locator('#destination-query')).toBeVisible();
+  await expect(readout).toContainText('Where to?');
 });
 
-test('@ride Rejecting a vehicle clears verification and preserves the booked driver until cancellation', async ({page}) => {
+test('@ride The driver confirms the rider aboard before the rider answers the driver check', async ({page}) => {
   await page.getByRole('combobox', {name:'Jump to demo screen'}).selectOption('arrived');
-  await expect(page.locator('#wrong-vehicle')).toBeHidden();
-  await page.locator('#simulate-arrival').click();
-  await page.getByRole('button',{name:'Name and plate match'}).click();
-  await expect(page.locator('#driver-match')).toBeVisible();
-  await page.getByRole('button',{name:'Wrong vehicle'}).click();
-  const dialog=page.getByRole('alertdialog');
-  await expect(dialog).toHaveAccessibleName('Vehicle rejected');
-  await expect(dialog).toHaveAccessibleDescription(/booking is still active/);
-  await expect(page.locator('#driver-match')).toBeHidden();
-  await page.locator('#rebook').click();
-  await expect(dialog).toHaveAccessibleName('Cancel this ride?');
-  await page.keyboard.press('Escape');
-  await expect(dialog).toHaveAccessibleName('Vehicle rejected');
-  await page.locator('#retry-check').click();
-  await expect(page.locator('#verify-driver')).toBeVisible();
-  await expect(page.locator('#driver-match')).toBeHidden();
-  await page.locator('#wrong-vehicle').click();
-  await page.locator('#call-booked').click();
-  await expect(page.locator('#connection')).toHaveText('Connected');
-  await page.locator('#end-call').click();
-  await expect(page.locator('#title')).toHaveText('Driver coming to you');
-  await expect(page.locator('.plate-badge')).toHaveText('30A 245 18');
-  await page.locator('#cancel-ride').click();
-  await page.locator('#keep-ride').click();
-  await expect(page.locator('#title')).toHaveText('Driver coming to you');
-  await page.locator('#cancel-ride').click();
-  await page.locator('#confirm-cancel').click();
-  await expect(page.locator('#destination-query')).toHaveValue('');
-});
-
-test('@ride TalkBack keeps rejection choices separate from cancellation and announces each step', async ({page}) => {
-  await page.getByRole('combobox', {name:'Jump to demo screen'}).selectOption('arrived');
-  await page.locator('#simulate-arrival').click();
-  await page.getByRole('switch',{name:'TalkBack simulation'}).click();
-  const readout=page.locator('.demo-mode__readout');
-  await page.locator('#wrong-vehicle').focus();
-  await page.keyboard.press('Enter');
-  await expect(readout).toContainText('Your booking is still active');
-  for(let i=0;i<3;i++)await page.keyboard.press('ArrowRight');
-  await expect(readout).toContainText('Cancel and rebook');
-  await page.keyboard.press('Enter');
-  await expect(readout).toContainText('Cancel this ride?');
-  await page.keyboard.press('ArrowRight');
-  await expect(readout).toContainText('Keep current booking');
-  await page.keyboard.press('ArrowRight');
-  await page.keyboard.press('Enter');
-  await expect(readout).toContainText('Previous ride cancelled');
-  await expect(page.locator('#book')).toBeEnabled();
-});
-
-test('@ride Cancel and rebook opens a private, editable review and requires a fresh driver check', async ({page}) => {
-  await search(page,'cinema',cinema,'Motorbike taxi');
-  await page.locator('[data-pickup-index="0"]').click();
-  await page.locator('#sharing').click();
-  await page.locator('#note').fill('Please call at the gate.');
-  await page.locator('#continue').click();
-  await page.locator('#book').click();
-  await page.locator('#sim-accept').click();
-  await page.locator('[data-walk="pickup"]').click();
-  for(let i=0;i<3;i++)await page.locator('#sim-advance').click();
-  await page.locator('#arrive-button').click();
-  await page.locator('#simulate-arrival').click();
-  await expect(page.locator('#driver-disclosure')).toBeVisible();
-  await page.locator('#wrong-vehicle').click();
-  await page.locator('#rebook').click();
-  await page.locator('#keep-booking').click();
-  await expect(page.locator('#reject-title')).toHaveText('Vehicle rejected');
-  await page.locator('#rebook').click();
-  await page.locator('#confirm-rebook').click();
-  await expect(page.locator('#title')).toHaveText('Review ride');
-  await expect(page.locator('#rebook-notice')).toContainText('Previous ride cancelled');
-  for(const text of [cinema,gate,'Motorbike taxi','Private','Please call at the gate.']){
-    await expect(page.locator('#cards')).toContainText(text);
-  }
-  await page.locator('[data-edit="sharing"]').last().click();
-  await expect(page.locator('#sharing')).toHaveAttribute('aria-checked','false');
-  await page.locator('#note').fill('Meet at the sign.');
-  await page.locator('#continue').click();
-  await page.locator('#book').click();
-  await expect(page.locator('#title')).toHaveText('Finding a driver');
-  await page.locator('#sim-accept').click();
-  await page.getByRole('button',{name:'View pickup status'}).click();
   await expect(page.locator('#title')).toHaveText('Waiting for driver');
-  await expect(page.locator('#verify-driver')).toBeHidden();
-  await expect(page.locator('#driver-disclosure')).toBeHidden();
-  await expect(page.locator('.driver-meta')).toContainText('Meet at the sign.');
-  await expect(page.locator('.plate-badge')).not.toHaveText('29-B1 123.45');
-  await page.locator('#simulate-arrival').click();
-  await page.locator('#verify-driver').click();
-  await expect(page.locator('#title')).toHaveText('Waiting for driver confirmation');
-  await page.locator('#driver-match').click();
-  await expect(page.locator('#title')).toHaveText('Pickup confirmed');
+  await expect(page.locator('#confirm-car')).toHaveCount(0);
+  await expect(page.locator('#call-driver')).toBeVisible();
+  await expect(page.locator('.plate-badge')).toHaveText('30A 245 18');
+  await page.locator('#driver-confirm').click();
+  await expect(page.locator('#title')).toHaveText('Is this your driver?');
+  await expect(page.locator('#call-driver')).toHaveCount(0);
+  await expect(page.locator('.plate-badge')).toHaveText('30A 245 18');
+  await page.locator('#not-my-driver').click();
+  await expect(page.locator('#title')).toHaveText('Waiting for driver');
+  await expect(page.locator('#confirm-car')).toHaveCount(0);
+  await expect(page.locator('#driver-confirm')).toBeVisible();
+  await page.locator('#driver-confirm').click();
+  await expect(page.locator('#title')).toHaveText('Is this your driver?');
+  await page.locator('#confirm-car').click();
+  await expect(page.locator('#title')).toHaveText('On the way');
 });
 
-test('@ride Only a connected meeting call after arrival brings the driver to the rider', async ({page}) => {
+test('@ride Calling the driver returns to the waiting screen', async ({page}) => {
   await page.getByRole('combobox', {name:'Jump to demo screen'}).selectOption('arrived');
   await page.locator('#call-driver').click();
+  await expect(page.locator('#title')).toHaveText('Pickup call');
   await expect(page.locator('#on-way')).toBeVisible();
   await page.locator('#end-call').click();
   await expect(page.locator('#title')).toHaveText('Waiting for driver');
-  await page.locator('#simulate-arrival').click();
-  await page.locator('#driver-calls').click();
-  await page.locator('#decline').click();
-  await expect(page.locator('#title')).toHaveText('Driver has arrived');
-  await page.locator('#driver-calls').click();
-  await page.locator('#answer').click();
-  await expect(page.locator('#gate-dialogue')).toContainText('Driver comes to the rider');
-  await page.locator('#end-call').click();
-  await expect(page.locator('#title')).toHaveText('Driver coming to you');
-  await page.locator('#verify-driver').click();
-  await page.locator('#call-driver').click();
-  await expect(page.locator('#verify-dialogue')).toBeVisible();
-  await page.locator('#end-call').click();
-  await expect(page.locator('#title')).toHaveText('Waiting for driver confirmation');
+  await expect(page.locator('#confirm-car')).toHaveCount(0);
+});
+
+test('@ride TalkBack hears the driver confirmation before reaching the yes and no answer', async ({page}) => {
+  await page.getByRole('combobox', {name:'Jump to demo screen'}).selectOption('arrived');
+  await page.getByRole('switch',{name:'TalkBack simulation'}).click();
+  const readout=page.locator('.demo-mode__readout');
+  await page.locator('#title').focus();
+  await expect(readout).toContainText('Waiting for driver');
+  await page.locator('#driver-confirm').click();
+  await expect(readout).toContainText('Is this your driver?');
+  await page.keyboard.press('ArrowRight');
+  await expect(readout).toContainText('30A 245 18');
+  await page.keyboard.press('ArrowRight');
+  await expect(readout).toContainText('Yes, this is my driver');
+  await expect(readout).toContainText('Only confirm when the driver’s name and full plate match your booking');
+  await page.keyboard.press('ArrowRight');
+  await expect(readout).toContainText('No, that’s not my driver');
+  await page.keyboard.press('ArrowLeft');
+  await page.keyboard.press('Enter');
+  await expect(readout).toContainText('On the way');
 });
 
 test('@ride D9 to the National Cinema Center with pickup and driver verification', async ({ page }) => {
@@ -607,48 +533,30 @@ test('@ride D9 to the National Cinema Center with pickup and driver verification
     await advance(page, 'sidewalk edge');
     await page.getByRole('button', { name: 'Confirm pickup arrival' }).click();
     await expect(page.locator('#title')).toHaveText('Waiting for driver');
-    await expect(page.locator('#verify-driver')).toBeHidden();
-    await page.locator('#simulate-arrival').click();
-    await expect(page.locator('#title')).toHaveText('Driver has arrived');
+    await expect(page.locator('#confirm-car')).toHaveCount(0);
     await expect(page.locator('.plate-badge')).toHaveText('29-B1 123.45');
   });
 
-  await test.step('Find each other by phone, then verify both identities', async () => {
-    await page.locator('#call-driver').click();
-    await expect(page.locator('#connection')).toHaveText('Connected');
-    await expect(page.locator('#call-events input')).toHaveCount(0);
-    await expect(page.locator('#gate-dialogue')).toContainText('Driver comes to the rider');
-    await page.locator('#end-call').click();
-    await expect(page.locator('#title')).toHaveText('Driver coming to you');
-    await expect(page.locator('.driver-meta')).toContainText(gate);
-    await page.locator('#replay-driver').click();
+  await test.step('Wait for the driver to confirm, then close the rider check', async () => {
+    await page.locator('#driver-confirm').click();
+    await expect(page.locator('#title')).toHaveText('Is this your driver?');
     await expect(page.locator('.driver-name')).toContainText('Nguyen Van An');
-    await page.locator('#verify-driver').click();
-    await expect(page.locator('#title')).toHaveText('Waiting for driver confirmation');
     await expect(page.getByRole('button', { name: 'Start ride' })).toHaveCount(0);
-    await page.locator('#driver-match').click();
-    await expect(page.locator('#title')).toHaveText('Pickup confirmed');
-    await expect(page.locator('#title')).toHaveAccessibleDescription(/Both checks matched.*Waiting for your driver/);
-    await expect(page.locator('.phone')).not.toContainText('Start ride');
-    await expect(page.locator('.phone #driver-start')).toHaveCount(0);
-    await expect(page.locator('#reach-dropoff')).toBeDisabled();
+    await page.locator('#confirm-car').click();
+    await expect(page.locator('#title')).toHaveText('On the way');
+    await expect(page.locator('.phone')).not.toContainText('Driver starts ride');
+    await expect(page.locator('.phone .ride-details')).toHaveCount(0);
     await expect(page.locator('#finish-trip')).toBeHidden();
     await page.locator('#ride-status').click();
   });
 
-  await test.step('Follow driver events on 15 and finish directly at the drop-off', async () => {
+  await test.step('Follow the drop-off event and finish directly there', async () => {
     const statusURL = page.url();
-    await page.locator('.demo-events #driver-start').click();
-    await expect(page.locator('#title')).toHaveText('On the way');
-    await expect(page.locator('#title')).toBeFocused();
     await expect(page.locator('#ride-message')).toContainText('7 minutes');
     await expect(page).toHaveURL(statusURL);
     await page.reload();
     await expect(page.locator('#title')).toHaveText('On the way');
-    await expect(page.locator('#driver-start')).toBeDisabled();
     await expect(page.locator('#finish-trip')).toBeHidden();
-    await page.locator('.ride-details summary').click();
-    await expect(page.locator('.ride-details')).toContainText('29-B1 123.45');
     await page.locator('#reach-dropoff').click();
     await expect(page.locator('#title')).toHaveText('Drop-off reached');
     await expect(page.locator('.ride-details')).toBeHidden();
@@ -657,12 +565,7 @@ test('@ride D9 to the National Cinema Center with pickup and driver verification
     await expect(page.locator('#reach-dropoff')).toBeDisabled();
     await expect(page.locator('[data-walk="entrance"]')).toHaveCount(0);
     await page.locator('#finish-trip').click();
-    await expect(page.locator('#title')).toHaveText('Ride complete');
-    await expect(page.locator('#finish-place')).toHaveText(cinema);
-    await expect(page.locator('#finish-landmark')).toContainText('87 Láng Hạ');
-    await page.locator('.ride-details summary').click();
-    await expect(page.locator('.ride-details')).toContainText('29-B1 123.45');
-    await expect(page.locator('#actions button')).toHaveCount(1);
-    await restart(page);
+    await expect(page.locator('#title')).toContainText('Where to?');
+    await expect(page.locator('#destination-query')).toHaveValue('');
   });
 });

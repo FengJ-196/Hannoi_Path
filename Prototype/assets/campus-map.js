@@ -291,7 +291,7 @@
     const gate = selected?.name.split(" (")[0];
     const bypass = selected?.report && trip.detour;
     let path = bypass ? gateDetour : gates[gate];
-    const atPickup = ["arrived","call"].includes(current);
+    const atPickup = ["arrived","confirm","call"].includes(current);
     if (bypass && trip.detourStart) {
       path = gateDetour.slice(gateDetour.indexOf(courtyard));
       if (trip.detourApproach) {

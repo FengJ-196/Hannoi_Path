@@ -11,7 +11,8 @@ const routes = {
   pending: "07-request-pending.html",
   walking: "09-walking.html",
   arrived: "11-driver-arrived.html",
-  call: "11a-pickup-call.html",
+  confirm: "11a-driver-check.html",
+  call: "11b-pickup-call.html",
   matched: "15-pickup-confirmed.html",
   done: "18-trip-complete.html",
   report: "19-report-obstacle.html"
@@ -92,13 +93,14 @@ function newTrip() {
     pauseReason:"", walkStep:0, approaching:false,
     riderOK:false, driverOK:false,
     callFrom:"arrived", driverArrived:false,
-    meetingAgreed:false, incomingCall:false, passengerMismatch:false};
+    meetingAgreed:false, incomingCall:false};
 }
 function previewTrip(screen=current) {
   const sample = newTrip();
   if (screen !== "search") {
     Object.assign(sample,{place:places[0],query:places[0].name,service:"Taxi",pickup:0,walking:"pickup"});
     if (screen === "call")sample.driverArrived=true;
+    if (screen === "confirm") Object.assign(sample,{driverArrived:true,driverOK:true});
     if (screen === "matched") Object.assign(sample,{driverArrived:true,riderOK:true,driverOK:true});
   }
   return sample;
@@ -135,7 +137,7 @@ function navigate(screen, nextTrail, nextTrip=trip, nextEdit=reviewEdit) {
   try {sessionStorage.setItem(transferKey,JSON.stringify(handoff));}
   catch {el("status").textContent="Allow session storage to keep trip choices between pages.";return;}
   const url = new URL("screens/"+target,rootUrl).href;
-  if ((current === "done" && screen === "search") ||
+  if ((["done", "matched"].includes(current) && screen === "search") ||
       (current === "arrived" && (screen === "review" || screen === "search"))) location.replace(url);
   else location.assign(url);
 }
@@ -440,10 +442,15 @@ function vibrate(pattern, preview = true){
 function showVibration(){
   if(!feedbackPrefs.vibration) return;
   const phone=document.querySelector(".phone");
-  if(!phone||phone.querySelector(".vibration-cue"))return;
-  const tag=document.createElement("span");tag.className="vibration-cue";tag.setAttribute("aria-hidden","true");
-  tag.textContent="Phone vibrates";phone.append(tag);phone.classList.add("vibrating");
-  setTimeout(()=>{phone.classList.remove("vibrating");tag.remove();},1600);
+  if(!phone)return;
+  clearTimeout(phone.vibrationTimer);
+  let tag=phone.querySelector(".vibration-cue");
+  if(!tag){
+    tag=document.createElement("span");tag.className="vibration-cue";tag.setAttribute("aria-hidden","true");
+    tag.textContent="Phone vibrates";phone.append(tag);
+  }
+  phone.classList.add("vibrating");
+  phone.vibrationTimer=setTimeout(()=>{phone.classList.remove("vibrating");tag.remove();},1600);
 }
 function playEarcon(freqs,pattern=[160]){
   try{
@@ -495,7 +502,6 @@ function setupDriverArrival(onArrival){
 const sharedActions={
   finishJourney,
   restart:()=>navigate("search",[],newTrip(),null),
-  call:()=>{trip.callFrom=current;trip.incomingCall=false;notifyTransition("call",[440,554]);},
   report:()=>go("report"),
   returnToWalk:returnToGuidance
 };
@@ -536,7 +542,7 @@ function addScreenPicker(toolbar){
     search:"Search", destination:"Confirm destination",
     transport:"Choose transport", pickup:"Choose pickup", sharing:"Driver note",
     review:"Review ride", pending:"Finding a driver", walking:"Walking directions",
-    arrived:"Pickup status", call:"Pickup call",
+    arrived:"Pickup status", confirm:"Driver check", call:"Pickup call",
     matched:"Ride status",
     done:"Trip complete", report:"Report obstacle"
   };
@@ -574,7 +580,7 @@ remember();
 if (current !== "done") el("title").focus({preventScroll:true});
 
 // The map uses the selected journey's geometry, including off-campus walks.
-const campusScreens = ["search", "pickup", "review", "pending", "arrived", "call"];
+const campusScreens = ["search", "pickup", "review", "pending", "arrived", "confirm", "call"];
 const guidanceScreens = ["walking","report"];
 if (campusScreens.includes(current) ||
     (["destination", "transport"].includes(current) && trip.place?.demoWalk) ||

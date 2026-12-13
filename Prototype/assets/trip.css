@@ -382,7 +382,7 @@ button:active:not(:disabled) { filter: brightness(.93); }
 .field textarea:focus { outline: none; }
 input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 
-.origin svg, .transport-choice svg, .pickup-choice svg, .walk-controls svg, .report-location svg, .vehicle-tag svg, .call-contact svg, .call-actions svg, #end-call svg {
+.origin svg, .transport-choice svg, .pickup-choice svg, .walk-controls svg, .report-location svg, .vehicle-tag svg, .call-contact svg, .call-actions svg, #end-call svg, #call-driver svg {
   width: 24px;
   height: 24px;
   fill: none;
