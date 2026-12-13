@@ -14,11 +14,14 @@
     <div class="top" id="top"></div>
     <h1 id="title" tabindex="-1">For the driver</h1>
     <div id="cards">
-      <fieldset class="choice-group">
-        <legend>Vision status</legend>
-        <label class="choice"><input type="radio" name="vision" value="private"><span>Keep my vision status private</span></label>
-        <label class="choice"><input type="radio" name="vision" value="share"><span>Share it after a driver accepts</span></label>
-      </fieldset>
+      <button type="button" class="sharing-control" id="sharing" role="switch" aria-checked="false"
+              aria-label="Share my vision status" aria-describedby="sharing-details">
+        <span>
+          <strong>Share my vision status</strong>
+          <small id="sharing-details">Only with the driver who accepts this ride.</small>
+        </span>
+        <span class="switch-track" aria-hidden="true"></span>
+      </button>
       <label class="field note-field"><span>Note for the driver (optional)</span><textarea id="note" data-field="note" maxlength="240" rows="3"></textarea></label>
     </div>
     <div id="actions">
@@ -29,14 +32,12 @@
 <div id="status" class="sr" role="status"></div>
 <script src="../assets/trip.js"></script>
 <script>
-// A switch means "takes effect now" (settings). Here the choice is applied with Continue,
-// so it is a form: two radio buttons whose labels say everything ("radio button, 1 of 2, checked").
-// H4: private is the default. X2: every booking already asks the driver to call on arrival and stop at the pickup,
-// so the driver gets what he needs without the rider disclosing anything. Sharing only happens after acceptance.
-for(const r of document.querySelectorAll('[name="vision"]')){
-  r.checked=(r.value==="share")===trip.shared;
-  r.onchange=()=>{trip.shared=r.value==="share";remember();};
-}
+const sharing = el("sharing");
+sharing.setAttribute("aria-checked", String(trip.shared));
+sharing.onclick = () => {
+  trip.shared = !trip.shared;
+  sharing.setAttribute("aria-checked", String(trip.shared));
+};
 if(reviewEdit)el("continue").textContent="Save";
 el("continue").onclick=()=>completeSetting("review");
 </script>

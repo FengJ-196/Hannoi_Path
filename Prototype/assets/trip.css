@@ -556,22 +556,6 @@ body[data-screen="transport"] #actions {
 
 /* Flow 4 — ride review, privacy and booking recovery (screens 05–07) */
 
-/* 05: a form step. Large radio rows (52 px+) and a plain optional text box. */
-.choice-group { border: 0; margin: 0; padding: 0; display: grid; gap: 10px; }
-.choice-group legend { font-size: 15px; color: #44473f; margin-bottom: 8px; padding: 0; }
-.choice {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  min-height: 60px;
-  padding: 12px 14px;
-  border: 1.5px solid #66685e;
-  border-radius: 12px;
-  font-weight: bold;
-  cursor: pointer;
-}
-.choice input { width: 26px; height: 26px; margin: 0; accent-color: #18181b; flex: none; }
-.choice:has(input:checked) { border: 3px solid #18181b; background: #f3f3ed; }
 .note-field { margin-top: 10px; }
 .note-field textarea { min-height: 84px; }
 
