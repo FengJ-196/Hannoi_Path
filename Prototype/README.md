@@ -1,5 +1,7 @@
 # HanoiPath frontend
 
+Open [HanoiPath](index.html) and use **Light** or **Dark** in the demo toolbar above the phone. The prototype follows your device appearance until you choose a theme. It remembers your choice across screens and reloads when browser storage is available.
+
 ## Run the journey tests
 
 The [Playwright tests](tests/journeys.spec.js) start at D9 and operate the rider interface and presenter controls in a 390 × 844 browser viewport. They use local prototype files. No server, real calls or GPS are needed.
@@ -25,7 +27,7 @@ For macOS or Linux, use `npm` and `npx` without the `.cmd` suffix and run `npx p
 
 Pick the screen number from the demo and open the matching file below. Each file contains the screen heading, visible controls, and any screen-specific JavaScript. For example, change the button wording and layout for pickup selection in `screens/04-pickup.html`. Use its local script to change what happens after refreshing the options.
 
-Open a screen directly to review it with sample trip data. To test real selections and editing from Review ride, start at `index.html` and follow the trip. On Screen 07, use the external driver acceptance button to open the Ride booked pop-up, or simulate five minutes without a driver to open Request time out and test Keep searching.
+Open a screen directly to review it with sample trip data. To test real selections and editing from Review ride, start at `index.html` and follow the trip. On Screen 07, driver acceptance changes the page to **Ride booked** with **Start walking guidance**. Simulate five minutes without a driver to open Request time out and test Keep searching.
 
 | Screen | Editable HTML |
 |---|---|
@@ -37,7 +39,7 @@ Open a screen directly to review it with sample trip data. To test real selectio
 | 06 | [Review ride](screens/06-review-ride.html) |
 | 07 | [Finding a driver](screens/07-request-pending.html) |
 | 07a | Request time out: pop-up on [Screen 07](screens/07-request-pending.html) |
-| 08 | Ride booked: pop-up on [Screen 07](screens/07-request-pending.html) |
+| 08 | Ride booked state on [Screen 07](screens/07-request-pending.html) |
 | 09 | [Walking directions and arrival confirmation](screens/09-walking.html) |
 | 09a | Blockage notification on [Walking directions](screens/09-walking.html) |
 | 11 | [Waiting for driver / Driver has arrived](screens/11-driver-arrived.html) |

@@ -10,7 +10,6 @@
 <body data-screen="pickup">
 <div class="shell">
   <main class="phone" aria-label="HanoiPath rider prototype">
-    <div class="statusbar" aria-hidden="true"><span>9:41</span><span>4G</span></div>
     <div class="top" id="top"></div>
     <h1 id="title" tabindex="-1">Choose a pickup point</h1>
     <div id="cards">
@@ -18,9 +17,14 @@
       <template id="pickup-row">
         <button class="option pickup-choice">
           <strong class="pickup-name"></strong>
-          <span class="walk-distance"></span>
+          <span class="walk-distance">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="14" cy="4" r="1.6"/><path d="m5 13 2-4 5-1 4 4 4 1m-8-5-2 6 5 3 2 5M10 14l-2 5-4 2"/></svg>
+          </span>
           <span class="meeting-side"></span>
-          <span class="sidewalk-status"></span>
+          <span class="sidewalk-status">
+            <svg class="unknown" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 5 2.2q-2 1.2-2 2.6m0 3v.1"/></svg>
+            <svg class="warning" aria-hidden="true" viewBox="0 0 24 24"><path d="M10.3 4a2 2 0 0 1 3.4 0l8 14a2 2 0 0 1-1.7 3H4a2 2 0 0 1-1.7-3zM12 10v4m0 3v.1"/></svg>
+          </span>
         </button>
       </template>
     </div>
@@ -44,10 +48,10 @@ async function showChoices() {
     if (trip.pickup === i) b.setAttribute("aria-current","true");
     b.querySelector(".pickup-name").textContent = gate;
     b.querySelector(".meeting-side").textContent = side;
-    b.querySelector(".walk-distance").textContent = p.metres + " m";
+    b.querySelector(".walk-distance").append(p.metres + " m");
     const flag = b.querySelector(".sidewalk-status");
     if (p.report) flag.className = "pickup-obstruction";
-    flag.textContent = condition;
+    flag.append(condition);
     b.onclick=()=>{trip.pickup=i;completeSetting("sharing");};
     group.append(b);
   }

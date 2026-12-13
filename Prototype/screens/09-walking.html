@@ -11,10 +11,8 @@
 <div class="shell">
   <main class="phone" aria-label="HanoiPath rider prototype">
     <div class="page" id="guidance">
-    <div class="statusbar" aria-hidden="true"><span>9:41</span><span>4G</span></div>
     <div class="top" id="top"></div>
     <h1 id="title" tabindex="-1" aria-describedby="walk-now">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22S4 14 4 9a8 8 0 1 1 16 0c0 5-8 13-8 13Z"/><circle cx="12" cy="9" r="3"/></svg>
       <span class="destination-label">Destination</span>
       <span id="walk-target"></span>
     </h1>
@@ -52,12 +50,13 @@
     </div>
     <div class="popup-backdrop" id="blockage" hidden>
       <section class="popup blockage-sheet" role="alertdialog" aria-modal="true" aria-labelledby="warning-title" aria-describedby="warning-text route-option">
-        <svg class="warning-icon" viewBox="0 0 48 48" aria-hidden="true">
-          <path d="M20 6Q24 0 28 6L46 38Q48 44 42 44H6Q0 44 2 38Z" fill="#ffd23f"/>
-          <path d="M24 16v12" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
-          <circle cx="24" cy="36" r="2.5" fill="currentColor"/>
-        </svg>
-        <h1 id="warning-title" tabindex="-1" aria-describedby="warning-text route-option"></h1>
+        <header class="warning-heading">
+          <svg viewBox="0 0 80 80" aria-hidden="true">
+            <path class="stop-icon" d="M25 5H55L75 25V55L55 75H25L5 55V25ZM40 22V44M40 57v1"/>
+            <path class="received-icon" d="M40 5a35 35 0 1 0 0 70a35 35 0 1 0 0-70M23 40l12 12 22-24"/>
+          </svg>
+          <h1 id="warning-title" tabindex="-1" aria-describedby="warning-text route-option"></h1>
+        </header>
         <p id="warning-text"></p>
         <p id="route-option"></p>
         <button class="action primary" id="take-detour" aria-describedby="route-details">Use alternative path</button>
@@ -204,7 +203,6 @@ function useAlternative(){
 el("alternative-path").onclick = useAlternative;
 el("end-navigation").onclick = () => {
   if (trip.walking === "pickup" && trip.status === "booked") {
-    trip.dismissed = true;
     boundary("pending");
   } else {
     sharedActions.restart();
@@ -215,6 +213,7 @@ let warningTimer;
 function showWarning(){
   refreshWalk();
   const reported = trip.blockageNotice === "reported";
+  warning.classList.toggle("reported", reported);
   const available = Boolean(alternativeDescription());
   el("warning-title").textContent = reported ? "Report received" : "Sidewalk blocked ahead";
   el("warning-text").textContent = reported ? "Guidance paused at " + reportLocation() + "." : values.obstruction();

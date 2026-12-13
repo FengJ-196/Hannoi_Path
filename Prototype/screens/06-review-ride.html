@@ -10,7 +10,6 @@
 <body data-screen="review">
 <div class="shell">
   <main class="phone" aria-label="HanoiPath rider prototype">
-    <div class="statusbar" aria-hidden="true"><span>9:41</span><span>4G</span></div>
     <div class="top" id="top"></div>
     <h1 id="title" tabindex="-1">Review ride</h1>
     <div id="cards">
@@ -62,7 +61,7 @@ el("book").onclick=()=>{
   for(const b of document.querySelectorAll(".phone button"))b.disabled=true;
   el("book").textContent="Sending…";
   playCue("sent");
-  trip.sentAt=Date.now();trip.status="";trip.dismissed=false;trip.driverArrived=false;
+  trip.sentAt=Date.now();trip.status="";trip.driverArrived=false;
   setTimeout(()=>boundary("pending"),400);
 };
 </script>

@@ -10,19 +10,21 @@
 <body data-screen="transport">
 <div class="shell">
   <main class="phone" aria-label="HanoiPath rider prototype">
-    <div class="statusbar" aria-hidden="true"><span>9:41</span><span>4G</span></div>
     <div class="top" id="top"></div>
     <h1 id="title" tabindex="-1">Choose how to go</h1>
     <div id="cards"></div>
     <div id="actions">
       <button class="action transport-choice" data-service="Walk">
-        <img src="../assets/glyph-walk.png" alt=""><span>Walk</span>
+        <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="14" cy="4" r="1.6"/><path d="m5 13 2-4 5-1 4 4 4 1m-8-5-2 6 5 3 2 5M10 14l-2 5-4 2"/></svg>
+        Walk
       </button>
       <button class="action transport-choice" data-service="Motorbike taxi">
-        <img src="../assets/glyph-motorbike.png" alt=""><span>Motorbike taxi</span>
+        <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="5" cy="16" r="3.5"/><circle cx="19" cy="16" r="3.5"/><path d="M5 16l4-7h7m-5 7 5-7m-11 7h6L8 9H4m15 7-4-11h-3"/></svg>
+        Motorbike taxi
       </button>
       <button class="action transport-choice" data-service="Taxi">
-        <img src="../assets/glyph-taxi.png" alt=""><span>Taxi</span>
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10l2-6h14l2 6M3 10h18v9H3zM6 14h2m8 0h2M5 19v2m14-2v2"/></svg>
+        Taxi
       </button>
       <template id="walk-warning">
         <p class="wf hint">Walking to the destination will close this ride draft.</p>

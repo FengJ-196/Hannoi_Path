@@ -10,7 +10,6 @@
 <body data-screen="pending">
 <div class="shell">
   <main class="phone" aria-label="HanoiPath rider prototype">
-    <div class="statusbar" aria-hidden="true"><span>9:41</span><span>4G</span></div>
     <div class="page" id="page">
       <div class="top" id="top"></div>
       <div class="status-icon status-pending" id="state-icon" aria-hidden="true"></div>
@@ -30,17 +29,6 @@
     <button class="action soft" id="sim-none">No driver after 5 minutes</button>
   </aside>
 </div>
-<template id="popup-booked">
-  <div class="popup-backdrop">
-    <section class="popup" role="alertdialog" aria-modal="true" aria-labelledby="popup-title" aria-describedby="popup-line">
-      <div class="status-icon status-ok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4.5 12.5l5 5 10-11"/></svg></div>
-      <h1 id="popup-title" tabindex="-1" aria-describedby="popup-line">Ride booked</h1>
-      <p class="status-line" id="popup-line" aria-hidden="true">Meet at <span data-text="pickupName"></span> · <span class="metres"></span> m walk. The driver will call you.</p>
-      <button class="action primary" data-walk="pickup">Start walking guidance</button>
-      <button class="action soft" data-close>Close</button>
-    </section>
-  </div>
-</template>
 <template id="popup-none">
   <div class="popup-backdrop">
     <section class="popup" role="alertdialog" aria-modal="true" aria-labelledby="popup-title" aria-describedby="popup-line">
@@ -57,21 +45,21 @@
 <script src="../assets/trip.js"></script>
 <script>
 el("walk-m").textContent=pickup().metres;
+if (trip.service === "Motorbike taxi") {
+  document.querySelector(".vehicle-tag svg").innerHTML = '<circle cx="5" cy="16" r="3.5"/><circle cx="19" cy="16" r="3.5"/><path d="M5 16l4-7h7m-5 7 5-7m-11 7h6L8 9H4m15 7-4-11h-3"/>';
+}
 function labelPlace(){const c=el("place-card");c.setAttribute("aria-label",c.querySelector(".place-label").textContent+": "+pickup().name+", "+pickup().metres+" m walk");}
 labelPlace();
 el("cancel-request").onclick=()=>{playCue("close");setTimeout(()=>boundary("review"),300);};
 
-// Results arrive as a pop-up (Android dialog pattern): the alert sound comes first, then focus moves to its title.
-// It never closes by itself (a timed message can be cut off while TalkBack is reading it).
-// Leaving is the usual way: a Close / Keep searching button, or Android Back (Escape in the demo).
+// Only a timeout needs a decision from the rider.
 const page=el("page"),demo=[...document.querySelectorAll(".demo-events button")];
 let popup=null;
-function openPopup(kind,withSound){
-  popup=el(kind==="booked"?"popup-booked":"popup-none").content.firstElementChild.cloneNode(true);
+function showTimeout(withSound){
+  popup=el("popup-none").content.firstElementChild.cloneNode(true);
   for(const n of popup.querySelectorAll("[data-text]"))n.textContent=values[n.dataset.text]();
-  for(const n of popup.querySelectorAll(".metres"))n.textContent=pickup().metres;
-  for(const b of popup.querySelectorAll("[data-close]"))b.onclick=closePopup;
-  popup.querySelector("#change")?.addEventListener("click",()=>{trip.status="";boundary("review");});
+  popup.querySelector("[data-close]").onclick=closePopup;
+  popup.querySelector("#change").onclick=()=>{trip.status="";boundary("review");};
   page.setAttribute("aria-hidden","true");page.inert=true;
   for(const b of demo)b.disabled=true;
   document.querySelector(".phone").prepend(popup);
@@ -79,22 +67,23 @@ function openPopup(kind,withSound){
   const focus = () => {
     if (popup === dialog) dialog.querySelector("h1").focus();
   };
-  if(withSound){playCue(kind==="booked"?"success":"failure");setTimeout(focus,650);}  // sound first, then speech
+  if(withSound){playCue("failure");setTimeout(focus,650);}
   else focus();
 }
-// Closing returns to this screen, which now shows the current state, and its heading is read again.
 function closePopup(){
   if(!popup)return;
   playCue("close");
   popup.remove();popup=null;
   page.removeAttribute("aria-hidden");page.inert=false;
-  if(trip.status==="booked")showBooked();
-  else{trip.status="";trip.sentAt=Date.now();for(const b of demo)b.disabled=false;}
+  trip.status="";
+  trip.sentAt=Date.now();
+  for(const b of demo)b.disabled=false;
   remember();
-  setTimeout(()=>{if (!popup) el("title").focus();},200);
+  setTimeout(()=>{if (!trip.status) el("title").focus();},200);
 }
-// After closing "Ride booked", the screen itself becomes the booked state, so the rider is never lost.
 function showBooked(){
+  for (const button of demo) button.disabled = true;
+  document.title = "Ride booked · HanoiPath";
   el("state-icon").className="status-icon status-ok";
   el("state-icon").innerHTML='<svg viewBox="0 0 24 24"><path d="M4.5 12.5l5 5 10-11"/></svg>';
   el("title").textContent="Ride booked";
@@ -102,14 +91,24 @@ function showBooked(){
   const go=document.createElement("button");go.className="action primary";go.dataset.walk="pickup";go.textContent="Start walking guidance";
   el("actions").replaceChildren(go);
   labelPlace();
-  trip.dismissed=true;
 }
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&popup){e.preventDefault();closePopup();}});
-el("sim-accept").onclick=()=>{trip.status="booked";remember();openPopup("booked",true);};
-el("sim-none").onclick=()=>{trip.status="none";remember();openPopup("none",true);};
+el("sim-accept").onclick = () => {
+  trip.status = "booked";
+  remember();
+  showBooked();
+  playCue("success");
+  // Announce the updated heading after the chime unless the rider has moved on.
+  setTimeout(() => {
+    if (document.activeElement !== document.body) return;
+    if (window.hanoiGestures?.enabled) notifyScreen();
+    else el("title").focus();
+  }, 650);
+};
+el("sim-none").onclick=()=>{trip.status="none";remember();showTimeout(true);};
 // Back from walking guidance, or a reload, shows the same state again without replaying the sound.
-if(trip.status==="booked"&&trip.dismissed){showBooked();for(const b of demo)b.disabled=true;}
-else if(trip.status)openPopup(trip.status,false);
+if (trip.status === "booked") showBooked();
+else if (trip.status === "none") showTimeout(false);
 </script>
 <script src="../talkback-demo.js"></script>
 </body>

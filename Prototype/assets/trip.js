@@ -379,7 +379,7 @@ function submitReport({location,description}){
 // so it never covers TalkBack or traffic for long (H2). Sounds only follow a tap, as browsers require.
 const cues={
   sent:   {tones:[[880,.07]],              vibrate:[40]},          // request sent
-  success:{tones:[[660,.15],[880,.2]],     vibrate:[120,80,120]},  // pop-up: ride booked (rising)
+  success:{tones:[[660,.15],[880,.2]],     vibrate:[120,80,120]},  // ride booked (rising)
   failure:{tones:[[392,.15],[262,.3]],     vibrate:[400]},         // pop-up: no driver available (falling, longer)
   close:  {tones:[[523,.05]],              vibrate:[]}             // pop-up closed / request cancelled
 };
@@ -395,10 +395,10 @@ function playCue(name){
 }
 // Flow 4 demo: the laptop cannot vibrate, so the phone frame shakes and says so.
 function showVibration(){
-  const phone=document.querySelector(".phone"),bar=document.querySelector(".statusbar");
-  if(!phone||!bar||bar.querySelector(".vibration-cue"))return;
+  const phone=document.querySelector(".phone");
+  if(!phone||phone.querySelector(".vibration-cue"))return;
   const tag=document.createElement("span");tag.className="vibration-cue";tag.setAttribute("aria-hidden","true");
-  tag.textContent="Phone vibrates";bar.insertBefore(tag,bar.lastElementChild);phone.classList.add("vibrating");
+  tag.textContent="Phone vibrates";phone.append(tag);phone.classList.add("vibrating");
   setTimeout(()=>{phone.classList.remove("vibrating");tag.remove();},1600);
 }
 function playEarcon(freqs,pattern=[160]){
@@ -470,13 +470,23 @@ for(const input of document.querySelectorAll("[data-field]")){
   input.value=trip[key]??"";
   input.addEventListener("input",()=>{trip[key]=input.value;});
 }
-function navButton(text,action){
-  const b=document.createElement("button");b.className="back";b.textContent=text;b.onclick=action;el("top").append(b);
+function navButton(text, action) {
+  const button = document.createElement("button");
+  button.className = "back";
+  button.textContent = text;
+  button.onclick = action;
+  el("top").append(button);
 }
-if(el("top")){
-  if(trail.length||reviewEdit)navButton("‹ Back",back);
-  if(reviewEdit&&trail.length)navButton("Cancel edit",()=>returnToReview(false));
-}
+// Calls return through End call or Decline so the meeting outcome is applied.
+if (current !== "call" && (trail.length || reviewEdit)) navButton("Back", back);
+if (reviewEdit && trail.length) navButton("Cancel edit", () => returnToReview(false));
+el("top").insertAdjacentHTML("beforeend", `
+  <span class="wordmark" aria-hidden="true">
+    <svg viewBox="0 0 36 40" width="31" height="36">
+      <path fill="#ffd43b" d="M18 39S2 24 2 17a16 16 0 1 1 32 0c0 7-16 22-16 22"/>
+      <path fill="none" stroke="#0b1736" stroke-width="4" stroke-linecap="round" d="M11 23V10m14 13V10M11 19l14-6"/>
+    </svg>HanoiPath
+  </span>`);
 function addScreenPicker(toolbar){
   const labels={
     search:"Search", destination:"Confirm destination",

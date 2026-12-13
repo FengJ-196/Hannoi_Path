@@ -15,12 +15,34 @@ test.afterEach(async ({ page }) => {
   expect((await page.pageErrors()).map(error => error.message)).toEqual([]);
 });
 
+test('The external theme control overrides the system setting across screens', async ({ page }) => {
+  const toolbar = page.getByRole('region', { name: 'Demo controls' });
+  const dark = toolbar.getByRole('radio', { name: 'Dark' });
+  const light = toolbar.getByRole('radio', { name: 'Light' });
+  const phone = page.locator('.phone');
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect(dark).toBeChecked();
+  await expect(phone).toHaveCSS('background-color', 'rgb(16, 31, 61)');
+  await page.locator('#destination-query').fill('D8');
+  await light.check();
+  await expect(page.locator('#destination-query')).toHaveValue('D8');
+  await page.locator('#search').click();
+  await expect(page.locator('#result')).toBeVisible();
+  await expect(light).toBeChecked();
+  await expect(phone).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  await dark.check();
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.reload();
+  await expect(dark).toBeChecked();
+  await expect(phone).toHaveCSS('background-color', 'rgb(16, 31, 61)');
+});
+
 test('Demo destinations fill the search field without submitting', async ({ page }) => {
   const panel = page.getByRole('complementary', { name: 'Demo destinations' });
   await page.locator('#speak').click();
   for (const name of ['Rạp chiếu phim', 'D8']) {
     await panel.getByRole('button', { name, exact: true }).click();
-    await expect(page.locator('#speak-label')).toHaveText('Speak');
+    await expect(page.locator('#speak-label')).toHaveText('Voice search');
     await expect(page.locator('#destination-query')).toHaveValue(name);
     await expect(page.locator('#search')).toBeFocused();
   }
@@ -196,6 +218,14 @@ test('@ride D9 to the National Cinema Center with pickup and driver verification
     await expect(page.locator('#pickup-value')).toContainText(gate);
     await page.locator('#book').click();
     await page.locator('#sim-accept').click();
+    await expect(page.locator('#title')).toHaveText('Ride booked');
+    await expect(page.getByRole('alertdialog')).toHaveCount(0);
+    await expect(page.locator('#place-card')).toContainText(gate);
+    await expect(page.locator('#walk-m')).toHaveText('250');
+    await expect(page.locator('#title')).toBeFocused();
+    await page.reload();
+    await expect(page.locator('#title')).toHaveText('Ride booked');
+    await expect(page.getByRole('alertdialog')).toHaveCount(0);
     await page.locator('[data-walk="pickup"]').click();
   });
 

@@ -10,6 +10,10 @@
       <div class="demo-mode__row">
         <button type="button" class="demo-mode__switch" role="switch" aria-label="TalkBack simulation" aria-checked="false">TalkBack demo · Off</button>
         <button type="button" class="demo-mode__help" aria-expanded="false" aria-controls="gesture-guide">Gesture guide</button>
+        <div class="demo-theme" role="radiogroup" aria-label="Prototype theme">
+          <label><input type="radio" name="theme" value="light"><span>Light</span></label>
+          <label><input type="radio" name="theme" value="dark"><span>Dark</span></label>
+        </div>
       </div>
       <div class="demo-mode__guide" id="gesture-guide" hidden>
         <p>Inside the phone or pickup panel, touch and drag slowly to explore. Swipe quickly right for the next item or left for the previous one. Double-tap anywhere inside the panel to activate the highlighted item.</p>
@@ -24,6 +28,30 @@
       <p class="demo-mode__readout" hidden></p>
     </div>`;
   document.body.prepend(panel);
+  const themeControl = panel.querySelector(".demo-theme");
+  const systemTheme = matchMedia("(prefers-color-scheme: dark)");
+  const themeKey = "hanoipath-theme";
+  let preference;
+  function applyTheme() {
+    const theme = preference || (systemTheme.matches ? "dark" : "light");
+    document.documentElement.dataset.theme = theme;
+    themeControl.querySelector('input[value="' + theme + '"]').checked = true;
+  }
+  function restoreTheme() {
+    try {
+      const saved = localStorage.getItem(themeKey);
+      preference = saved === "light" || saved === "dark" ? saved : null;
+    } catch { /* Keep the in-page choice when browser storage is unavailable. */ }
+    applyTheme();
+  }
+  themeControl.addEventListener("change", event => {
+    preference = event.target.value;
+    try { localStorage.setItem(themeKey, preference); } catch {}
+    applyTheme();
+  });
+  restoreTheme();
+  window.addEventListener("pageshow", restoreTheme);
+  systemTheme.addEventListener("change", applyTheme);
   if (typeof addScreenPicker === "function") addScreenPicker(panel.querySelector(".demo-mode__row"));
   new ResizeObserver(() => {
     document.documentElement.style.setProperty("--demo-bar-height", panel.offsetHeight + "px");
