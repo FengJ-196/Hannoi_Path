@@ -11,91 +11,129 @@
 <div class="shell">
   <main class="phone" aria-label="HanoiPath rider prototype">
     <div class="statusbar" aria-hidden="true"><span>9:41</span><span>4G</span></div>
-    <div class="top" id="top"></div>
-    <div class="status-icon status-ok" aria-hidden="true">
-      <svg viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 3.1 5.2 2 2 0 0 1 5.1 3h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L9 11a16 16 0 0 0 4 4l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.9.6 2.9.7A2 2 0 0 1 22 16.9Z"/></svg>
-    </div>
-    <span class="speaker-pill" aria-hidden="true">Speaker on · <span data-text="driverName"></span></span>
     <h1 id="title" tabindex="-1" class="status-title" aria-describedby="call-sr">Pickup call</h1>
     <p class="sr" id="call-sr"></p>
-    <div id="cards">
-      <div class="wf box dialogue-card" id="gate-dialogue">
-        <p class="dialogue-turn"><b>You: </b><span>"I'm inside <span data-text="pickupName"></span>, beside the security booth."<span class="sr"> </span></span></p>
-        <p class="dialogue-turn"><b>Driver: </b><span>"I'm stopped outside <span data-text="pickupName"></span>, beside the gate sign."</span></p>
+    <div class="call-contact">
+      <div class="call-avatar" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 6 0 0 1 16 0v2"/></svg>
       </div>
-      <div class="wf box dialogue-card" id="verify-dialogue" hidden>
-        <p class="dialogue-turn"><b>Driver: </b><span>"I'm <span data-text="driverName"></span>, <span data-text="vehicleType"></span>, plate <span data-text="plate"></span>, picking up Lan for <span data-text="destination"></span>."</span></p>
-      </div>
+      <h2 data-text="driverName"></h2>
+      <span class="wf" data-text="vehicleType"></span>
+      <div class="call-state"><span class="wf" id="connection">Connected</span> <span id="duration" role="timer">00:00</span></div>
+      <div class="wf" id="call-spot">Pickup · <span data-text="meetingSpot"></span></div>
     </div>
     <div id="actions">
-      <div id="gate-actions" class="call-actions">
-        <button class="action primary" id="agree-booth">Wait at booth — driver pulls up<span class="sr">. </span><span class="action-sub">You stay inside; driver moves to gate curb</span></button>
-        <button class="action" id="agree-sign">Walk out to gate sign<span class="sr">. </span><span class="action-sub">You walk 15 m outside; driver stays stopped</span></button>
-        <button class="action soft" id="unresolved">End call — not agreed yet</button>
+      <button class="action primary" id="answer" hidden>Answer call</button>
+      <button class="action" id="decline" hidden>Decline call</button>
+      <div class="call-actions" id="audio-controls">
+        <button class="action" role="switch" aria-checked="false" id="mute">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M9 22h6"/></svg>
+          Mute <span aria-hidden="true">Off</span>
+        </button>
+        <button class="action" role="switch" aria-checked="true" id="speaker">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l6-5v16l-6-5H3zM16 8q4 4 0 8M19 5q7 7 0 14"/></svg>
+          Speaker <span aria-hidden="true">On</span>
+        </button>
       </div>
-      <button class="action primary" id="return-verify" hidden>End call — return to verification</button>
+      <button class="action" id="end-call">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12q10-9 20 0v4l-5 1-1-5q-4-1-8 0l-1 5-5-1z"/></svg>
+        End call
+      </button>
     </div>
   </main>
-  <aside class="demo-events" id="call-events" aria-label="Gate coordination demo controls">
-    <h2>Gate traffic condition</h2>
-    <p>Guards or traffic can prevent stopping at the booked gate (HTA Task 8, Plan 3).</p>
-    <button class="action" id="switch-gate">Guards block gate — switch pickup for both</button>
+  <aside class="demo-events" id="call-events" aria-label="Call demo controls">
+    <h2>Simulated conversation</h2>
+    <p id="ringing" hidden>Waiting for the rider to answer.</p>
+    <p id="on-way" hidden><b>Driver</b> “I’m still on my way. Please wait at <span data-text="meetingSpot"></span>. I’ll let you know when I arrive.”</p>
+    <div id="gate-dialogue">
+      <p><b>Rider</b> “I’m at <span data-text="meetingSpot"></span>. Where are you?”</p>
+      <p><b>Driver</b> “I’m by the gate sign. There are several people here.”</p>
+      <fieldset>
+        <legend>Call outcome</legend>
+        <label><input type="radio" name="outcome" value="agreed">Driver comes to the rider</label>
+        <label><input type="radio" name="outcome" value="changed">Driver proposes another gate</label>
+        <label><input type="radio" name="outcome" value="unresolved" checked>Unable to locate rider</label>
+      </fieldset>
+      <p id="outcome-detail" aria-live="polite"></p>
+      <small>Select an outcome, then press <b>End call</b> on the phone.</small>
+    </div>
+    <div id="verify-dialogue" hidden>
+      <p><b>Driver</b> “I’m <span data-text="driverName"></span>. My vehicle is a <span data-text="vehicleType"></span>, plate <span data-text="plate"></span>.”</p>
+      <p>End the call to return to the booking. Both identity checks still apply.</p>
+    </div>
   </aside>
 </div>
 <div id="status" class="sr" role="status"></div>
 <script src="../assets/trip.js"></script>
 <script>
 if(trip.vibrate){delete trip.vibrate;remember();showVibration();}
-const fromGate = !trip.callFrom || trip.callFrom==="arrived" || trip.callFrom==="meeting";
-if(trip.incomingCall)el("title").textContent="Driver calling";
-if(fromGate){
-  el("call-sr").textContent="Connected on speaker with Nguyen Van An. You are inside "+pickup().name+" beside the security booth. Driver is outside beside the gate sign.";
-  const nextIndex = trip.pickup===0 ? 1 : 0;
-  const altGate = pickups[nextIndex];
-  el("switch-gate").textContent="Guards block gate — switch both to "+altGate.name;
-  el("agree-booth").onclick=()=>{
-    trip.meetingSpot="Security booth at "+pickup().name;
-    trip.meetingMove="You stay at the security booth. Driver pulls up to the gate entrance.";
-    trip.pickupChanged=false;
-    trip.callUnresolved=false;
-    trip.incomingCall=false;
-    notifyTransition("meeting",[523,659]);
-  };
-  el("agree-sign").onclick=()=>{
-    trip.meetingSpot="Outside "+pickup().name+", beside the gate sign";
-    trip.meetingMove="You walk 15 m outside to the gate sign. Driver waits there.";
-    trip.pickupChanged=false;
-    trip.callUnresolved=false;
-    trip.incomingCall=false;
-    notifyTransition("meeting",[523,659]);
-  };
-  el("unresolved").onclick=()=>{
-    trip.callUnresolved=true;
-    trip.incomingCall=false;
-    if(trail.at(-1)==="arrived")back();else go("arrived");
-  };
-  el("switch-gate").onclick=()=>{
-    trip.pickup=nextIndex;
-    trip.meetingSpot="Street side of "+altGate.name;
-    trip.meetingMove="Active booking updated for both rider and driver to "+altGate.name+" ("+altGate.address+").";
-    trip.pickupChanged=true;
-    trip.callUnresolved=false;
-    trip.incomingCall=false;
-    notifyTransition("meeting",[523,659]);
-  };
-}else{
-  el("gate-dialogue").hidden=true;
-  el("gate-actions").hidden=true;
-  el("call-events").hidden=true;
-  el("verify-dialogue").hidden=false;
-  el("return-verify").hidden=false;
-  el("call-sr").textContent="Connected on speaker with Nguyen Van An to recheck booking details.";
-  el("return-verify").onclick=()=>{
-    trip.incomingCall=false;
-    const target=trip.callFrom==="waiting"?"waiting":"verify";
-    if(trail.at(-1)===target)back();else go(target);
+const fromGate=!trip.riderOK;
+const coordinate=fromGate && trip.driverArrived;
+const previous=trail.at(-1)===trip.callFrom?trail.slice(0,-1):trail;
+function returnToCaller(){
+  trip.incomingCall=false;
+  navigate(trip.callFrom,previous);
+}
+for(const id of ["mute","speaker"]){
+  const control=el(id);
+  control.setAttribute("aria-label",id==="mute"?"Mute":"Speaker");
+  control.onclick=()=>{
+    const on=control.getAttribute("aria-checked")!=="true";
+    control.setAttribute("aria-checked",String(on));
+    control.querySelector("span").textContent=on?"On":"Off";
   };
 }
+let timer;
+function renderCall(){
+  const ringing=trip.incomingCall;
+  el("title").textContent=ringing?"Driver calling":"Pickup call";
+  el("call-sr").textContent=values.driverName()+". "+values.vehicleType()+". "+
+    (ringing?"Incoming call. Answer or decline.":"Connected on speaker. Pickup at "+values.meetingSpot()+".");
+  el("connection").textContent=ringing?"Incoming call":"Connected";
+  for(const id of ["answer","decline","ringing"])el(id).hidden=!ringing;
+  for(const id of ["duration","audio-controls","end-call"])el(id).hidden=ringing;
+  el("gate-dialogue").hidden=ringing || !coordinate;
+  el("on-way").hidden=ringing || !fromGate || coordinate;
+  el("verify-dialogue").hidden=ringing || fromGate;
+  if(ringing)return;
+  const started=Date.now();
+  const pad=n=>String(n).padStart(2,"0");
+  timer=setInterval(()=>{
+    const seconds=Math.floor((Date.now()-started)/1000);
+    el("duration").textContent=pad(Math.floor(seconds/60))+":"+pad(seconds%60);
+  },1000);
+}
+el("answer").onclick=()=>{
+  trip.incomingCall=false;
+  renderCall();
+  el("title").focus({preventScroll:true});
+  notifyScreen();
+};
+el("decline").onclick=returnToCaller;
+renderCall();
+const nextIndex=alternativeGate();
+const outcomes={
+  agreed:"Driver: “Stay where you are. I’ll come to you and say my name and plate.”",
+  changed:"Driver: “I can’t stop here. Could we meet at "+pickups[nextIndex].name+" instead?”",
+  unresolved:"They still can’t locate each other. The rider can call again."
+};
+const outcome=()=>document.querySelector('input[name="outcome"]:checked').value;
+function showOutcome(){el("outcome-detail").textContent=outcomes[outcome()];}
+el("gate-dialogue").onchange=showOutcome;
+showOutcome();
+el("end-call").onclick=()=>{
+  clearInterval(timer);
+  if(!coordinate)return returnToCaller();
+  const result=outcome();
+  if(result==="changed"){
+    trip.proposedGate=nextIndex;
+    returnToCaller();
+    return;
+  }
+  trip.meetingAgreed=result==="agreed";
+  trip.callUnresolved=result==="unresolved";
+  returnToCaller();
+};
 </script>
 <script src="../talkback-demo.js"></script>
 </body>

@@ -1,15 +1,15 @@
-﻿## Flow worker
+## Flow worker
 
 | ID | Workstream | Screens | What the rider must be able to do |
 |---|---|---|---|
-| 1 | Walking cues and obstacle recovery | 09, 09a–09c, 10 | Walk from D9 to D8 using landmark cues. Replay or pause a cue, assess a blockage, open reporting, choose a detour or stay paused, and confirm arrival. Reuse guidance for walking to a pickup or from drop-off to an entrance. |
-| 2 | Destination search, transport, pickup selection, and obstacle reporting | 01, 01b, 02–04, 19, 19a, 19b, 21 | Search by typing or by the voice sample. Recover from no match, confirm the destination, and choose transport. For a ride, compare gate landmarks, distances, and sidewalk conditions. When reporting an obstacle, use the blind path (19b) to record a description at the route landmark, or the low-vision form (19, with 19a for choosing a place) to set the place, obstruction and details, then send and hear the result. |
-| 3 | Meeting, verification, and ride completion | 11, 11a, 12, 13, 13a, 14–18 | Hear the arrival details, call the driver, and agree where to meet. Verify the driver and vehicle, wait for the driver’s passenger check, and recover from a mismatch. At drop-off, finish the trip or walk to the entrance. |
+| 1 | Walking cues and obstacle recovery | 09 | Walk from D9 to D8 using landmark cues. Replay or pause a cue, assess a blockage, open reporting, choose a detour or stay paused, and confirm arrival. Reuse guidance for walking to a pickup. |
+| 2 | Destination search, transport, pickup selection, and obstacle reporting | 01–04, 19 | Search by typing or by the voice sample. Try an unknown name. Edit search, Escape or Back closes the notification and selects the previous text. Correct the name, confirm the destination and choose transport. For a ride, compare gate landmarks, distances, and sidewalk conditions. On 19, check the current landmark, type or dictate what is blocking the path, then submit or cancel. |
+| 3 | Meeting, verification, and ride completion | 11, 11a, 15, 16, 18 | Hear arrival details and verify the driver directly or call to agree where to meet. Wait for the driver’s passenger check and recover from a mismatch. Finish the ride at drop-off. |
 | 4 | Ride review, privacy, and booking recovery | 05–07 | Keep vision status private by default. Review what the driver receives, edit a detail without losing other choices, and submit one request. Use the controls on 07 to simulate acceptance or a pending request. Start walking after acceptance or keep searching while pending. |
 
-**Reporting handoff (1 + 2).** Test the D9 → D8 walk together. Workstream 1 opens **Report obstacle** on the south walkway at Hồ Tiền (09a). Workstream 2 owns the reporting screens and the receipt (19, 19a, 19b, 21). Check both exits: **Back** returns to the blockage; after sending, **Choose alternative route** opens Workstream 1’s detour (09b). Accept it and continue to D8.
+**Reporting handoff (1 + 2).** Walk from D9 to D8. On 09, use **Report obstacle** and submit a voice or typed report at the current landmark. **Report received** opens over the map. To simulate another person's report, choose **Volunteer reports blocked path** on the original walk. In either notification, **Use alternative path** starts the detour if available. **Stay paused**, Escape or Back keeps guidance stopped. Repeat the warning, choose the detour later or end navigation. Choosing **Use alternative path** directly on 09 switches routes immediately.
 
-**Drop-off handoff (3 + 1).** Workstream 3 owns the **Walk to entrance** choice on 17. Workstream 1 owns the walking cues on 09 and arrival confirmation on 10. Test that handoff with the same destination selected at booking.
+**Drop-off handoff (3 + 1).** On 16, simulate halfway, approach and drop-off, or jump directly to drop-off. Choose **Finish trip** to reach 18. **Search for another place** returns to 01. On 09, reaching the final point announces the landmark and triggers vibration. The rider can replay it before choosing **Finish navigation** to open 18. For a pickup, **Confirm pickup arrival** opens 11. Choose **Simulate driver arrival** on 09 for a driver who arrives first, or on 11 after the rider reaches the gate. On 11, choose **Verify driver** only when the spoken name and full plate match. The presenter then confirms or rejects the passenger details on 11. **Cancel ride** needs a second confirmation. Switching gates resets arrival. Test that handoff with the same destination selected at booking.
 
 ## Before editing
 
@@ -32,3 +32,9 @@ Keep a short review note with your change. Include the screen number, the rider�
 - Try the same decision in TalkBack demo mode. Verify that moving focus leaves the selection unchanged, activation performs the intended action, and the next state is understandable by listening.
 - Check the layout at phone width. Inspect control size, text contrast, and warnings that rely on color. Replay a cue or trigger a notification and listen for overlapping speech.
 - Tell the team which screens changed, how to reproduce the result, and anything that still needs testing on a phone.
+
+### Pickup call demo
+
+On 11, choose **Call driver** or use **Driver calls rider** in the presenter controls. On 11a, answer or decline an incoming call. Before driver arrival a call returns to the waiting state. Mute and Speaker change the displayed state without using the microphone or placing a call.
+
+After driver arrival, choose a presenter outcome and press **End call**. **Driver comes to the rider** returns to 11 to wait at the agreed landmark. **Unable to locate rider** returns to 11 for another attempt. **Driver proposes another gate** shows the proposed change on 11. The rider can keep the current pickup or accept the new gate and start guidance. The gate-to-gate path is illustrative. Calling during verification preserves the pending check.

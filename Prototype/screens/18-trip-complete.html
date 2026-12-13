@@ -15,25 +15,51 @@
     <div class="status-icon status-ok" aria-hidden="true">
       <svg viewBox="0 0 24 24"><path d="M4.5 12.5l5 5 10-11"/></svg>
     </div>
-    <h1 id="title" tabindex="-1" class="status-title" aria-describedby="done-sr">Trip complete</h1>
-    <p class="sr" id="done-sr"></p>
-    <div id="cards">
-      <div class="wf box spot-card">
-        <b>Arrived<span class="sr">: </span></b>
-        <span><span data-text="arrivedPlace"></span><span class="sr">. </span></span>
-        <span class="privacy-foot">Location off · No trip history saved</span>
-      </div>
-    </div>
+    <h1 id="title" tabindex="-1" class="status-title" aria-describedby="finish-place finish-landmark">Trip complete</h1>
+    <p class="finish-location">
+      <strong id="finish-place" data-text="destination"></strong>
+      <span id="finish-landmark"></span>
+    </p>
+    <details class="ride-details" hidden>
+      <summary>Ride details</summary>
+      <dl>
+        <div class="wf"><dt>Driver</dt> <dd data-text="driverName"></dd></div>
+        <div class="wf"><dt>Vehicle</dt> <dd data-text="vehicleType"></dd></div>
+        <div class="wf"><dt>License plate</dt> <dd data-text="plate"></dd></div>
+      </dl>
+    </details>
     <div id="actions">
       <button class="action primary" data-action="restart">Search for another place</button>
     </div>
   </main>
+  <aside class="demo-events" aria-labelledby="privacy-note">
+    <h2 id="privacy-note">Design note · Journey privacy</h2>
+    <p>Riders want to travel without continuous tracking or a saved trip history (X1b).</p>
+    <p>Search for another place starts a fresh booking draft.</p>
+  </aside>
 </div>
 <div id="status" class="sr" role="status"></div>
 <script src="../assets/trip.js"></script>
 <script>
-el("done-sr").textContent="Arrived at "+values.arrivedPlace()+". Location sharing stopped.";
+const finish = trip.finish || trip.walking;
+const walkingOnly = finish === "destination" || trip.service === "Walk";
+const atDropOff = finish === "drop" || finish === "pickup";
+const heading = walkingOnly ? "Navigation complete" : atDropOff ? "Ride complete" : "Trip complete";
+const landmark = atDropOff && !walkingOnly ? trip.place.address : trip.place.entrance;
+el("title").textContent = heading;
+document.title = heading + " · HanoiPath";
+el("finish-landmark").textContent = landmark;
+document.querySelector(".ride-details").hidden = walkingOnly;
+el("title").focus({preventScroll:true});
+if (trip.vibrate) {
+  delete trip.vibrate;
+  remember();
+  showVibration();
+}
 </script>
 <script src="../talkback-demo.js"></script>
+<script>
+if (!window.hanoiGestures?.enabled) speak(heading + ". " + displayName() + ". " + landmark + ".");
+</script>
 </body>
 </html>

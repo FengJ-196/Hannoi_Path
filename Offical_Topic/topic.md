@@ -11,13 +11,6 @@ H8	With several vehicles at a gate, the user cannot identify the right one, and 
 X1	The association wants member-contributed location and obstacle data to improve services and report to donors. Details are undefined.	Hoa T24
 X1b	Users do not want continuous tracking or saved travel history. Reporting an obstacle themselves is acceptable if it is not stored against them.	Minh T6, Lan T14
 X2	The driver wants to know in advance if the passenger is blind, so he can park at the door and plan the wait. He worries about responsibility and lost time.	Tuấn T18, T21
-Additional observations (no evidence code)
-Pickup coordination happens mostly by phone. The driver calls first because in-app messages are too slow at a busy gate. He gives his name, helmet colour, bike, and plate number, and asks the passenger's name, destination, and position (Tuấn T29-30).
-Driver waiting tolerance is about 3 to 5 minutes. Guards and police also dislike long stops at gates (Tuấn T20, T29-30).
-Drivers will not touch or carry passengers. They offer verbal help and respect a refusal (Tuấn T19-20).
-Lan prefers a safer, longer route but does not want to walk far alone on an unknown road. She would rather be dropped close to the door (T13-14).
-A neutral request to the driver such as "please say your name and the car number when you arrive" is acceptable to Lan, but she is unsure how drivers will react (T10-11).
-Mixed-language interviews: some answers (Hoa T22, Hải T28) were given in Vietnamese.
 
 Topic: Mobile (Iphone/Android)
 

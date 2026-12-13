@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>For the driver · HanoiPath</title>
+  <title>Driver note · HanoiPath</title>
   <link rel="stylesheet" href="../assets/trip.css">
   <link rel="stylesheet" href="../talkback-demo.css">
 </head>
@@ -12,17 +12,12 @@
   <main class="phone" aria-label="HanoiPath rider prototype">
     <div class="statusbar" aria-hidden="true"><span>9:41</span><span>4G</span></div>
     <div class="top" id="top"></div>
-    <h1 id="title" tabindex="-1">For the driver</h1>
+    <h1 id="title" tabindex="-1">Driver note</h1>
     <div id="cards">
-      <button type="button" class="sharing-control" id="sharing" role="switch" aria-checked="false"
-              aria-label="Share my vision status" aria-describedby="sharing-details">
-        <span>
-          <strong>Share my vision status</strong>
-          <small id="sharing-details">Only with the driver who accepts this ride.</small>
-        </span>
+      <button type="button" class="sharing-control" id="sharing" role="switch" aria-checked="false">
+        <strong>Share my vision status</strong>
         <span class="switch-track" aria-hidden="true"></span>
       </button>
-      <div class="wf box"><b>Standard pickup request</b><span data-text="arrivalRequest"></span></div>
       <label class="field note-field"><span>Note for the driver (optional)</span><textarea id="note" data-field="note" maxlength="240" rows="3"></textarea></label>
     </div>
     <div id="actions">

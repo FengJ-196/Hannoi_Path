@@ -1,0 +1,12 @@
+{
+  "name": "hanoipath-flow-tests",
+  "private": true,
+  "scripts": {
+    "test": "playwright test",
+    "walk": "playwright test -g @walk",
+    "ride": "playwright test -g @ride"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.56.1"
+  }
+}

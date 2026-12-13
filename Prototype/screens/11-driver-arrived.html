@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Ride arrived · HanoiPath</title>
+  <title>Waiting for driver · HanoiPath</title>
   <link rel="stylesheet" href="../assets/trip.css">
   <link rel="stylesheet" href="../talkback-demo.css">
 </head>
@@ -12,42 +12,46 @@
   <main class="phone" aria-label="HanoiPath rider prototype">
     <div class="statusbar" aria-hidden="true"><span>9:41</span><span>4G</span></div>
     <div class="top" id="top"></div>
+    <header class="pickup-status">
     <div class="status-icon status-arrival" id="vehicle-icon" aria-hidden="true">
       <svg viewBox="0 0 24 24"><path d="M5 17h14v-5l-2-5H7l-2 5v5Z"/><circle cx="7.5" cy="17" r="1.8"/><circle cx="16.5" cy="17" r="1.8"/><path d="M5 12h14"/></svg>
     </div>
-    <h1 id="title" tabindex="-1" class="status-title" aria-describedby="arrival-sr">Ride arrived</h1>
+    <h1 id="title" tabindex="-1" class="status-title" aria-describedby="arrival-sr">Waiting for driver</h1>
+    </header>
     <p class="sr" id="arrival-sr"></p>
     <div id="cards">
-      <div class="wf notice-banner" id="unresolved-note" hidden>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
-        <span>Meeting spot not agreed yet. Call again or verify when together.</span>
-      </div>
       <div class="wf box plate-card">
         <span class="driver-label">Booked driver<span class="sr">: </span></span>
         <b class="driver-name"><span data-text="driverName"></span><span class="sr">. </span></b>
         <span class="vehicle-type"><span data-text="vehicleType"></span><span class="sr">, plate </span></span>
         <span class="plate-badge" data-text="plate"></span>
       </div>
-      <div class="wf box spot-card" id="spot-box">
-        <b>Pickup spot<span class="sr">: </span></b>
-        <span><span data-text="meetingSpot"></span></span>
-      </div>
+      <p class="wf box" id="pickup-message" hidden></p>
     </div>
     <div id="actions">
-      <button class="action soft" data-say="driverFullDetails">Replay ride details</button>
-      <button class="action" data-go="verify">Driver is here — verify</button>
-      <button class="action primary" data-action="call">Call driver</button>
+      <button class="action soft" id="replay-driver" data-say="driverAndVehicle">Replay ride details</button>
+      <button class="action primary" id="call-driver" data-action="call">Call driver</button>
+      <button class="action primary" id="verify-driver" aria-describedby="verify-hint" hidden>Verify driver</button>
+      <span class="sr" id="verify-hint">Confirm the driver’s spoken name and full plate match your booking.</span>
+      <button class="action" id="keep-gate" hidden>Keep current pickup</button>
+      <button class="action primary" id="change-gate" hidden>Accept and start guidance</button>
+      <button class="action" id="cancel-ride">Cancel ride</button>
+      <button class="action primary" id="keep-ride" hidden>Keep ride</button>
+      <button class="action danger" id="confirm-cancel" hidden>Yes, cancel ride</button>
     </div>
   </main>
   <aside class="demo-events" aria-label="Driver demo controls">
-    <h2>Driver view at gate</h2>
+    <h2>Driver view</h2>
     <div class="driver-meta">
       <div><b>Passenger:</b> Lan · To <span data-text="destination"></span></div>
-      <div><b>Pickup:</b> <span data-text="meetingSpot"></span></div>
+      <div><b>Rider waiting at:</b> <span data-text="meetingSpot"></span></div>
       <div><b>Pickup instructions:</b> <span data-text="driverViewNote"></span></div>
       <div id="driver-disclosure" hidden>Passenger has shared a visual impairment for this ride.</div>
     </div>
+    <button class="action primary" id="simulate-arrival" hidden>Simulate driver arrival</button>
     <button class="action" id="driver-calls">Driver calls rider</button>
+    <button class="action primary" id="driver-match" hidden>Driver confirms passenger</button>
+    <button class="action" id="driver-mismatch" hidden>Passenger details don’t match</button>
   </aside>
 </div>
 <div id="status" class="sr" role="status"></div>
@@ -57,14 +61,75 @@ el("driver-disclosure").hidden = !trip.shared;
 if(trip.service==="Motorbike taxi"){
   el("vehicle-icon").innerHTML='<svg viewBox="0 0 24 24"><circle cx="6.5" cy="17" r="2.8"/><circle cx="17.5" cy="17" r="2.8"/><path d="M9.3 17h4.2l2-6h-4l-1.5 3H8l-1.5 3M13.5 11l-1-3H10M15.5 11h2.5l1.5 3"/></svg>';
 }
-if(trip.pickupChanged)el("spot-box").classList.add("updated");
-if(trip.callUnresolved){
-  el("unresolved-note").hidden=false;
-  el("arrival-sr").textContent="Meeting spot not agreed yet. "+values.driverFullDetails();
-}else{
-  el("arrival-sr").textContent=values.driverFullDetails();
+let cancelling=false;
+function renderPickup(){
+  const arrived=trip.driverArrived;
+  const proposed=trip.proposedGate!=null;
+  const checking=trip.riderOK;
+  let title=arrived?"Driver has arrived":"Waiting for driver";
+  let note="";
+  if(trip.meetingAgreed)title="Driver coming to you";
+  if(trip.passengerMismatch)note="Passenger details didn’t match. Pickup is unconfirmed.";
+  if(checking)title="Waiting for driver confirmation";
+  if(proposed){
+    title="Change pickup gate?";
+    note="Your driver suggests "+pickups[trip.proposedGate].landmark+" instead of "+values.meetingSpot()+".";
+  }
+  if(cancelling){
+    title="Cancel this ride?";
+    note="This will end your booking with "+values.driverName()+".";
+  }
+  el("title").textContent=title;
+  document.title=title+" · HanoiPath";
+  el("pickup-message").hidden=!note;
+  el("pickup-message").textContent=note;
+  el("arrival-sr").textContent=note || values.driverAndVehicle();
+  el("replay-driver").hidden=el("call-driver").hidden=cancelling||proposed;
+  el("verify-driver").hidden=!arrived||checking||cancelling||proposed;
+  el("call-driver").textContent=trip.callUnresolved||trip.meetingAgreed?"Call driver again":"Call driver";
+  el("call-driver").classList.toggle("primary",!arrived||checking);
+  el("keep-gate").hidden=el("change-gate").hidden=!proposed||cancelling;
+  el("cancel-ride").hidden=cancelling;
+  el("keep-ride").hidden=el("confirm-cancel").hidden=!cancelling;
+  el("driver-match").hidden=el("driver-mismatch").hidden=!checking||cancelling;
+  el("driver-calls").disabled=el("simulate-arrival").disabled=cancelling||proposed;
 }
-if(trip.vibrate||trail.at(-1)==="arrivedWalk"){
+function updatePickup(){
+  renderPickup();
+  remember();
+  el("title").focus({preventScroll:true});
+  notifyScreen();
+}
+el("verify-driver").onclick=()=>{
+  trip.riderOK=true;
+  trip.callUnresolved=trip.meetingAgreed=trip.passengerMismatch=false;
+  updatePickup();
+};
+el("driver-match").onclick=()=>{
+  if(!trip.riderOK||cancelling)return;
+  trip.driverOK=true;
+  notifyTransition("matched",[523,659],true);
+};
+el("driver-mismatch").onclick=()=>{
+  trip.driverOK=trip.riderOK=false;
+  trip.passengerMismatch=true;
+  updatePickup();
+};
+el("cancel-ride").onclick=()=>{cancelling=true;updatePickup();};
+el("keep-ride").onclick=()=>{cancelling=false;updatePickup();};
+el("confirm-cancel").onclick=()=>navigate("search",[],newTrip(),null);
+el("keep-gate").onclick=()=>{delete trip.proposedGate;updatePickup();};
+el("change-gate").onclick=()=>{
+  trip.walkFromGate=trip.pickup;
+  trip.pickup=trip.proposedGate;
+  delete trip.proposedGate;
+  trip.driverArrived=trip.meetingAgreed=trip.callUnresolved=trip.passengerMismatch=false;
+  trip.riderOK=trip.driverOK=false;
+  beginWalk("pickup");
+};
+renderPickup();
+setupDriverArrival(updatePickup);
+if(trip.vibrate){
   delete trip.vibrate;remember();showVibration();
 }
 el("driver-calls").onclick=()=>{

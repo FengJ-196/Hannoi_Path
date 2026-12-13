@@ -9,6 +9,23 @@
 }
 .demo-mode__inner { max-width: 960px; margin: auto; padding: 8px 16px; }
 .demo-mode__row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.demo-mode__screen {
+  margin-left: auto;
+  min-height: 44px;
+  max-width: 100%;
+  min-width: 0;
+  padding: 6px 12px;
+  border: 1px solid #77948a;
+  border-radius: 10px;
+  background: white;
+  color: #104f4e;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+@media (max-width: 740px) {
+  .demo-mode__screen { width: 100%; }
+}
 .demo-mode button { cursor: pointer; min-height: 44px; font: inherit; }
 .demo-mode__switch {
   display: inline-flex; align-items: center; gap: 10px; padding: 5px 12px;

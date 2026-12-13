@@ -24,6 +24,7 @@
       <p class="demo-mode__readout" hidden></p>
     </div>`;
   document.body.prepend(panel);
+  if (typeof addScreenPicker === "function") addScreenPicker(panel.querySelector(".demo-mode__row"));
   new ResizeObserver(() => {
     document.documentElement.style.setProperty("--demo-bar-height", panel.offsetHeight + "px");
   }).observe(panel);
@@ -109,7 +110,7 @@
   function screenChanged() {
     if (!enabled) return;
     cancelGesture();
-    select(surface.querySelector("h1") || items()[0], true, true);
+    select(items().find(node => node.matches("h1")) || items()[0], true, true);
   }
   function setMode(on) {
     enabled = on;

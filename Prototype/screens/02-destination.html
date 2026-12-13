@@ -13,9 +13,14 @@
     <div class="statusbar" aria-hidden="true"><span>9:41</span><span>4G</span></div>
     <div class="top" id="top"></div>
     <h1 id="title" tabindex="-1">Confirm destination</h1>
-    <div id="cards">
-      <button id="result" class="option"><b data-text="destination"></b><span data-text="addressAndEntrance"></span></button>
-    </div>
+    <div id="cards"></div>
+    <template id="destination-option">
+      <button class="option destination-option" type="button">
+        <b></b>
+        <span class="destination-address"></span>
+        <span class="destination-distance"></span>
+      </button>
+    </template>
     <div id="actions">
       <button class="action soft" data-go="search">Edit search</button>
     </div>
@@ -24,9 +29,28 @@
 <div id="status" class="sr" role="status"></div>
 <script src="../assets/trip.js"></script>
 <script>
-const result = el("result");
-result.setAttribute("aria-label", "Choose " + displayName() + ", " + trip.place.address + ", " + trip.place.entrance);
-result.onclick = () => completeSetting("transport");
+const matches = findPlaces(trip.query);
+if (matches.length > 1) {
+  el("title").textContent = "Choose destination";
+  document.title = "Choose destination · HanoiPath";
+}
+for (const place of matches) {
+  const button = el("destination-option").content.firstElementChild.cloneNode(true);
+  const distance = place.walkMetres < 1000
+    ? place.walkMetres + " m"
+    : (place.walkMetres / 1000).toFixed(1) + " km";
+  const walk = "About " + distance;
+  if (matches.length === 1) button.id = "result";
+  button.querySelector("b").textContent = place.name;
+  button.querySelector(".destination-address").textContent = place.address + " · " + place.entrance;
+  button.querySelector(".destination-distance").textContent = walk;
+  button.setAttribute("aria-label", [place.name, place.address, place.entrance, walk].join(". "));
+  button.onclick = () => {
+    trip.place = place;
+    completeSetting("transport");
+  };
+  el("cards").append(button);
+}
 </script>
 <script src="../talkback-demo.js"></script>
 </body>

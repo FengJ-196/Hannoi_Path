@@ -14,41 +14,70 @@
     <div class="top" id="top"></div>
     <h1 id="title" tabindex="-1">Report obstacle</h1>
     <div id="cards">
-      <div class="place-row">
-        <div class="field">
-          <input type="text" data-field="reportPlace" placeholder="Nearby landmark" aria-label="Place">
-        </div>
-        <button class="icon-button" id="place" data-go="locationSearch" aria-label="Choose a location">
-          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.6-7-11a7 7 0 0 1 14 0c0 5.4-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>
-        </button>
+      <div class="wf report-location">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21s-7-5.6-7-11a7 7 0 0 1 14 0c0 5.4-7 11-7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg>
+        <div><span>Current location</span> <strong data-text="reportPlace"></strong></div>
       </div>
-      <label class="field"><span>Obstruction</span><input type="text" data-field="barrier" placeholder="Describe the obstruction"></label>
-      <label class="field"><span>Details</span><textarea data-field="reportDetails" rows="3" placeholder="Add details"></textarea></label>
-      <button class="switch" id="counts" role="switch" aria-checked="false">
-        <span class="switch-track" aria-hidden="true"></span>
-        <span>Aggregate sharing</span>
+      <label class="field" for="description">
+        <span>What’s blocking the path?</span>
+        <textarea id="description" rows="4" autocomplete="off" placeholder="Type or use Speak"></textarea>
+      </label>
+      <button class="action voice-record" id="speak">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4m-4 0h8"/></svg>
+        <span id="speak-label">Speak</span>
       </button>
     </div>
     <div id="actions">
       <button class="action soft" data-action="returnToWalk">Cancel</button>
-      <button class="action primary" id="submit">Submit report</button>
+      <button class="action primary" id="submit" disabled>Submit report</button>
     </div>
   </main>
 </div>
 <div id="status" class="sr" role="status"></div>
+<script src="../assets/hanoi-routes.js"></script>
 <script src="../assets/trip.js"></script>
 <script>
-const placeInput = document.querySelector("[data-field=reportPlace]");
-if (placeInput.value.trim() === "Use current location") {
-  placeInput.value = trip.reportPlace = reportLocation();
+// The draft belongs only to this form. Speak simulates dictation into the same field.
+const description=el("description"), mic=el("speak"), submit=el("submit");
+const words="Construction materials block the sidewalk.".split(" ");
+let timer=null;
+function updateSubmit(){
+  submit.disabled=timer!==null || !description.value.trim();
 }
-const counts=el("counts");
-function updateCounts(){counts.setAttribute("aria-checked",String(trip.counts));}
-counts.onclick=()=>{trip.counts=!trip.counts;updateCounts();};updateCounts();
-el("submit").onclick=()=>{
-  if(!trip.reportPlace.trim()||!trip.barrier.trim()){speak("Enter a place and obstruction.");return;}
-  go("receipt");
+function stopDictation(){
+  clearInterval(timer);
+  timer=null;
+  mic.classList.remove("listening");
+  el("speak-label").textContent="Speak";
+  updateSubmit();
+}
+function reviewText(){
+  stopDictation();
+  description.focus();
+  if(!window.hanoiGestures?.enabled && description.value.trim())speak(description.value);
+}
+mic.onclick=()=>{
+  if(timer!==null)return reviewText();
+  const prefix=description.value.trim();
+  let count=0;
+  mic.classList.add("listening");
+  el("speak-label").textContent="Stop speaking";
+  timer=setInterval(()=>{
+    description.value=[prefix,...words.slice(0,++count)].filter(Boolean).join(" ");
+    if(count===words.length)reviewText();
+  },500);
+  updateSubmit();
 };
+description.oninput=stopDictation;
+submit.onclick=()=>{
+  if(submit.disabled)return;
+  submit.disabled=true;
+  submitReport({location:reportLocation(),description:description.value.trim()});
+};
+window.addEventListener("pagehide",()=>{
+  description.value="";
+  stopDictation();
+});
 </script>
 <script src="../talkback-demo.js"></script>
 </body>

@@ -11,8 +11,13 @@
 <div class="shell">
   <main class="phone" aria-label="HanoiPath rider prototype">
     <div class="statusbar" aria-hidden="true"><span>9:41</span><span>4G</span></div>
+    <div class="page" id="search-page">
     <div class="top" id="top"></div>
-    <h1 id="title" tabindex="-1">D9, Đại học Bách khoa Hà Nội</h1>
+    <h1 id="title" class="current-location" tabindex="-1">
+      <span class="location-dot" aria-hidden="true"></span>
+      <span class="location-label">Your current location:</span>
+      <span lang="vi">D9, Đại học Bách khoa Hà Nội</span>
+    </h1>
     <div id="cards">
       <button class="microphone" id="speak">
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4m-4 0h8"/></svg>
@@ -23,7 +28,25 @@
       <input id="destination-query" class="field" type="text" data-field="query" placeholder="Type a place" aria-label="Type a place">
       <button class="action primary" id="search">Search</button>
     </div>
+    </div>
+    <div class="popup-backdrop" id="no-match" hidden>
+      <section class="popup" role="alertdialog" aria-modal="true" aria-labelledby="no-match-title" aria-describedby="no-match-help">
+        <div class="status-icon status-wait" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6"/></svg>
+        </div>
+        <h1 id="no-match-title" tabindex="-1" aria-describedby="no-match-help">No destination found</h1>
+        <p class="status-line" id="no-match-help">Try another name or address.</p>
+        <button class="action primary" id="edit-search">Edit search</button>
+      </section>
+    </div>
   </main>
+  <aside class="demo-events" id="demo-queries" aria-labelledby="demo-queries-title">
+    <h2 id="demo-queries-title">Demo destinations</h2>
+    <div>
+      <button type="button" class="action">Rạp chiếu phim</button>
+      <button type="button" class="action">D8</button>
+    </div>
+  </aside>
 </div>
 <div id="status" class="sr" role="status"></div>
 <script src="../assets/trip.js"></script>
@@ -49,6 +72,14 @@ function stopListening() {
   micLabel.textContent = "Speak";
 }
 
+for (const button of document.querySelectorAll("#demo-queries button")) {
+  button.onclick = () => {
+    stopListening();
+    setQuery(button.textContent);
+    el("search").focus();
+  };
+}
+
 function typeWord(i) {
   if (i >= demoPhrase.length) { stopListening(); return; }
   setQuery(demoPhrase.slice(0, i + 1).join(" "));
@@ -63,16 +94,52 @@ mic.onclick = () => {
   typingTimer = setTimeout(() => typeWord(0), 900);
 };
 
+const sheet=el("no-match");
+const searchPage=el("search-page");
+function showSearchError(open){
+  sheet.hidden=!open;
+  searchPage.inert=open;
+  for(const button of document.querySelectorAll("#demo-queries button"))button.disabled=open;
+  if(open){
+    searchPage.setAttribute("aria-hidden","true");
+    playCue("failure");
+    el("no-match-title").focus();
+    if(!window.hanoiGestures?.enabled)speak("No destination found. Try another name or address.");
+  }else{
+    searchPage.removeAttribute("aria-hidden");
+    window.speechSynthesis?.cancel();
+    query.focus();
+    query.select();
+  }
+}
+el("edit-search").onclick=()=>history.back();
+document.addEventListener("keydown",event=>{
+  if(sheet.hidden)return;
+  if(event.key==="Escape" || event.key==="Tab"){
+    event.preventDefault();
+    if(event.key==="Escape")history.back();
+    else el("edit-search").focus();
+  }
+});
+window.addEventListener("popstate",event=>showSearchError(!!event.state?.searchError));
+if(history.state?.searchError)showSearchError(true);
+
 function findDestination() {
-  const text = normalize(query.value);
-  if (!text) {
+  stopListening();
+  trip.query = query.value.trim();
+  if (!trip.query) {
     query.focus();
     speak("Enter a place or use Speak.");
     return;
   }
-  const place = findPlace(text);
-  if (!place) { go("noMatch"); return; }
-  trip.place = place;
+  const matches = findPlaces(trip.query);
+  if (!matches.length) {
+    remember();
+    history.pushState({...history.state,searchError:true},"");
+    showSearchError(true);
+    return;
+  }
+  trip.place = matches.length === 1 ? matches[0] : null;
   go("destination");
 }
 el("search").onclick = findDestination;

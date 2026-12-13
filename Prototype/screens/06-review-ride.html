@@ -21,17 +21,27 @@
         <button class="summary-row" data-edit="pickup" aria-describedby="change-hint"><span class="summary-key">Pickup</span><span class="summary-value" id="pickup-value"></span><span class="summary-change" aria-hidden="true">Change</span></button>
       </div>
       <h2 class="group-title">For the driver</h2>
-      <div class="wf box"><b>Standard pickup request</b><span data-text="arrivalRequest"></span></div>
       <div class="summary-list">
         <button class="summary-row" data-edit="sharing" aria-describedby="change-hint"><span class="summary-key">Vision status</span><span class="summary-value" data-text="privacy"></span><span class="summary-change" aria-hidden="true">Change</span></button>
         <button class="summary-row" data-edit="sharing" aria-describedby="change-hint"><span class="summary-key">Note</span><span class="summary-value" data-text="note"></span><span class="summary-change" aria-hidden="true">Change</span></button>
       </div>
+      <p class="wf"><strong>Driver instructions</strong><br>Announce name and plate on arrival.</p>
       <span class="sr" id="change-hint">Double-tap to change</span>
     </div>
     <div id="actions">
       <button class="action primary" id="book">Book ride</button>
     </div>
   </main>
+  <aside class="demo-events" aria-labelledby="pickup-note-title">
+    <h2 id="pickup-note-title">Design note · Pickup identification</h2>
+    <p><strong>Driver view on screen 11</strong></p>
+    <p>“<span data-text="arrivalRequest"></span>”</p>
+    <p>Every driver receives this request, even when the rider leaves the note blank. Hearing the name and plate helps the rider identify the right vehicle at a busy gate (H8, FR-08).</p>
+    <p><strong>Privacy and preparation</strong></p>
+    <p>Drivers want advance notice to plan the pickup (X2). Riders may fear cancellation if they disclose their vision status (H4). The standard request gives drivers a concrete action while disclosure stays optional for each ride (FR-09).</p>
+    <p><strong>Rider review · Task 3</strong></p>
+    <p>The rider can review the standard request, optional note and vision sharing choice before booking.</p>
+  </aside>
 </div>
 <div id="status" class="sr" role="status"></div>
 <script src="../assets/trip.js"></script>
@@ -52,7 +62,7 @@ el("book").onclick=()=>{
   for(const b of document.querySelectorAll(".phone button"))b.disabled=true;
   el("book").textContent="Sending…";
   playCue("sent");
-  trip.sentAt=Date.now();trip.status="";trip.dismissed=false;
+  trip.sentAt=Date.now();trip.status="";trip.dismissed=false;trip.driverArrived=false;
   setTimeout(()=>boundary("pending"),400);
 };
 </script>
