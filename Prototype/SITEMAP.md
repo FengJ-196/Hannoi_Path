@@ -1,12 +1,16 @@
 # HanoiPath · Current prototype sitemap
 
-Start at [01 Destination search](screens/01-search.html). The rider starts at D9. Screen 03 splits the journey into an independent walk or a booked ride. Both use the same walking screens. Each number below identifies an HTML page; the destination picker and note editor open within their existing pages.
+Start at [01 Destination search](screens/01-search.html). The rider starts at D9. Screen 03 splits the journey into an independent walk or a booked ride. Both use the same walking screens.
+
+**Preferences** opens from the top right of every phone screen. A rider can change high contrast, automatic voice guidance and vibration without leaving the current step. **Done** returns focus to the header button.
 
 ## Map at a glance
 
 ```mermaid
 flowchart TD
     search["01–03 · Find a destination and choose transport"]
+    recent["01 · Recent destination (D8 example)"]
+    recent -->|Review D8| search
     booking["04–07 · Choose a gate and book"]
     walk["09 · Walk and recognize the landmark"]
     report["19 · Report an obstacle"]
@@ -29,10 +33,10 @@ flowchart TD
 
 | Group | Screens and available paths |
 |---|---|
-| Destination and transport | [01 Search](screens/01-search.html) accepts typed input or a simulated voice sample through **Voice search**. Unknown destinations open a bottom sheet on 01. **Edit search** restores focus to the existing query. [02 Confirm destination](screens/02-destination.html) leads to [03 Transport](screens/03-transport.html). Walk opens 09 and either ride service opens 04. |
+| Destination and transport | [01 Search](screens/01-search.html) accepts typed input, **Voice search** or one sample **Recent destination**. The D8 shortcut goes directly to [02 Confirm destination](screens/02-destination.html). Unknown destinations open a bottom sheet on 01. **Edit search** restores focus to the existing query. Selecting a destination opens [03 Transport](screens/03-transport.html). Walk opens 09 and either ride service opens 04. |
 | Pickup and booking | [04 Choose a pickup](screens/04-pickup.html) lists all four gates. Selecting one opens [05 Driver note](screens/05-trip-sharing.html), then [06 Review ride](screens/06-review-ride.html). Booking opens [07 Awaiting a driver](screens/07-request-pending.html). The presenter can trigger the booking confirmation (08) or timeout (07a) directly on 07. |
 | Walking and recovery | [09 Walking directions](screens/09-walking.html) serves an independent walk or a pickup. A community report can appear during the D8 walk or when starting the Cổng Parabol walk from 08. The rider chooses **Use alternative path** or **Continue on current route**. Both return directly to walking guidance. Riders who keep their route can still switch paths later. Guidance pauses at the reported spot. **Confirm pickup arrival** opens 11. **Finish navigation** opens 18 for a direct walk. |
-| Meeting and verification | [11 Pickup status](screens/11-driver-arrived.html) handles arrival, verification, gate proposals and cancellation. [11a Call](screens/11a-pickup-call.html) returns to 11. Only mutual confirmation opens 15. |
+| Meeting and verification | [11 Pickup status](screens/11-driver-arrived.html) handles arrival, verification and cancellation. Ending the [11a pickup call](screens/11a-pickup-call.html) after driver arrival returns to **Driver coming to you** on 11 at the original pickup. Only mutual confirmation opens 15. |
 | Ride and arrival | [15 Ride status](screens/15-pickup-confirmed.html) announces pickup confirmation, ride start and drop-off. At drop-off, **Finish trip** opens [18 Ride complete](screens/18-trip-complete.html). **Search for another place** returns to 01. |
 | Obstacle reporting | **Report obstacle** opens [19 Report obstacle](screens/19-report-obstacle.html) with the simulated current landmark. Type or dictate into one editable field. Cancel returns to the original cue. Submit pauses guidance and displays **Report received** on 09 with any available detour. |
 

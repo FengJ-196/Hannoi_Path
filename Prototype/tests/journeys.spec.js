@@ -49,6 +49,68 @@ test('The theme changes only the phone and persists across screens', async ({ pa
   await expect(page.locator('.campus-map canvas')).toHaveCSS('filter', 'none');
 });
 
+test('Preferences keep the previous theme, voice and vibration choices across the D8 shortcut', async ({page}) => {
+  await page.addInitScript(() => {
+    window.spoken = [];
+    window.pulses = [];
+    window.speechSynthesis.speak = utterance => window.spoken.push(utterance.text);
+    navigator.vibrate = pattern => { if (pattern) window.pulses.push(pattern); return true; };
+  });
+  await page.reload();
+  const phone = page.locator('.phone');
+  const prefs = page.getByRole('button',{ name:'Preferences' });
+  const panel = page.getByRole('dialog',{name:'Preferences'});
+  await page.getByRole('radio', {name:'Dark'}).check();
+  await prefs.click();
+  await panel.getByRole('switch',{name:'High contrast'}).click();
+  await expect(phone).toHaveCSS('background-color','rgb(0, 0, 0)');
+  await expect(page.locator('.demo-mode')).toHaveCSS('background-color','rgb(255, 255, 255)');
+  await panel.getByRole('switch',{name:'Automatic voice guidance'}).click();
+  await panel.getByRole('switch',{name:'Vibration'}).click();
+  await page.keyboard.press('Escape');
+  await expect(prefs).toBeFocused();
+  await expect(page.getByRole('radio',{name:'High contrast'})).toBeChecked();
+  await page.getByRole('button',{name:/Recent destination, D8/}).click();
+  await page.locator('#result').click();
+  await page.locator('[data-service="Walk"]').click();
+  await expect(page.locator('#walk-target')).toContainText('D8');
+  await expect(phone).toHaveAttribute('data-theme','contrast');
+  await page.locator('#sim-advance').click();
+  expect(await page.evaluate(()=>window.spoken)).toEqual([]);
+  await page.locator('#repeat-direction').click();
+  expect(await page.evaluate(()=>window.spoken[0])).toContain('Turn left');
+  await page.locator('#outside-report').click();
+  expect(await page.evaluate(()=>window.pulses)).toEqual([]);
+  await page.locator('#continue-original').click();
+  await prefs.click();
+  await expect(panel.getByRole('switch',{name:'Vibration'})).not.toBeChecked();
+  await panel.getByRole('switch',{name:'High contrast'}).click();
+  await panel.getByRole('switch',{name:'Automatic voice guidance'}).click();
+  await panel.getByRole('switch',{name:'Vibration'}).click();
+  await panel.getByRole('button',{name:'Done'}).click();
+  await expect(phone).toHaveAttribute('data-theme','dark');
+  await page.locator('#sim-advance').click();
+  expect(await page.evaluate(()=>window.spoken.at(-1))).toContain('Turn right');
+  await page.locator('#sim-advance').click();
+  expect(await page.evaluate(()=>window.pulses)).toHaveLength(1);
+});
+
+test('TalkBack can open, change and leave Preferences without moving into the background', async ({page}) => {
+  await page.getByRole('switch',{name:'TalkBack simulation'}).click();
+  await page.locator('#title').focus();
+  await page.keyboard.press('ArrowLeft');
+  await expect(page.locator('.demo-mode__readout')).toContainText('Preferences');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#preferences')).toBeVisible();
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.demo-mode__readout')).toContainText('High contrast. switch. on');
+  for(let i=0;i<4;i++)await page.keyboard.press('ArrowRight');
+  await expect(page.locator('.demo-mode__readout')).toContainText('Done');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#preferences-button')).toBeFocused();
+});
+
 test('Desktop keeps the phone aligned with or without a presenter panel', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 960 });
   const phone = page.locator('.phone');
@@ -308,7 +370,7 @@ test('@ride Keep going to Cổng Parabol and reroute at the reported motorbikes'
   await page.locator('#reach-dropoff').click();
   await expect(page.locator('#title')).toHaveText('Drop-off reached');
   await page.reload();
-  await expect(page.locator('.phone').getByRole('button')).toHaveText(['Finish trip']);
+  await expect(page.locator('#actions').getByRole('button')).toHaveText(['Finish trip']);
   await page.locator('#finish-trip').click();
   await expect(page.locator('#title')).toHaveText('Ride complete');
   await expect(page.locator('#finish-landmark')).toContainText('87 Láng Hạ');
@@ -387,7 +449,7 @@ test('@ride TalkBack announces both driver events and offers only Finish trip at
   await page.locator('#reach-dropoff').click();
   await expect(readout).toContainText(/Drop-off reached.*Finish your trip.*87 Láng Hạ/);
   await expect(page.locator('.ride-details')).toBeHidden();
-  await expect(page.locator('.phone').getByRole('button')).toHaveText(['Finish trip']);
+  await expect(page.locator('#actions').getByRole('button')).toHaveText(['Finish trip']);
   await page.keyboard.press('ArrowRight');
   await expect(readout).toContainText('Main entrance');
   await page.keyboard.press('ArrowRight');
@@ -395,6 +457,28 @@ test('@ride TalkBack announces both driver events and offers only Finish trip at
   await page.keyboard.press('Enter');
   await expect(page.locator('#title')).toHaveText('Ride complete');
   await expect(readout).toContainText('Ride complete');
+});
+
+test('@ride Only a connected meeting call after arrival brings the driver to the rider', async ({page}) => {
+  await page.getByRole('combobox', {name:'Jump to demo screen'}).selectOption('arrived');
+  await page.locator('#call-driver').click();
+  await expect(page.locator('#on-way')).toBeVisible();
+  await page.locator('#end-call').click();
+  await expect(page.locator('#title')).toHaveText('Waiting for driver');
+  await page.locator('#simulate-arrival').click();
+  await page.locator('#driver-calls').click();
+  await page.locator('#decline').click();
+  await expect(page.locator('#title')).toHaveText('Driver has arrived');
+  await page.locator('#driver-calls').click();
+  await page.locator('#answer').click();
+  await expect(page.locator('#gate-dialogue')).toContainText('Driver comes to the rider');
+  await page.locator('#end-call').click();
+  await expect(page.locator('#title')).toHaveText('Driver coming to you');
+  await page.locator('#verify-driver').click();
+  await page.locator('#call-driver').click();
+  await expect(page.locator('#verify-dialogue')).toBeVisible();
+  await page.locator('#end-call').click();
+  await expect(page.locator('#title')).toHaveText('Waiting for driver confirmation');
 });
 
 test('@ride D9 to the National Cinema Center with pickup and driver verification', async ({ page }) => {
@@ -436,9 +520,11 @@ test('@ride D9 to the National Cinema Center with pickup and driver verification
   await test.step('Find each other by phone, then verify both identities', async () => {
     await page.locator('#call-driver').click();
     await expect(page.locator('#connection')).toHaveText('Connected');
-    await page.getByRole('radio', { name: 'Driver comes to the rider' }).check();
+    await expect(page.locator('#call-events input')).toHaveCount(0);
+    await expect(page.locator('#gate-dialogue')).toContainText('Driver comes to the rider');
     await page.locator('#end-call').click();
     await expect(page.locator('#title')).toHaveText('Driver coming to you');
+    await expect(page.locator('.driver-meta')).toContainText(gate);
     await page.locator('#replay-driver').click();
     await expect(page.locator('.driver-name')).toContainText('Nguyen Van An');
     await page.locator('#verify-driver').click();

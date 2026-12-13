@@ -1,6 +1,10 @@
 # HanoiPath frontend
 
-Open [HanoiPath](index.html) and use **Light** or **Dark** in the demo toolbar to change only the phone preview. The page background, toolbar, presenter controls and external map stay light. The phone follows your device appearance until you choose a theme. It remembers your choice across screens and reloads when browser storage is available.
+Open [HanoiPath](index.html) and use **Light**, **Dark** or **High contrast** in the demo toolbar to change only the phone preview. The page background, toolbar, presenter controls and external map stay light. The phone follows your device appearance until you choose a theme.
+
+Open **Preferences** using the sliders button at the top right of the phone. High contrast uses black, white and yellow. Switching it off restores the previous theme. Automatic voice guidance and vibration start on. Turning speech off keeps manual replay, screen reader announcements and the TalkBack demo available. Turning vibration off also stops the simulated phone shake. Preferences apply immediately and persist across pages when browser storage is available. Close with **Done** or Escape.
+
+Screen 01 shows **D8, Main entrance** as a single example of a recent destination. This shortcut opens destination review. The demo does not save actual travel history.
 
 ## Run the journey tests
 

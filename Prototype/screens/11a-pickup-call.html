@@ -41,21 +41,15 @@
       </button>
     </div>
   </main>
-  <aside class="demo-events" id="call-events" aria-label="Call demo controls">
+  <aside class="demo-events" id="call-events" aria-label="Simulated conversation">
     <h2>Simulated conversation</h2>
     <p id="ringing" hidden>Waiting for the rider to answer.</p>
     <p id="on-way" hidden><b>Driver</b> “I’m still on my way. Please wait at <span data-text="meetingSpot"></span>. I’ll let you know when I arrive.”</p>
     <div id="gate-dialogue">
       <p><b>Rider</b> “I’m at <span data-text="meetingSpot"></span>. Where are you?”</p>
-      <p><b>Driver</b> “I’m by the gate sign. There are several people here.”</p>
-      <fieldset>
-        <legend>Call outcome</legend>
-        <label><input type="radio" name="outcome" value="agreed">Driver comes to the rider</label>
-        <label><input type="radio" name="outcome" value="changed">Driver proposes another gate</label>
-        <label><input type="radio" name="outcome" value="unresolved" checked>Unable to locate rider</label>
-      </fieldset>
-      <p id="outcome-detail" aria-live="polite"></p>
-      <small>Select an outcome, then press <b>End call</b> on the phone.</small>
+      <p><b>Driver</b> “I’m by the gate sign. Stay where you are. I’ll come to you and say my name and plate.”</p>
+      <p class="driver-meta"><b>Driver comes to the rider</b></p>
+      <small>Press <b>End call</b> on the phone to return to pickup status.</small>
     </div>
     <div id="verify-dialogue" hidden>
       <p><b>Driver</b> “I’m <span data-text="driverName"></span>. My vehicle is a <span data-text="vehicleType"></span>, plate <span data-text="plate"></span>.”</p>
@@ -111,27 +105,9 @@ el("answer").onclick=()=>{
 };
 el("decline").onclick=returnToCaller;
 renderCall();
-const nextIndex=alternativeGate();
-const outcomes={
-  agreed:"Driver: “Stay where you are. I’ll come to you and say my name and plate.”",
-  changed:"Driver: “I can’t stop here. Could we meet at "+pickups[nextIndex].name+" instead?”",
-  unresolved:"They still can’t locate each other. The rider can call again."
-};
-const outcome=()=>document.querySelector('input[name="outcome"]:checked').value;
-function showOutcome(){el("outcome-detail").textContent=outcomes[outcome()];}
-el("gate-dialogue").onchange=showOutcome;
-showOutcome();
 el("end-call").onclick=()=>{
   clearInterval(timer);
-  if(!coordinate)return returnToCaller();
-  const result=outcome();
-  if(result==="changed"){
-    trip.proposedGate=nextIndex;
-    returnToCaller();
-    return;
-  }
-  trip.meetingAgreed=result==="agreed";
-  trip.callUnresolved=result==="unresolved";
+  if(coordinate)trip.meetingAgreed=true;
   returnToCaller();
 };
 </script>

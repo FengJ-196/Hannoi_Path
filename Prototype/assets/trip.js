@@ -17,6 +17,27 @@ const routes = {
   report: "19-report-obstacle.html"
 };
 const el = id => document.getElementById(id);
+// Only feedback choices persist between trips. No locations or rider details.
+const feedbackPrefs = {contrast:false, voice:true, vibration:true};
+function loadFeedbackPrefs(){
+  try {
+    const saved = JSON.parse(localStorage.getItem("hanoipath-feedback"));
+    for (const key of Object.keys(feedbackPrefs)) {
+      if (typeof saved?.[key] === "boolean") feedbackPrefs[key] = saved[key];
+    }
+  } catch { /* Use the current page's choices if storage is unavailable. */ }
+}
+loadFeedbackPrefs();
+function setFeedbackPref(key, value){
+  feedbackPrefs[key] = value;
+  try { localStorage.setItem("hanoipath-feedback", JSON.stringify(feedbackPrefs)); } catch {}
+  if (key === "voice" && !value && !window.hanoiGestures?.enabled) window.speechSynthesis?.cancel();
+  if (key === "vibration" && !value) {
+    try { navigator.vibrate?.(0); } catch {}
+    document.querySelector(".vibration-cue")?.remove();
+    document.querySelector(".phone").classList.remove("vibrating");
+  }
+}
 const current = document.body.dataset.screen;
 const rootUrl = new URL("../", location.href);
 const transferKey = "hanoipath:d9:next:" + rootUrl.pathname;
@@ -71,7 +92,7 @@ function newTrip() {
     pauseReason:"", walkStep:0, approaching:false,
     riderOK:false, driverOK:false,
     callFrom:"arrived", driverArrived:false,
-    meetingAgreed:false, callUnresolved:false, incomingCall:false, passengerMismatch:false};
+    meetingAgreed:false, incomingCall:false, passengerMismatch:false};
 }
 function previewTrip(screen=current) {
   const sample = newTrip();
@@ -147,9 +168,6 @@ function findPlaces(query){
   }).sort((a, b) => a.walkMetres - b.walkMetres);
 }
 function pickup(){return pickups[trip.pickup];}
-function alternativeGate(){
-  return pickups.findIndex((gate,index)=>index!==trip.pickup && !gate.report && gate.address==="Đại Cồ Việt");
-}
 function walkTarget(){return trip.walking==="pickup"?pickup().name:displayName()+", "+trip.place.entrance;}
 function pickupRoute(){return trip.walking === "pickup" ? pickup() : null;}
 function campusWalk(){return trip.walking === "destination" ? trip.place?.demoWalk : null;}
@@ -228,14 +246,6 @@ function reportLocation(){
 function walkSteps(){
   if (trip.walking === "pickup") {
     const p=pickupRoute() || pickup();
-    if(trip.walkFromGate!=null){
-      const origin=pickups[trip.walkFromGate].name;
-      return [
-        {direction:"Ahead",icon:"↑",now:"Leave "+origin+" on the campus path toward "+p.name+". Sidewalk conditions are unknown.",next:"Follow the campus signs for "+p.name+".",landmark:origin},
-        {direction:"Approaching",icon:"↑",now:"Approaching "+p.name+" on "+p.address+".",next:"Listen for the gate and street traffic.",landmark:"Approach to "+p.name},
-        {direction:"Arrived area",icon:"●",now:"You are near "+p.landmark+".",next:"Confirm only if you recognize this pickup point.",landmark:p.landmark,arrival:true}
-      ];
-    }
     if (p.steps && !trip.detour) return p.steps;
     if (p.report && !trip.detour) return [
       {direction:"Ahead", icon:"↑", now:"From D9, follow the campus walkway to the courtyard.", next:"Stop before the reported obstruction on the approach to "+p.name+".", landmark:"D9 parking area"},
@@ -287,8 +297,7 @@ function advanceWalkStep(){
   if (trip.walkStep < steps.length-1) {
     trip.walkStep++; remember();
     if (steps[trip.walkStep].arrival) {
-      navigator.vibrate?.([90, 60, 90]);
-      showVibration();
+      vibrate([90, 60, 90]);
     }
     speak(values.cue());
   }
@@ -306,7 +315,6 @@ function beginWalk(purpose){
   trip.walkStep = 0;
   trip.approaching = false;
   if (pickupRoute()?.report) alertBlocked();
-  else if(trip.walkFromGate!=null)boundary("walking");
   else go("walking");
 }
 function vehicleType(){return trip.service==="Motorbike taxi"?"Blue Honda Wave":"White taxi";}
@@ -342,9 +350,9 @@ const values={
   reportPlace:reportLocation
 };
 function bindText(){for(const n of document.querySelectorAll("[data-text]"))n.textContent=values[n.dataset.text]();}
-function speak(message){
+function speak(message, requested = false){
   if(window.hanoiGestures?.enabled){window.hanoiGestures.announce(message);return;}
-  if(window.speechSynthesis && window.SpeechSynthesisUtterance){
+  if((requested || feedbackPrefs.voice) && window.speechSynthesis && window.SpeechSynthesisUtterance){
     speechSynthesis.cancel();
     const utterance=new SpeechSynthesisUtterance(message);
     utterance.lang="en";
@@ -357,7 +365,7 @@ function speak(message){
 // Start the alert during the triggering gesture, before the spoken warning.
 let blockedAlertPending=false;
 function playBlockedAlert(){
-  try{navigator.vibrate?.([160,70,120]);}catch{}
+  vibrate([160,70,120], false);
   try{
     const AudioCtx=window.AudioContext||window.webkitAudioContext;
     const ctx=new AudioCtx();
@@ -414,10 +422,16 @@ function playCue(name){
       g.gain.setValueAtTime(.14,t);g.gain.exponentialRampToValueAtTime(.001,t+d);
       o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+d);t+=d+.04;}
   }catch{}
-  if(cue.vibrate.length){try{navigator.vibrate?.(cue.vibrate);}catch{}showVibration();}
+  if(cue.vibrate.length) vibrate(cue.vibrate);
+}
+function vibrate(pattern, preview = true){
+  if(!feedbackPrefs.vibration) return;
+  try { navigator.vibrate?.(pattern); } catch {}
+  if(preview) showVibration();
 }
 // Flow 4 demo: the laptop cannot vibrate, so the phone frame shakes and says so.
 function showVibration(){
+  if(!feedbackPrefs.vibration) return;
   const phone=document.querySelector(".phone");
   if(!phone||phone.querySelector(".vibration-cue"))return;
   const tag=document.createElement("span");tag.className="vibration-cue";tag.setAttribute("aria-hidden","true");
@@ -439,7 +453,7 @@ function playEarcon(freqs,pattern=[160]){
       setTimeout(()=>ctx.close?.(),freqs.length*220+220);
     }
   }catch{}
-  try{navigator.vibrate?.(pattern);}catch{}
+  vibrate(pattern, false);
 }
 function notifyTransition(screen,freqs,useBoundary=false){
   for(const b of document.querySelectorAll(".phone button,.demo-events button"))b.disabled=true;
@@ -485,7 +499,7 @@ document.addEventListener("click",event=>{
   if(d.go)go(d.go);
   else if(d.boundary)boundary(d.boundary);
   else if(d.walk)beginWalk(d.walk);
-  else if(d.say)speak(values[d.say]());
+  else if(d.say)speak(values[d.say](), true);
   else if(d.action)sharedActions[d.action]();
 });
 for(const input of document.querySelectorAll("[data-field]")){

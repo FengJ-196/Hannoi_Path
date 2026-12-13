@@ -104,15 +104,14 @@ function rideMessage(){
 function changeStage(next){
   trip.rideStage = next;
   renderRide();
-  navigator.vibrate?.([120,70,120]);
-  showVibration();
+  vibrate([120,70,120]);
   el("title").focus();
   if (window.hanoiGestures?.enabled) notifyScreen();
   else speak(rideMessage());
 }
 start.onclick = () => changeStage("moving");
 dropoff.onclick = () => changeStage("dropped");
-el("ride-status").onclick = () => speak(rideMessage() + " " + values.driverAndVehicle());
+el("ride-status").onclick = () => speak(rideMessage() + " " + values.driverAndVehicle(), true);
 finish.onclick = () => { if (trip.rideStage === "dropped") finishJourney(); };
 if (trip.vibrate) { delete trip.vibrate; showVibration(); }
 renderRide();

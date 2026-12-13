@@ -291,22 +291,14 @@
     const gate = selected?.name.split(" (")[0];
     const bypass = selected?.report && trip.detour;
     let path = bypass ? gateDetour : gates[gate];
-    const origin=pickups[trip.walkFromGate];
     const atPickup = ["arrived","call"].includes(current);
-    if (bypass && !origin && trip.detourStart) {
+    if (bypass && trip.detourStart) {
       path = gateDetour.slice(gateDetour.indexOf(courtyard));
       if (trip.detourApproach) {
         const route = gates[gate];
         const next = trip.detourStart === 2 ? gateBlockage : courtyard;
         path.unshift(approachSegment(route, 0, route.indexOf(next))[0]);
       } else if (trip.detourStart === 2) path.unshift(gateBlockage);
-    }
-    if(origin && path){
-      const old=origin.report?gateDetour:gates[origin.name.split(" (")[0]];
-      // Join the two campus paths at their last shared waypoint.
-      let fork=0;
-      while(old[fork+1] && old[fork+1].every((v,i)=>v===path[fork+1]?.[i]))fork++;
-      path=old.slice(fork).reverse().concat(path.slice(fork+1));
     }
     caption.textContent = current === "pickup" && !selected
       ? "D9 · Hover over or focus a pickup to preview its route."
@@ -321,12 +313,11 @@
     place(234, 417, "Hồ Tiền");
     place(163, 431, "D8");
     if(atPickup)caption.textContent="Rider at "+selected.landmark;
-    else if(origin)caption.textContent=origin.name+" → "+selected.name;
     else if (bypass) caption.textContent += " · Detour";
     const inGuidance = guidanceScreens.includes(current);
     const index = inGuidance ? trip.walkStep || 0 : 0;
     const last = path ? path.length - 1 : 0;
-    const originalApproach = selected?.report && !bypass && !origin && inGuidance;
+    const originalApproach = selected?.report && !bypass && inGuidance;
     const steps = originalApproach
       ? [0, path.indexOf(courtyard), path.indexOf(gateBlockage)]
       : selected?.steps && !bypass
@@ -350,7 +341,7 @@
       label(obstruction, "Obstruction", red, 18, 34);
     }
     if(atPickup)dot(path.at(-1),blue,10);
-    else if(!origin){
+    else {
       dot(start, green);
       label(start, "D9 · Start", green, 0, 36);
     }

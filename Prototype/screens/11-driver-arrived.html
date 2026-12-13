@@ -32,8 +32,6 @@
       <button class="action primary" id="call-driver" data-action="call">Call driver</button>
       <button class="action primary" id="verify-driver" aria-describedby="verify-hint" hidden>Verify driver</button>
       <span class="sr" id="verify-hint">Confirm the driver’s spoken name and full plate match your booking.</span>
-      <button class="action" id="keep-gate" hidden>Keep current pickup</button>
-      <button class="action primary" id="change-gate" hidden>Accept and start guidance</button>
       <button class="action" id="cancel-ride">Cancel ride</button>
       <button class="action primary" id="keep-ride" hidden>Keep ride</button>
       <button class="action danger" id="confirm-cancel" hidden>Yes, cancel ride</button>
@@ -63,17 +61,12 @@ if(trip.service==="Motorbike taxi"){
 let cancelling=false;
 function renderPickup(){
   const arrived=trip.driverArrived;
-  const proposed=trip.proposedGate!=null;
   const checking=trip.riderOK;
   let title=arrived?"Driver has arrived":"Waiting for driver";
   let note="";
   if(trip.meetingAgreed)title="Driver coming to you";
   if(trip.passengerMismatch)note="Passenger details didn’t match. Pickup is unconfirmed.";
   if(checking)title="Waiting for driver confirmation";
-  if(proposed){
-    title="Change pickup gate?";
-    note="Your driver suggests "+pickups[trip.proposedGate].landmark+" instead of "+values.meetingSpot()+".";
-  }
   if(cancelling){
     title="Cancel this ride?";
     note="This will end your booking with "+values.driverName()+".";
@@ -83,15 +76,14 @@ function renderPickup(){
   el("pickup-message").hidden=!note;
   el("pickup-message").textContent=note;
   el("arrival-sr").textContent=note || values.driverAndVehicle();
-  el("replay-driver").hidden=el("call-driver").hidden=cancelling||proposed;
-  el("verify-driver").hidden=!arrived||checking||cancelling||proposed;
-  el("call-driver").textContent=trip.callUnresolved||trip.meetingAgreed?"Call driver again":"Call driver";
+  el("replay-driver").hidden=el("call-driver").hidden=cancelling;
+  el("verify-driver").hidden=!arrived||checking||cancelling;
+  el("call-driver").textContent=trip.meetingAgreed?"Call driver again":"Call driver";
   el("call-driver").classList.toggle("primary",!arrived||checking);
-  el("keep-gate").hidden=el("change-gate").hidden=!proposed||cancelling;
   el("cancel-ride").hidden=cancelling;
   el("keep-ride").hidden=el("confirm-cancel").hidden=!cancelling;
   el("driver-match").hidden=el("driver-mismatch").hidden=!checking||cancelling;
-  el("driver-calls").disabled=el("simulate-arrival").disabled=cancelling||proposed;
+  el("driver-calls").disabled=el("simulate-arrival").disabled=cancelling;
 }
 function updatePickup(){
   renderPickup();
@@ -101,7 +93,7 @@ function updatePickup(){
 }
 el("verify-driver").onclick=()=>{
   trip.riderOK=true;
-  trip.callUnresolved=trip.meetingAgreed=trip.passengerMismatch=false;
+  trip.meetingAgreed=trip.passengerMismatch=false;
   updatePickup();
 };
 el("driver-match").onclick=()=>{
@@ -117,15 +109,6 @@ el("driver-mismatch").onclick=()=>{
 el("cancel-ride").onclick=()=>{cancelling=true;updatePickup();};
 el("keep-ride").onclick=()=>{cancelling=false;updatePickup();};
 el("confirm-cancel").onclick=()=>navigate("search",[],newTrip(),null);
-el("keep-gate").onclick=()=>{delete trip.proposedGate;updatePickup();};
-el("change-gate").onclick=()=>{
-  trip.walkFromGate=trip.pickup;
-  trip.pickup=trip.proposedGate;
-  delete trip.proposedGate;
-  trip.driverArrived=trip.meetingAgreed=trip.callUnresolved=trip.passengerMismatch=false;
-  trip.riderOK=trip.driverOK=false;
-  beginWalk("pickup");
-};
 renderPickup();
 setupDriverArrival(updatePickup);
 if(trip.vibrate){

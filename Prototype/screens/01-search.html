@@ -30,6 +30,13 @@
       <div class="divider" aria-hidden="true">or</div>
       <input id="destination-query" class="field" type="text" data-field="query" placeholder="Type a place" aria-label="Type a place" enterkeyhint="search">
       <button class="action" id="search">Search</button>
+      <button class="option destination-option" id="recent-place" aria-label="Recent destination, D8, Main entrance">
+        <span class="recent-label">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg>
+          Recent destination
+        </span>
+        <b>D8, Main entrance</b>
+      </button>
     </div>
     </div>
     <div class="popup-backdrop" id="no-match" hidden>
@@ -146,6 +153,11 @@ function findDestination() {
   go("destination");
 }
 el("search").onclick = findDestination;
+// Fixed example only. The prototype never records actual recent journeys.
+el("recent-place").onclick = () => {
+  setQuery("D8");
+  findDestination();
+};
 query.onkeydown = event => { if (event.key === "Enter") findDestination(); };
 </script>
 <script src="../talkback-demo.js"></script>

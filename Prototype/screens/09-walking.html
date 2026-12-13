@@ -173,7 +173,6 @@ arrive.onclick = () => {
   if (!walkStep().arrival || trip.pauseReason || arrive.disabled) return;
   arrive.disabled = true;
   if (trip.walking === "pickup") {
-    delete trip.walkFromGate;
     boundary("arrived");
   }
   else finishJourney();

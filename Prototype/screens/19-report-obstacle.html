@@ -53,7 +53,7 @@ function stopDictation(){
 function reviewText(){
   stopDictation();
   description.focus();
-  if(!window.hanoiGestures?.enabled && description.value.trim())speak(description.value);
+  if(!window.hanoiGestures?.enabled && description.value.trim())speak(description.value, true);
 }
 mic.onclick=()=>{
   if(timer!==null)return reviewText();

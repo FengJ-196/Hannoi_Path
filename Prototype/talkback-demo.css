@@ -69,6 +69,7 @@
   .demo-mode__row { justify-content: space-between; gap: 6px; }
   .demo-mode__screen { flex-basis: 100%; }
   .demo-theme { order: -1; }
+  .demo-theme span { min-width: 60px; padding: 0 6px; }
   .demo-mode__help { order: -1; }
 }
 .demo-mode button { cursor: pointer; min-height: 44px; font: inherit; }

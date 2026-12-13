@@ -13,6 +13,7 @@
         <div class="demo-theme" role="radiogroup" aria-label="Phone preview theme">
           <label><input type="radio" name="theme" value="light"><span>Light</span></label>
           <label><input type="radio" name="theme" value="dark"><span>Dark</span></label>
+          <label><input type="radio" name="theme" value="contrast"><span>High contrast</span></label>
         </div>
       </div>
       <div class="demo-mode__guide" id="gesture-guide" hidden>
@@ -28,16 +29,67 @@
       <p class="demo-mode__readout" hidden></p>
     </div>`;
   document.body.prepend(panel);
+  const opener = document.createElement("button");
+  opener.id = "preferences-button";
+  opener.setAttribute("aria-label", "Preferences");
+  opener.setAttribute("aria-haspopup", "dialog");
+  opener.title = "Preferences";
+  opener.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M3 7h3m6 0h9M3 17h9m6 0h3"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/>
+    </svg><span>Preferences</span>`;
+  document.getElementById("top").append(opener);
+  const dialog = document.createElement("dialog");
+  dialog.id = "preferences";
+  dialog.setAttribute("aria-labelledby","preferences-title");
+  dialog.innerHTML = `
+    <h2 id="preferences-title" tabindex="-1" autofocus>Preferences</h2>
+    <button class="sharing-control" role="switch" data-pref="contrast">
+      <span>High contrast</span><span class="switch-track" aria-hidden="true"></span>
+    </button>
+    <button class="sharing-control" role="switch" data-pref="voice" aria-describedby="voice-note">
+      <span>Automatic voice guidance</span><span class="switch-track" aria-hidden="true"></span>
+    </button>
+    <p id="voice-note">When off, you can still use Repeat and your screen reader.</p>
+    <button class="sharing-control" role="switch" data-pref="vibration">
+      <span>Vibration</span><span class="switch-track" aria-hidden="true"></span>
+    </button>
+    <button class="action primary" id="preferences-done">Done</button>`;
+  surface.append(dialog);
+  const switches = dialog.querySelectorAll("[data-pref]");
+  function positionPreferences() {
+    if (matchMedia("(max-width: 600px)").matches) surface.scrollIntoView({block:"start"});
+    const rect = surface.getBoundingClientRect();
+    const top = Math.max(0,rect.top, getComputedStyle(panel).position === "sticky" ? panel.offsetHeight : 0);
+    const bottom = Math.min(innerHeight,rect.bottom);
+    dialog.style.left = (rect.left + rect.width / 2) + "px";
+    dialog.style.top = (top + bottom) / 2 + "px";
+    dialog.style.maxHeight = Math.max(120, bottom - top - 24) + "px";
+    dialog.style.width = (rect.width - 24) + "px";
+  }
+  opener.onclick = () => {
+    positionPreferences();
+    dialog.showModal();
+  };
+  window.addEventListener("resize", () => { if(dialog.open) positionPreferences(); });
+  dialog.querySelector("#preferences-done").onclick = () => dialog.close();
+  dialog.onclose = () => opener.focus({preventScroll:true});
+  for (const button of switches) button.onclick = () => {
+    const key = button.dataset.pref;
+    setFeedbackPref(key, !feedbackPrefs[key]);
+    applyTheme();
+  };
   const themeControl = panel.querySelector(".demo-theme");
   const systemTheme = matchMedia("(prefers-color-scheme: dark)");
   const themeKey = "hanoipath-theme";
   let preference;
   function applyTheme() {
-    const theme = preference || (systemTheme.matches ? "dark" : "light");
+    const theme = feedbackPrefs.contrast ? "contrast" : preference || (systemTheme.matches ? "dark" : "light");
     surface.dataset.theme = theme;
+    for (const button of switches) button.setAttribute("aria-checked", String(feedbackPrefs[button.dataset.pref]));
     themeControl.querySelector('input[value="' + theme + '"]').checked = true;
   }
   function restoreTheme() {
+    loadFeedbackPrefs();
     try {
       const saved = localStorage.getItem(themeKey);
       preference = saved === "light" || saved === "dark" ? saved : null;
@@ -45,8 +97,12 @@
     applyTheme();
   }
   themeControl.addEventListener("change", event => {
-    preference = event.target.value;
-    try { localStorage.setItem(themeKey, preference); } catch {}
+    const contrast = event.target.value === "contrast";
+    setFeedbackPref("contrast", contrast);
+    if (!contrast) {
+      preference = event.target.value;
+      try { localStorage.setItem(themeKey, preference); } catch {}
+    }
     applyTheme();
   });
   restoreTheme();
@@ -77,7 +133,7 @@
     speech.speak(utterance);
   }
   function items() {
-    return Array.from(surface.querySelectorAll(itemSelector)).filter(node =>
+    return Array.from((dialog.open ? dialog : surface).querySelectorAll(itemSelector)).filter(node =>
       node.getClientRects().length && !node.closest('[hidden],[aria-hidden="true"]') &&
       (!node.closest("details:not([open])") || node.matches("summary")) &&
       (node.textContent.trim() || node.matches("input,textarea"))
@@ -210,7 +266,7 @@
   }, true);
   document.addEventListener("keydown", event => {
     if (!enabled || editable(event.target) || event.altKey || event.ctrlKey || event.metaKey ||
-        document.querySelector("dialog[open]") || !(surface.contains(event.target) || event.target === document.body)) return;
+        !(surface.contains(event.target) || event.target === document.body)) return;
     if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
       event.preventDefault(); move(event.key === "ArrowRight" ? 1 : -1);
     } else if (event.key === "Enter" && selected) { event.preventDefault(); activate(); }
