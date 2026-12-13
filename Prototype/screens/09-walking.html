@@ -12,17 +12,15 @@
   <main class="phone" aria-label="HanoiPath rider prototype">
     <div class="page" id="guidance">
     <div class="top" id="top"></div>
-    <h1 id="title" tabindex="-1" aria-describedby="walk-now">
-      <span class="destination-label">Destination</span>
-      <span id="walk-target"></span>
-    </h1>
-    <span id="walk-now" data-text="cue" hidden></span>
+    <header class="ride-heading">
+      <div class="status-icon" id="direction-icon" aria-hidden="true"></div>
+      <h1 id="title" tabindex="-1" aria-describedby="walk-now"><span id="direction-label"></span></h1>
+      <span id="walk-now" data-text="cue" hidden></span>
+    </header>
     <div id="cards">
-      <div class="navigation-card">
-        <div class="wf walk-direction" role="group" aria-labelledby="direction-label" id="maneuver">
-          <span id="direction-icon" aria-hidden="true"></span>
-          <strong id="direction-label"></strong>
-        </div>
+      <div class="wf place-card">
+        <span class="place-label" id="walk-target-label">Destination</span>
+        <strong class="place-name" id="walk-target"></strong>
         <canvas id="route-preview" width="680" height="310" aria-hidden="true" hidden></canvas>
       </div>
       <p id="alternative-summary" hidden></p>
@@ -33,7 +31,7 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zM16 9q3 3 0 6m3-9q6 6 0 12"/></svg>
         <span id="repeat-label">Repeat</span>
       </button>
-      <button class="action primary" id="alternative-path" aria-describedby="alternative-details" hidden>Use alternative path</button>
+      <button class="action" id="alternative-path" aria-describedby="alternative-details" hidden>Use alternative path</button>
       <button class="action soft" id="end-navigation" hidden>End navigation</button>
       <button class="action primary" id="arrive-button" aria-describedby="arrive-help" hidden>Finish navigation</button>
     </div>
@@ -82,7 +80,8 @@ const iconPaths={
   "↑":'<path d="M12 20V5m0 0-6.5 6.5M12 5l6.5 6.5"/>',
   "↰":'<path d="M17 19v-7H6m0 0 4-4m-4 4 4 4"/>',
   "↱":'<path d="M7 19v-7h11m0 0-4-4m4 4-4 4"/>',
-  "●":'<circle cx="12" cy="12" r="4.5" fill="currentColor" stroke="none"/>'
+  "●":'<path d="M20 10c0 5.8-8 12-8 12S4 15.8 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/>',
+  "blocked":'<path d="M8 2h8l6 6v8l-6 6H8l-6-6V8zM12 7v6m0 4v.1"/>'
 };
 function paintDirectionIcon(icon){
   el("direction-icon").innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+(iconPaths[icon]||iconPaths["↑"])+'</svg>';
@@ -96,12 +95,15 @@ function updateWalkControls(step){
   el("simulate-arrival").disabled = stopped;
   arrive.disabled = stopped;
   const repeat = el("repeat-direction");
+  repeat.classList.toggle("primary", !blocked && !step.arrival);
+  el("alternative-path").classList.toggle("primary", blocked);
   repeat.dataset.say = blocked ? "obstruction" : "cue";
   repeat.setAttribute("aria-label", blocked ? "Repeat warning" : step.arrival ? "Repeat landmark" : "Repeat direction");
   el("repeat-label").textContent = blocked ? "Repeat warning" : "Repeat";
   el("end-navigation").hidden = !blocked;
-  el("direction-icon").hidden = blocked;
+  el("direction-icon").classList.toggle("blocked", blocked);
   if (blocked) {
+    paintDirectionIcon("blocked");
     el("direction-label").textContent = "Path blocked";
     el("walk-now").textContent = values.obstruction();
   }
@@ -147,7 +149,7 @@ arrive.onclick = () => {
 };
 setupDriverArrival(()=>el("title").focus({preventScroll:true}));
 el("walk-target").textContent = walkTarget();
-el("title").setAttribute("aria-label", "Destination: " + walkTarget());
+if (trip.walking === "pickup") el("walk-target-label").textContent = "Pickup point";
 approachBtn.onclick=()=>{
   trip.approaching = true;
   refreshWalk();

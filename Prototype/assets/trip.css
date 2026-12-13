@@ -353,14 +353,14 @@ button:active:not(:disabled) { filter: brightness(.93); }
   border-color: var(--blue);
   color: var(--blue);
 }
-.action.primary, #repeat-direction {
+.action.primary {
   background: var(--sun);
   color: var(--night);
   border-color: var(--night);
   min-height: 70px;
   font-size: 1.375rem;
 }
-[data-theme=dark] :is(.primary, #repeat-direction) { border-color: var(--sun); }
+[data-theme=dark] .primary { border-color: var(--sun); }
 .action:disabled { background: var(--wash); color: var(--muted); border: 2px dashed var(--line); cursor: default; }
 .action.danger { color: var(--danger); border-color: currentColor; }
 #cancel-ride, #cancel-request, .soft[data-action="restart"] {
@@ -674,30 +674,16 @@ input::placeholder { color: var(--muted); opacity: 1; }
 @keyframes sheet-up { from { transform: translateY(40%); opacity: .3; } }
 
 /* Walking instructions, recovery and simulated camera alerts */
-#guidance { gap: 0; }
-#guidance #title {
-  margin: 0 calc(-1 * var(--pad));
-  padding: 2px var(--pad) 10px;
-  background: var(--night);
-  color: white;
-  font-size: 1.25rem;
-  line-height: 1.34;
-  letter-spacing: -.02em;
-}
-.destination-label { display: block; color: #dbe6ff; font-size: 1.0625rem; font-weight: 500; margin-bottom: 4px; }
-.navigation-card {
-  background: var(--night);
-  color: white;
-  margin-inline: calc(-1 * var(--pad));
-}
-.walk-direction { display: grid; justify-items: center; gap: 12px; padding: 17px 15px 28px; text-align: center; }
-#direction-icon svg { display: block; width: 92px; height: 92px; stroke-width: 2.6; color: var(--sun); }
-#direction-label { font-weight: 800; font-size: 2.4375rem; line-height: 1.15; letter-spacing: -.04em; }
-#route-preview { display: block; width: 100%; height: auto; border-radius: 20px 20px 0 0; }
+#guidance .place-card { grid-template-columns: minmax(0, 1fr); }
+#guidance #title { text-wrap: balance; }
+#direction-icon { background: var(--sun); }
+#direction-icon svg { width: 68%; height: 68%; stroke: var(--night); }
+#direction-icon.blocked { background: var(--red); }
+#direction-icon.blocked svg { stroke: white; }
+#route-preview { display: block; width: 100%; height: auto; margin-top: 11px; border-radius: 10px; }
 [data-theme=dark] #route-preview {
   filter: brightness(.92) invert(1) grayscale(1) sepia(1) hue-rotate(172deg) saturate(2.8) brightness(1.5);
 }
-#guidance #actions { padding-top: 16px; }
 #repeat-direction svg { width: 26px; height: 26px; }
 .blockage-sheet { padding-top: 0; gap: 16px; }
 .warning-heading {
@@ -752,9 +738,9 @@ input::placeholder { color: var(--muted); opacity: 1; }
 /* Ride progress and trip completion */
 .finish-location { display: grid; gap: 4px; text-align: center; margin: 4px 0 14px; color: var(--muted); }
 .finish-location strong { font-size: 1.5rem; color: var(--ink); line-height: 1.25; }
-[data-screen=matched] .phone { gap: 14px; }
-[data-screen=matched] .place-card { gap: 3px; padding: 14px; text-wrap: balance; }
-[data-screen=matched] #actions { padding-top: 6px; }
+[data-screen=matched] .phone, #guidance { gap: 14px; }
+:is([data-screen=matched], [data-screen=walking]) .place-card { gap: 3px; padding: 14px; text-wrap: balance; }
+:is([data-screen=matched], [data-screen=walking]) #actions { padding-top: 6px; }
 #ride-entrance { font-weight: 700; color: var(--blue); }
 .ride-heading { text-align: center; }
 .ride-heading .status-icon { margin: 6px auto 16px; }
@@ -822,12 +808,10 @@ input::placeholder { color: var(--muted); opacity: 1; }
 .phone {
   --alternate: #e1edff;
   --secondary: #e1edff;
-  --accent-panel: #0b1736;
 }
 .phone[data-theme=dark] {
   --alternate: #29466e;
   --secondary: #223e62;
-  --accent-panel: #203455;
 }
 .phone :is(.option,.action,.sharing-control,.summary-list,.place-card,.plate-card,.ride-details) { border-width: 3px; }
 .phone :is(.option,.transport-choice,.sharing-control):nth-child(even of :is(.option,.transport-choice,.sharing-control)),
@@ -838,7 +822,6 @@ input::placeholder { color: var(--muted); opacity: 1; }
 .phone #pickup-message { background: var(--paper); border: 3px solid var(--danger); }
 .phone #edit-search { background: var(--sun); color: var(--night); }
 #replay-driver, #retry-check, #change { background: var(--secondary); }
-#alternative-path { background: var(--accent-panel); border-color: var(--blue); color: white; }
 #reject-vehicle, #confirm-cancel, #rebook, #confirm-rebook { background: var(--red); border-color: var(--danger); color: white; }
 #cancel-request, #cancel-ride, .phone .soft[data-action="restart"] { background: var(--paper); border: 3px solid currentColor; }
 .phone .call-actions #speaker[aria-checked=false] { background: var(--alternate); }
@@ -853,7 +836,6 @@ input::placeholder { color: var(--muted); opacity: 1; }
   --wash: #172b46;
   --alternate: #19385e;
   --secondary: #19385e;
-  --accent-panel: #19385e;
   --ink: white;
   --muted: white;
   --line: white;
@@ -865,8 +847,6 @@ input::placeholder { color: var(--muted); opacity: 1; }
 [data-theme=contrast] .skyline { display: none; }
 [data-theme=contrast] #search-page h1 { margin-top: 0; }
 [data-theme=contrast] .top { background: #10233e; border-bottom: 3px solid white; }
-[data-theme=contrast] #guidance #title { background: black; border-bottom: 3px solid white; }
-[data-theme=contrast] .navigation-card { background: var(--wash); }
 [data-theme=contrast] #replay-driver { background: white; color: black; border-color: white; }
 [data-theme=contrast] #cancel-ride, [data-theme=contrast] #cancel-request { border-width: 3px; }
 [data-theme=contrast] .option.destination-option:only-child { background: var(--alternate); }
@@ -875,8 +855,7 @@ input::placeholder { color: var(--muted); opacity: 1; }
 [data-theme=contrast] .box { border-color: white; }
 [data-theme=contrast] .summary-row + .summary-row { border-color: white; }
 [data-theme=contrast] #recent-place { border-color: white; }
-[data-theme=contrast] .action.primary, [data-theme=contrast] #repeat-direction { border-color: white; }
-[data-theme=contrast] #alternative-path { background: white; color: black; border-color: black; }
+[data-theme=contrast] .action.primary { border-color: white; }
 [data-theme=contrast] .plate-badge { color: black; background: white; }
 [data-theme=contrast] .vehicle-tag { background: white; color: black; }
 [data-theme=contrast] .sharing-control .switch-track { box-shadow: inset 0 0 0 3px white; }
@@ -890,7 +869,6 @@ input::placeholder { color: var(--muted); opacity: 1; }
 [data-theme=contrast] :is(.status-icon,.switch-track,.popup,.warning-heading,.box) { box-shadow: inset 0 0 0 2px white; }
 [data-theme=contrast] .status-pending { border-top-color: black; }
 
-[data-theme=contrast] .destination-label { color: white; }
 [data-theme=contrast] .sharing-control[aria-checked=true] .switch-track { background: #ff0; }
 [data-theme=contrast] .sharing-control[aria-checked=true] .switch-track::before { background: black; }
 [data-theme=contrast] .switch-track { background: black; }
@@ -901,7 +879,6 @@ input::placeholder { color: var(--muted); opacity: 1; }
 
 @media (max-width: 360px) {
   .phone h1, .phone .popup h1 { font-size: 1.875rem; }
-  #direction-label { font-size: 2rem; }
 }
 @media (max-width: 21rem) {
   .pickup-choice { grid-template-columns: minmax(0,1fr); }

@@ -464,6 +464,33 @@ async function detect(page,scene) {
   await expect(page.locator('#sim-advance')).toBeDisabled();
 }
 
+test('@walk Walking and ride status share heading, destination and button proportions', async ({page}) => {
+  const picker = page.locator('.demo-mode__screen');
+  const proportions = async () => {
+    await page.evaluate(() => document.fonts.ready);
+    return page.locator('.phone').evaluate(phone => {
+      const style = selector => getComputedStyle(phone.querySelector(selector));
+      return {
+        heading: style('#title').fontSize,
+        icon: style('.status-icon').width,
+        label: style('.place-label').fontSize,
+        name: style('.place-name').fontSize,
+        padding: style('.place-card').padding,
+        primary: style('#actions .primary:not([hidden])').fontSize
+      };
+    });
+  };
+  await picker.selectOption('walking');
+  await expect(page.locator('#title')).toHaveAccessibleName(/Go straight.*35/);
+  await expect(page.locator('#title')).toHaveAccessibleDescription(/From D9 parking/);
+  await expect(page.locator('.place-label')).toHaveText('Destination');
+  await expect(page.locator('#route-preview')).toBeVisible();
+  const walking = await proportions();
+  await picker.selectOption('matched');
+  await expect(page.locator('#ride-status')).toBeVisible();
+  expect(walking).toEqual(await proportions());
+});
+
 test('@walk Walking offers replay and detours without a manual report action',async({page})=>{
   await startD8(page);
   await expect(page.locator('.demo-mode__screen option[value="report"]')).toHaveCount(0);
@@ -483,6 +510,7 @@ test('@ride Pickup guidance only offers available walking actions',async({page})
   await page.locator('#sim-accept').click();
   await page.locator('[data-walk="pickup"]').click();
   await expect(page.locator('#actions').getByRole('button')).toHaveText(['Repeat']);
+  await expect(page.locator('.place-label')).toHaveText('Pickup point');
   await expect(page.locator('#walk-target')).toContainText(gate);
   await expect(page.locator('#sim-advance')).toBeEnabled();
   await advance(page,'Tạ Quang Bửu');
@@ -524,6 +552,7 @@ test('@walk Full blockage requires a detour even after dismissal and reload',asy
   await expect(page.getByRole('alertdialog')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.locator('#direction-label')).toHaveText('Path blocked');
+  await expect(page.locator('#actions .primary:visible')).toHaveText(['Use alternative path']);
   await expect(page.locator('#sim-advance')).toBeDisabled();
   await expect(page.getByRole('button',{name:/Repeat warning/})).toBeVisible();
   await page.reload();
@@ -554,6 +583,10 @@ test('@walk Repeated camera demo can change from partial to blocked without chan
 test('@walk TalkBack reads the simulated warning and lets the rider choose a detour',async({page})=>{
   await startD8(page);
   await page.getByRole('switch',{name:'TalkBack simulation'}).click();
+  await page.locator('#title').focus();
+  await expect(page.locator('.demo-mode__readout')).toContainText(/Go straight.*From D9 parking/);
+  await page.keyboard.press('ArrowRight');
+  await expect(page.locator('.demo-mode__readout')).toContainText(/Destination.*D8, Main entrance/);
   await detect(page,'partial');
   await expect(page.locator('.demo-mode__readout')).toContainText('A box');
   await page.keyboard.press('ArrowRight');
