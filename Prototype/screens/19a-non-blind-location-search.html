@@ -22,11 +22,11 @@
 <div id="status" class="sr" role="status"></div>
 <script src="../assets/trip.js"></script>
 <script>
-const currentLocation = "D9, Đại học Bách khoa Hà Nội";
+const currentLocation = reportLocation();
 const locations = [
   ...pickups.map(p => ({name: p.name, detail: p.address})),
   ...(trip.place ? [{name: trip.place.name, detail: trip.place.address}] : []),
-  ...(campusWalk()?.obstaclePlace ? [{name: campusWalk().obstaclePlace, detail: "Courtyard path"}] : [])
+  ...(campusWalk()?.obstaclePlace ? [{name: campusWalk().obstaclePlace, detail: "Hồ Tiền lakeside path"}] : [])
 ];
 const group = el("choices");
 const rows = [];

@@ -21,10 +21,11 @@
       </button>
       <div class="voice-take" id="take" hidden>
         <span class="take-meta">Voice recording · <span id="rec-time">0:00</span></span>
-        <p class="subtitle" id="subtitle" aria-live="polite"></p>
+        <p class="wf subtitle" id="subtitle" aria-live="polite"></p>
       </div>
     </div>
     <div id="actions">
+      <button class="action soft" id="type-report" data-go="report">Type or edit report</button>
       <button class="action confirm" id="send">Submit report</button>
     </div>
   </main>
@@ -32,26 +33,34 @@
 <div id="status" class="sr" role="status"></div>
 <script src="../assets/trip.js"></script>
 <script>
-const here = "D9, Đại học Bách khoa Hà Nội";
-trip.reportPlace = here;
-bindText();
-
 const mic = el("speak"), micLabel = el("speak-label"), take = el("take");
 const recTime = el("rec-time"), subtitle = el("subtitle");
 
 // Demo: no real microphone. Simulate a recording and caption it word by word.
-const demoWords = "Parked motorbikes block the sidewalk here. A wheelchair cannot pass.".split(/\s+/);
+const demoDescription = campusWalk() && trip.reportPlace === campusWalk().obstaclePlace
+  ? "Parked motorbikes and barriers block the south walkway."
+  : "Parked motorbikes block the sidewalk here. A wheelchair cannot pass.";
+const demoWords = demoDescription.split(/\s+/);
 let recordTimer = null, captionTimer = null, seconds = 0;
 
 const stamp = s => Math.floor(s/60) + ":" + String(s%60).padStart(2,"0");
+
+if (trip.reportDetails) {
+  take.hidden = false;
+  subtitle.textContent = trip.reportDetails;
+  recTime.textContent = stamp(trip.voiceSeconds);
+  micLabel.textContent = "Record again";
+}
 
 function stopRecording() {
   clearInterval(recordTimer); clearTimeout(captionTimer);
   recordTimer = captionTimer = null;
   mic.classList.remove("listening");
-  micLabel.textContent = "Speak";
+  micLabel.textContent = "Record again";
+  el("send").disabled = el("type-report").disabled = false;
   recTime.textContent = stamp(seconds);
   trip.voiceSeconds = seconds;
+  remember();
 }
 
 function captionWord(i) {
@@ -63,13 +72,14 @@ function captionWord(i) {
 
 mic.onclick = () => {
   if (recordTimer) { stopRecording(); return; }
+  el("send").disabled = el("type-report").disabled = true;
   seconds = 1;
   take.hidden = false;
   subtitle.textContent = "";
   trip.reportDetails = "";
   recTime.textContent = stamp(seconds);
   mic.classList.add("listening");
-  micLabel.textContent = "Listening…";
+  micLabel.textContent = "Stop recording";
   speak("Listening. Describe the obstruction.");
   recordTimer = setInterval(() => { seconds += 1; recTime.textContent = stamp(seconds); }, 1000);
   captionTimer = setTimeout(() => captionWord(0), 900);

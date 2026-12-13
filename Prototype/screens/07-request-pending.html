@@ -75,7 +75,10 @@ function openPopup(kind,withSound){
   page.setAttribute("aria-hidden","true");page.inert=true;
   for(const b of demo)b.disabled=true;
   document.querySelector(".phone").prepend(popup);
-  const focus=()=>{popup.querySelector("h1").focus();notifyScreen();};
+  const dialog = popup;
+  const focus = () => {
+    if (popup === dialog) dialog.querySelector("h1").focus();
+  };
   if(withSound){playCue(kind==="booked"?"success":"failure");setTimeout(focus,650);}  // sound first, then speech
   else focus();
 }
@@ -88,7 +91,7 @@ function closePopup(){
   if(trip.status==="booked")showBooked();
   else{trip.status="";trip.sentAt=Date.now();for(const b of demo)b.disabled=false;}
   remember();
-  setTimeout(()=>{el("title").focus();notifyScreen();},200);
+  setTimeout(()=>{if (!popup) el("title").focus();},200);
 }
 // After closing "Ride booked", the screen itself becomes the booked state, so the rider is never lost.
 function showBooked(){

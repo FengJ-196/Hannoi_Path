@@ -4,7 +4,7 @@
 
 Pick the screen number from the demo and open the matching file below. Each file contains the screen heading, visible controls, and any screen-specific JavaScript. For example, change the button wording and layout for pickup selection in `screens/04-pickup.html`. Use its local script to change what happens after refreshing the options.
 
-Open a screen directly to review it with sample trip data. To test real selections and editing from Review ride, start at `index.html` and follow the trip. On Screen 07, use the external driver acceptance button to open the Ride booked pop-up, or simulate a failed request to open the Ride not booked pop-up and test retry.
+Open a screen directly to review it with sample trip data. To test real selections and editing from Review ride, start at `index.html` and follow the trip. On Screen 07, use the external driver acceptance button to open the Ride booked pop-up, or simulate five minutes without a driver to open Request pending and test Keep searching.
 
 | Screen | Editable HTML |
 |---|---|
@@ -13,10 +13,10 @@ Open a screen directly to review it with sample trip data. To test real selectio
 | 02 | [Confirm destination](screens/02-destination.html) |
 | 03 | [Choose how to go](screens/03-transport.html) |
 | 04 | [Choose a pickup point](screens/04-pickup.html) |
-| 05 | [Trip sharing](screens/05-trip-sharing.html) |
+| 05 | [For the driver](screens/05-trip-sharing.html) |
 | 06 | [Review ride](screens/06-review-ride.html) |
-| 07 | [Ride not booked yet](screens/07-request-pending.html) |
-| 07a | Ride not booked: pop-up on [Screen 07](screens/07-request-pending.html) |
+| 07 | [Finding a driver](screens/07-request-pending.html) |
+| 07a | Request pending: pop-up on [Screen 07](screens/07-request-pending.html) |
 | 08 | Ride booked: pop-up on [Screen 07](screens/07-request-pending.html) |
 | 09 | [Walking directions](screens/09-walking.html) |
 | 09a | [Sidewalk blocked](screens/09a-sidewalk-blocked.html) |
@@ -43,7 +43,7 @@ Open a screen directly to review it with sample trip data. To test real selectio
 - [Visual styles](assets/trip.css) control layout, typography, colors and spacing across rider screens. Scope a screen-only CSS change under its body selector, such as `body[data-screen="pickup"]`.
 - [Trip state and navigation](assets/trip.js) contain screen routes, Back behavior, per-tab trip selections, review edits, shared actions and fictional test locations.
 - [TalkBack simulation](talkback-demo.js) and its [styles](talkback-demo.css) handle gestures and the mode toolbar across screens.
-- [Mock pickup lookup](pickup.js) lists all four simulated street-side gate pickups on Screen 04, nearest first. Start at D9, search for Rạp Chiếu phim Quốc gia (87 Láng Hạ), choose transport, then choose a gate. The coordinates, walking distances and gate availability are demo fixtures.
+- [Mock pickup lookup](pickup.js) lists all five simulated street-side gate pickups on Screen 04, nearest first. Start at D9, search for Rạp Chiếu phim Quốc gia (87 Láng Hạ), choose transport, then choose a gate. **Cổng Trần Đại Nghĩa (HUST Entrance)** carries its own obstacle-free 250 m route through campus. The coordinates, walking distances and gate availability are demo fixtures.
 
 ## Run locally
 

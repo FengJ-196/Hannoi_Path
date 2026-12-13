@@ -13,6 +13,7 @@
       </div>
       <div class="demo-mode__guide" id="gesture-guide" hidden>
         <p>Inside the phone or pickup panel, touch and drag slowly to explore. Swipe quickly right for the next item or left for the previous one. Double-tap anywhere inside the panel to activate the highlighted item.</p>
+        <p>Walking cues and blocked-path alerts also play with the TalkBack demo off.</p>
         <p>With a mouse, drag or double-click. With a keyboard, use the left and right arrows and Enter. For Android-style touch in Chrome or Edge, open DevTools, toggle the device toolbar, and choose a phone. For actual Android TalkBack, use Normal mode.</p>
         <div class="demo-mode__row" id="gesture-shortcuts" hidden>
           <button type="button" data-step="-1">Previous item</button>
@@ -89,7 +90,7 @@
   }
   function activate() {
     const node = selected;
-    if (!node || !surface.contains(node) || node.disabled) return;
+    if (!node || !surface.contains(node) || node.disabled || node.closest("[inert]")) return;
     if (editable(node)) { node.focus(); return; }
     if (!node.matches("button,a,summary,input")) { announce(describe(node)); return; }
     node.click();

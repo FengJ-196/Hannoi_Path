@@ -51,7 +51,7 @@ button,summary {
 }
 .demo-events h2 { margin: 0 0 8px; font-size: 18px; }
 .demo-events p { margin: 0 0 12px; }
-.demo-events button { width: 100%; min-height: 48px; }
+.demo-events button { width: 100%; min-height: 52px; }
 .demo-events button + button { margin-top: 8px; }
 @media (min-width: 800px) {
   .shell:has(> .demo-events:not([hidden])) {
@@ -827,4 +827,78 @@ body[data-screen="done"] .action {
   margin-top: 6px;
   font-size: 15px;
   color: #2f332c;
+}
+
+/* Flow 1 — walking cues and obstacle recovery (screens 09–10) */
+.walk-summary {
+  background: #f7f7f2;
+  border: 1.5px solid #c9c7bf;
+}
+
+.walk-summary > span {
+  display: block;
+  margin-top: 4px;
+}
+
+.walk-summary > span > b {
+  display: inline;
+}
+
+.pause-reason {
+  background: #f7f7f2;
+  border: 1.5px solid #c9c7bf;
+  margin: 0;
+  font-weight: 600;
+}
+
+.walk-direction {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: #f7f7f2;
+  border: 2px solid #17171a;
+}
+
+.walk-direction > .direction-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  background: #ffd23f;
+  color: #141416;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+.walk-direction > .direction-icon svg {
+  display: block;
+  width: 34px;
+  height: 34px;
+}
+
+.direction-text b {
+  display: block;
+  font-size: 22px;
+  line-height: 1.2;
+}
+
+.walk-progress {
+  display: block;
+  font-size: 15px;
+  color: #44473f;
+  margin-top: 4px;
+}
+
+.walk-progress-bar {
+  height: 10px;
+  background: #eae9e5;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+#walk-progress-fill {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: #17171a;
 }

@@ -12,20 +12,42 @@
   <main class="phone" aria-label="HanoiPath rider prototype">
     <div class="statusbar" aria-hidden="true"><span>9:41</span><span>4G</span></div>
     <div class="top" id="top"></div>
-    <h1 id="title" tabindex="-1">Confirm arrival</h1>
+    <h1 id="title" tabindex="-1" aria-describedby="arrival-landmark arrival-consequence">Confirm arrival</h1>
     <div id="cards">
-      <div class="wf box"><b>Arrival landmark</b><span><span data-text="walkTarget"></span></span></div>
+      <div class="wf box"><b>Arrival landmark</b><span id="arrival-landmark"></span></div>
+      <p class="wf hint" id="arrival-consequence"></p>
     </div>
     <div id="actions">
-      <button class="action soft" data-go="walking">Keep walking</button>
-      <button class="action primary" id="arrive">I recognize the landmark</button>
+      <button class="action soft" id="repeat-landmark">Repeat landmark</button>
+      <button class="action soft" data-go="walking">Not there yet — keep walking</button>
+      <button class="action primary" id="arrive" aria-describedby="arrival-consequence">I recognize the landmark</button>
     </div>
   </main>
 </div>
 <div id="status" class="sr" role="status"></div>
 <script src="../assets/trip.js"></script>
 <script>
+const atPickup=trip.walking==="pickup";
+const landmark=atPickup?pickup().landmark:walkTarget();
+el("arrival-landmark").textContent=landmark;
+el("arrival-consequence").textContent=atPickup
+  ? "Confirm only if you recognize "+landmark+". This tells the driver you are waiting."
+  : "Confirm only if you recognize "+landmark+". This ends walking guidance.";
+el("repeat-landmark").onclick=()=>speak("Arrival landmark: "+landmark+". "+(atPickup
+  ? "Confirm only if you recognize it. This tells the driver you are waiting."
+  : "Confirm only if you recognize it. This ends walking guidance."));
 el("arrive").onclick=()=>go(trip.walking==="pickup"?"arrived":"done");
+// Arrival feedback: vibration always; the short chime is skipped while TalkBack demo is speaking.
+try{navigator.vibrate?.([90,60,90]);}catch{}
+let talkbackOn=false;
+try{talkbackOn=sessionStorage.getItem("hanoipath-talkback")==="on";}catch{}
+if(!talkbackOn){
+  try{
+    const ctx=new (window.AudioContext||window.webkitAudioContext)();
+    [660,880].forEach((f,i)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f;g.gain.value=.08;
+      o.connect(g).connect(ctx.destination);o.start(ctx.currentTime+i*.18);o.stop(ctx.currentTime+i*.18+.14);});
+  }catch{}
+}
 </script>
 <script src="../talkback-demo.js"></script>
 </body>

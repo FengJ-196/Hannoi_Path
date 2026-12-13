@@ -40,7 +40,7 @@
 <script>
 const placeInput = document.querySelector("[data-field=reportPlace]");
 if (placeInput.value.trim() === "Use current location") {
-  placeInput.value = trip.reportPlace = "D9, Đại học Bách khoa Hà Nội";
+  placeInput.value = trip.reportPlace = reportLocation();
 }
 const counts=el("counts");
 function updateCounts(){counts.setAttribute("aria-checked",String(trip.counts));}

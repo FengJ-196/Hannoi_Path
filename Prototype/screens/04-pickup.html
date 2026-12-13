@@ -41,17 +41,16 @@ async function showChoices() {
   }
   for (const i of gates) {
     const p = pickups[i], b = el("pickup-row").content.firstElementChild.cloneNode(true);
-    b.setAttribute("aria-label", p.name + ", " + p.address + ", " + p.metres + " metres on foot." + (p.report ? " Have obstruction." : ""));
+    const condition = p.report ? "Obstruction reported" : "Sidewalk condition unknown";
+    b.setAttribute("aria-label", p.name + ", " + p.landmark + ", " + p.address + ", " + p.metres + " metres on foot. " + condition);
     b.querySelector(".pickup-name").textContent=p.name;
-    b.querySelector(".pickup-address").textContent=" · "+p.address;
+    b.querySelector(".pickup-address").textContent=" · "+p.address+" · "+p.landmark;
     const walk = b.querySelector(".walk-distance");
     walk.textContent=p.metres+" m walk";
-    if (p.report) {
-      const flag = document.createElement("span");
-      flag.className = "pickup-obstruction";
-      flag.textContent = " · Have obstruction";
-      walk.append(flag);
-    }
+    const flag = document.createElement("span");
+    if (p.report) flag.className = "pickup-obstruction";
+    flag.textContent = " · " + condition;
+    walk.append(flag);
     b.onclick=()=>{trip.pickup=i;completeSetting("sharing");};
     rows.push({i,b});
     group.append(b);
@@ -59,7 +58,7 @@ async function showChoices() {
   markCurrent();
 }
 showChoices();
-el("confirm-pickup").onclick=()=>completeSetting("sharing");
+
 </script>
 <script src="../talkback-demo.js"></script>
 </body>

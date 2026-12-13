@@ -33,6 +33,16 @@
 <div id="status" class="sr" role="status"></div>
 <script src="../assets/trip.js"></script>
 <script>
+const originalSharing = trip.shared;
+const originalNote = trip.note;
+const backButton = document.querySelector("#top .back");
+if (backButton) {
+  backButton.onclick = () => {
+    trip.shared = originalSharing;
+    trip.note = originalNote;
+    back();
+  };
+}
 const sharing = el("sharing");
 sharing.setAttribute("aria-checked", String(trip.shared));
 sharing.onclick = () => {

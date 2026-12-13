@@ -43,25 +43,39 @@ const places = [
     entranceCue: "From the drop-off point, follow the paved forecourt to the main entrance steps. Stop beside the ticket office."},
   {name: "Opera House Hotel", address: "Hoan Kiem, Hanoi", entrance: "Hotel entrance",
     entranceCue: "From the drop-off point, continue under the portico to the hotel entrance. Stop at the reception desk."},
-  {name: "D10", address: "Đại học Bách khoa Hà Nội", entrance: "Main entrance", aliases: ["Building D10", "Tòa D10"],
+  {name: "D8", address: "Đại học Bách khoa Hà Nội", entrance: "Main entrance", aliases: ["Building D8", "Tòa D8", "Nhà D8"],
     demoWalk: {
-      firstCue: "Demo route: leave D9 and follow the courtyard path for 40 m to the bicycle rack.",
-      obstaclePlace: "Bicycle rack on the courtyard path between D9 and D10",
-      obstruction: "Parked motorbikes block the path beside the bicycle rack. Stop here.",
-      alternative: "From the bicycle rack, turn left onto the pedestrian path around the courtyard. Follow it for 90 m, then turn right at the D10 entrance sign."
+      firstCue: "Demo route: leave D9 parking area and walk straight ahead for 35 m toward Hồ Tiền lake.",
+      obstaclePlace: "South walkway under Hồ Tiền lake",
+      obstruction: "Parked motorbikes and barriers block the path along the bottom edge of Hồ Tiền. Stop here.",
+      alternative: "Return to the southeast corner and turn left onto the eastern lakeside path, keeping Hồ Tiền on your left. Walk 110 m north, turn left along the top of the lake for 70 m, then turn left again for 55 m until Building D8 is on your right.",
+      alternativeMetres: "230 m",
+      alternativeMinutes: 3,
+      alternativeSafety: "Follows the wide pedestrian walkway around Hồ Tiền, keeping the lake edge on your left and away from street traffic."
     }}
 ];
 const pickups = [
   {name:"Cổng Trần Đại Nghĩa", address:"Trần Đại Nghĩa", metres:220, landmark:"the street side of Cổng Trần Đại Nghĩa", location:[21.0037,105.8473],
     report:"A rider reported parked motorbikes blocking the sidewalk beside the gate sign 10 minutes ago.",
-    alternative:"Turn left at the courtyard, pass the security booth, then follow the pedestrian path to the same gate. 320 m from D9."},
+    alternative:"Turn left at the courtyard, pass the security booth, then follow the pedestrian path to the same gate. 320 m from D9.",
+    alternativeMetres:"320 m", alternativeMinutes:4,
+    alternativeSafety:"Passes the security booth on the pedestrian path, away from traffic."},
   {name:"Cổng Parabol", address:"Giải Phóng", metres:380, landmark:"the street side of Cổng Parabol", location:[21.0046,105.8436]},
   {name:"Cổng A", address:"Đại Cồ Việt", metres:620, landmark:"the street side of Cổng A on Đại Cồ Việt", location:[21.0083,105.8458]},
-  {name:"Cổng B", address:"Đại Cồ Việt", metres:710, landmark:"the street side of Cổng B on Đại Cồ Việt", location:[21.0086,105.8478]}
+  {name:"Cổng B", address:"Đại Cồ Việt", metres:710, landmark:"the street side of Cổng B on Đại Cồ Việt", location:[21.0086,105.8478]},
+  {name:"Cổng Trần Đại Nghĩa (HUST Entrance)", address:"Trần Đại Nghĩa, Đại học Bách khoa Hà Nội", metres:250,
+    landmark:"the sidewalk edge inside Cổng Trần Đại Nghĩa", location:[21.0056,105.8473],
+    steps:[
+      {direction:"Ahead", phase:"Start walking", icon:"↑", now:"Leave D9 parking area and walk straight ahead for about 50 m toward the north-south campus walkway.", next:"At the path junction ahead, prepare to turn left.", landmark:"Walkway beside D9"},
+      {direction:"Turn left", phase:"Keep going", icon:"↰", now:"Turn left onto the north-south pedestrian walkway, keeping Tạ Quang Bửu Library on your left. Walk straight ahead for about 105 m.", next:"At the main cross-walkway ahead, prepare to turn right toward the street.", landmark:"Tạ Quang Bửu Library east side"},
+      {direction:"Turn right", phase:"Approaching", icon:"↱", now:"Turn right onto the wide east-west campus walkway toward Trần Đại Nghĩa street. Walk ahead for about 95 m.", next:"Listen for street traffic ahead. Slow down as you approach Cổng Trần Đại Nghĩa.", landmark:"East-west campus walkway"},
+      {direction:"Arrived area", phase:"Check landmark", icon:"●", now:"You are at the sidewalk edge inside Cổng Trần Đại Nghĩa, the HUST entrance pickup point.", next:"Stop before the street curb and confirm only if you recognize the gate area.", landmark:"Cổng Trần Đại Nghĩa (HUST Entrance)", arrival:true}
+    ]}
 ];
 function newTrip() {
   return {query:"", place:null, service:"", pickup:null, shared:false,
     note:"", walking:"", detour:false,
+    pauseReason:"", lastCue:"", walkStep:0,
     reportPlace:"", barrier:"Parked motorbikes", reportDetails:"", voiceSeconds:0, counts:false, riderOK:false, driverOK:false,
     callFrom:"arrived", reportReturn:"walking",
     meetingSpot:"", meetingMove:"", pickupChanged:false, callUnresolved:false, incomingCall:false, rejectSource:""};
@@ -108,6 +122,10 @@ function navigate(screen, nextTrail, nextTrip=trip, nextEdit=reviewEdit) {
 function go(screen){navigate(screen,[...trail,current]);}
 function boundary(screen){navigate(screen,[]);}
 function back(){
+  if (current==="blocked" && trail.at(-1)==="walking") {
+    navigate("paused",trail.slice(0,-1));
+    return;
+  }
   if(reviewEdit && !trail.length){returnToReview(false);return;}
   navigate(trail.at(-1)||"search",trail.slice(0,-1));
 }
@@ -125,11 +143,70 @@ function pickup(){return pickups[trip.pickup];}
 function walkTarget(){return trip.walking==="pickup"?pickup().name:displayName()+", "+trip.place.entrance;}
 function pickupRoute(){return trip.walking === "pickup" ? pickup() : null;}
 function campusWalk(){return trip.walking === "destination" ? trip.place?.demoWalk : null;}
-function beginWalk(purpose){trip.walking=purpose;trip.detour=false;trip.communityWarning=false;go(pickupRoute()?.report ? "blocked" : "walking");}
+function reportLocation(){
+  const blocked = current === "blocked" || current === "alternative" ||
+    trip.pauseReason === "blocked" || trip.pauseReason === "declined";
+  if (blocked) return campusWalk()?.obstaclePlace || pickupRoute()?.landmark || walkTarget();
+  return walkStep().landmark || walkTarget();
+}
+function walkSteps(){
+  if (trip.walking === "pickup") {
+    const p=pickupRoute() || pickup();
+    // A pickup may carry its own route. It has no obstruction, so detour steps
+    // never apply to it; detours remain for pickups with a reported blockage.
+    if (p.steps && !trip.detour) return p.steps;
+    if (trip.detour) return [
+      {direction:"Turn left", phase:"Turn now", icon:"↰", now:"Turn left at the courtyard, away from the blocked sidewalk.", next:"Pass the security booth, then continue on the pedestrian path to the same gate.", landmark:"Courtyard and security booth"},
+      {direction:"Ahead", phase:"Keep going", icon:"↑", now:"Follow the pedestrian path toward "+p.name+". Keep the booth behind you.", next:"In about 320 m you will reach "+p.landmark+".", landmark:p.name},
+      {direction:"Arrived area", phase:"Check landmark", icon:"●", now:"You are near "+p.landmark+".", next:"Stop when you recognize it. Confirm only if it matches.", landmark:p.landmark, arrival:true}
+    ];
+    return [
+      {direction:"Ahead", phase:"Start walking", icon:"↑", now:"Leave D9 and turn toward "+p.name+".", next:"In about "+p.metres+" m you will reach the gate area.", landmark:p.name},
+      {direction:"Approaching", phase:"Prepare", icon:"↑", now:"You are approaching "+p.name+".", next:"Slow down and listen for the gate and street. Prepare to stop at the street side.", landmark:p.name},
+      {direction:"Arrived area", phase:"Check landmark", icon:"●", now:"You are at the street side of "+p.name+".", next:"Stop at the sidewalk edge and confirm only if you recognize the landmark.", landmark:p.landmark, arrival:true}
+    ];
+  }
+  const place=trip.place || places[0];
+  const demo=campusWalk();
+  if (trip.detour && demo) return [
+    {direction:"Turn left", phase:"Turn now", icon:"↰", now:"Turn back to the lake corner and turn left onto the eastern lakeside path, keeping Hồ Tiền on your left. Walk ahead for about 110 m.", next:"At the northeast corner near Tạ Quang Bửu Library, prepare to turn left.", landmark:"East shore of Hồ Tiền"},
+    {direction:"Turn left", phase:"Keep going", icon:"↰", now:"At the northeast corner of Hồ Tiền, turn left onto the north lakeside walkway, keeping the lake on your left. Follow it for about 70 m.", next:"At the northwest corner near Building D6, prepare to turn left.", landmark:"North shore of Hồ Tiền"},
+    {direction:"Turn left", phase:"Approaching", icon:"↰", now:"At the northwest corner of Hồ Tiền, turn left onto the west lakeside path, keeping the lake on your left. Walk ahead for about 55 m.", next:"Slow down. Building D8 will be on your right.", landmark:"West shore of Hồ Tiền"},
+    {direction:"Arrived area", phase:"Check landmark", icon:"●", now:"You are at "+place.name+", "+place.entrance+", on your right.", next:"Confirm only if you recognize the entrance.", landmark:place.name+", "+place.entrance, arrival:true}
+  ];
+  if (demo) return [
+    {direction:"Ahead", phase:"Start walking", icon:"↑", now:demo.firstCue, next:"At the lakeside walkway, prepare to turn left.", landmark:"Walkway beside D9"},
+    {direction:"Turn left", phase:"Keep going", icon:"↰", now:"Turn left onto the eastern lakeside path, keeping Hồ Tiền on your right. Walk straight ahead for about 60 m.", next:"At the southeast corner of the lake, turn right onto the path under Hồ Tiền.", landmark:"East shore of Hồ Tiền"},
+    {direction:"Turn right", phase:"Prepare to stop", icon:"↱", now:"Turn right onto the path along the bottom edge of Hồ Tiền. Slow down and check the path ahead.", next:"Obstacle reported along the south edge of the lake.", landmark:"South edge of Hồ Tiền", reportable:true},
+    {direction:"Arrived area", phase:"Check landmark", icon:"●", now:"You are at "+place.name+", "+place.entrance+".", next:"Confirm only if you recognize the entrance.", landmark:place.name+", "+place.entrance, arrival:true}
+  ];
+  return [
+    {direction:"Ahead", phase:"Start walking", icon:"↑", now:place.entranceCue || "Continue on the pedestrian path toward "+walkTarget()+".", next:"Listen for the entrance and stop at a safe sidewalk point.", landmark:walkTarget()},
+    {direction:"Approaching", phase:"Prepare to stop", icon:"↑", now:"You are approaching "+walkTarget()+".", next:"Slow down and prepare to confirm the entrance landmark.", landmark:walkTarget()},
+    {direction:"Arrived area", phase:"Check landmark", icon:"●", now:"You are at "+walkTarget()+".", next:"Confirm only if you recognize it.", landmark:walkTarget(), arrival:true}
+  ];
+}
+function walkStep(){const steps=walkSteps();return steps[Math.max(0,Math.min(trip.walkStep||0,steps.length-1))];}
+function advanceWalkStep(){
+  const steps=walkSteps(); const step=walkStep();
+  if (step.reportable && !trip.detour) { alertBlocked(); return; }
+  if (trip.walkStep < steps.length-1) {
+    trip.walkStep++; trip.lastCue=values.cue(); remember();
+    speak(values.direction()+". "+values.cue());
+    if(typeof bindText==="function")bindText();
+    const fill=document.getElementById("walk-progress-fill"); if(fill)fill.style.width=Math.round((trip.walkStep/(steps.length-1))*100)+"%";
+    const arrive=document.getElementById("arrive-button");
+    if(arrive){arrive.hidden=!walkStep().arrival; if(!arrive.hidden && arrive.dataset.go==="blocked"){arrive.dataset.go="arrivedWalk";}}
+
+    return;
+  }
+  go("arrivedWalk");
+}
+function beginWalk(purpose){trip.walking=purpose;trip.detour=false;trip.pauseReason="";trip.lastCue="";trip.walkStep=0;if(pickupRoute()?.report)alertBlocked();else go("walking");}
 function vehicleType(){return trip.service==="Motorbike taxi"?"Blue Honda Wave":"White taxi";}
 function plateNumber(){return trip.service==="Motorbike taxi"?"29-B1 123.45":"30A 245 18";}
 function vehicleDetails(){return vehicleType()+" · plate "+plateNumber();}
-function meetingSpotText(){return trip.meetingSpot || ("Street side of "+pickup().name);}
+function meetingSpotText(){return trip.meetingSpot || pickup().landmark;}
 const values={
   destination:displayName, query:()=>trip.query, service:()=>trip.service,
   addressAndEntrance:()=>trip.place.address+" · "+trip.place.entrance,
@@ -141,7 +218,10 @@ const values={
   note:()=>trip.note.trim()||"No note", walkTarget,
   obstruction:()=>campusWalk()?.obstruction || pickupRoute()?.report || "A sidewalk obstruction has been reported ahead.",
   alternativeCue:()=>campusWalk()?.alternative || pickupRoute()?.alternative || "Follow the pedestrian side street toward "+walkTarget()+".",
-  cue:()=>trip.detour?values.alternativeCue():campusWalk()?.firstCue || (trip.walking==="entrance" && trip.place?.entranceCue) || "Turn at the next corner toward "+walkTarget()+".",
+  cue:()=>walkStep().now,
+  direction:()=>walkStep().direction + (walkStep().phase ? ". " + walkStep().phase : ""),
+  walkProgress:()=>{const steps=walkSteps(); return "Step "+((trip.walkStep||0)+1)+" of "+steps.length;},
+  lastCue:()=>trip.lastCue || values.cue(),
   driverName:()=>"Nguyen Van An", vehicleType, plate:plateNumber,
   vehicle:vehicleDetails, driverAndVehicle:()=>"Nguyen Van An. "+vehicleDetails(),
   driverFullDetails:()=>"Driver Nguyen Van An. "+vehicleDetails()+". Pickup spot: "+meetingSpotText()+".",
@@ -154,10 +234,50 @@ const values={
 };
 function bindText(){for(const n of document.querySelectorAll("[data-text]"))n.textContent=values[n.dataset.text]();}
 function speak(message){
+  if(window.hanoiGestures?.enabled){window.hanoiGestures.announce(message);return;}
+  if(window.speechSynthesis && window.SpeechSynthesisUtterance){
+    speechSynthesis.cancel();
+    const utterance=new SpeechSynthesisUtterance(message);
+    utterance.lang="en";
+    speechSynthesis.speak(utterance);
+    return;
+  }
   el("status").textContent="";
   requestAnimationFrame(()=>{el("status").textContent=message;});
-  if(window.hanoiGestures?.enabled){window.hanoiGestures.announce(message);return;}
-  if(window.speechSynthesis){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(message);u.lang="en";speechSynthesis.speak(u);}
+}
+// Browsers only allow audio to start inside a user gesture. Play the blocked
+// alert on the screen that was clicked, then open 09a, so the alert is heard
+// clearly before the screen reader announces the new screen.
+let blockedAlertPending=false;
+function playBlockedAlert(){
+  try{navigator.vibrate?.([160,70,120]);}catch{}
+  try{
+    const AudioCtx=window.AudioContext||window.webkitAudioContext;
+    const ctx=new AudioCtx();
+    const start=()=>{
+      [760,560].forEach((f,i)=>{
+        const o=ctx.createOscillator(),g=ctx.createGain();
+        o.frequency.value=f;g.gain.value=.09;
+        o.connect(g).connect(ctx.destination);
+        o.start(ctx.currentTime+i*.16);o.stop(ctx.currentTime+i*.16+.13);
+      });
+      setTimeout(()=>{try{ctx.close();}catch{}},700);
+    };
+    if(ctx.state==="suspended")ctx.resume().then(start).catch(()=>{});
+    else start();
+  }catch{}
+}
+function alertBlocked(){
+  if(blockedAlertPending)return;
+  blockedAlertPending=true;
+  trip.pauseReason="blocked";
+  trip.lastCue=values.cue();
+  remember();
+  try{speechSynthesis.cancel();}catch{}
+  const status=el("status");
+  if(status)status.textContent="Blocked path reported. Opening guidance.";
+  playBlockedAlert();
+  setTimeout(()=>{blockedAlertPending=false;go("blocked");},450);
 }
 // Flow 4 sound design. Each cue means one thing, is shorter than 0.5 s and is played before any speech,
 // so it never covers TalkBack or traffic for long (H2). Sounds only follow a tap, as browsers require.
@@ -215,7 +335,17 @@ const sharedActions={
   reject:()=>{trip.riderOK=false;trip.driverOK=false;trip.rejectSource=current==="waiting"?"driver":"rider";notifyTransition("rejected",[240]);},
   driverMatch:()=>{trip.driverOK=true;if(trip.riderOK)notifyTransition("matched",[523,659],true);else notifyTransition("verify",[587,784]);},
   call:()=>{trip.callFrom=current;trip.incomingCall=false;notifyTransition("call",[440,554]);},
-  report:()=>{trip.reportReturn=current;trip.reportPlace=current==="blocked" && campusWalk()?campusWalk().obstaclePlace:walkTarget();trip.barrier="Parked motorbikes";trip.counts=false;go("reportBlind");},
+  pause:()=>{trip.pauseReason="manual";trip.lastCue=values.cue();go("paused");},
+  stayPaused:()=>{trip.pauseReason="blocked";trip.lastCue=values.cue();go("paused");},
+  report:()=>{
+    trip.reportReturn=current;
+    trip.reportPlace=reportLocation();
+    trip.barrier="Parked motorbikes";
+    trip.reportDetails="";
+    trip.voiceSeconds=0;
+    trip.counts=false;
+    go("reportBlind");
+  },
   returnToWalk:()=>go(trip.reportReturn)
 };
 document.addEventListener("click",event=>{
