@@ -25,6 +25,7 @@
       </div>
       <p id="alternative-summary" hidden></p>
       <span id="alternative-details" hidden></span>
+      <p id="report-feedback" hidden></p>
     </div>
     <div id="actions">
       <button class="action" id="repeat-direction" data-say="cue" aria-label="Repeat direction">
@@ -48,9 +49,16 @@
         </header>
         <p id="warning-text"></p>
         <p id="route-option"></p>
-        <button class="action primary" id="take-detour" aria-describedby="route-details">Use alternative path</button>
+        <p id="report-info" hidden>
+          <strong>Report this blockage?</strong>
+          Share the obstacle, location and time to help other walkers.
+          <span>No photos or personal details.</span>
+        </p>
+        <button class="action" id="skip-report" hidden>Skip report and reroute</button>
+        <button class="action primary" id="submit-report" hidden>Submit report and reroute</button>
+        <button class="action" id="take-detour" aria-describedby="route-details">Use alternative path</button>
         <span class="sr" id="route-details" hidden></span>
-        <button class="action" id="continue-original" hidden>Continue on current route</button>
+        <button class="action primary" id="continue-original" hidden>Continue on current route</button>
       </section>
     </div>
   </main>
@@ -62,7 +70,7 @@
       <h2 id="camera-title">Simulate camera detection</h2>
       <button class="action" data-obstacle="partial">Mild obstacle · Space to pass</button>
       <button class="action" data-obstacle="full">Unavoidable obstacle · Path blocked</button>
-      <p>D9 to D8 demo only. No camera access.</p>
+      <p>D9 to D8 demo only. Camera detection and reporting are simulated. No data is sent.</p>
     </section>
     <button class="action" id="simulate-arrival" hidden>Simulate driver arrival</button>
   </aside>
@@ -109,6 +117,7 @@ function updateWalkControls(step){
   }
 }
 function refreshWalk(){
+  el("report-feedback").hidden = true;
   bindText();
   document.dispatchEvent(new Event("walk-step-changed"));
   const step=walkStep();
@@ -165,8 +174,13 @@ for (const button of cameraButtons) button.onclick = () => {
   playBlockedAlert();
   showWarning();
 };
-function announceGuidance(message) {
+function announceGuidance(message, feedback = "") {
   refreshWalk();
+  if (feedback) {
+    el("report-feedback").textContent = feedback;
+    el("report-feedback").hidden = false;
+    el("walk-now").textContent = message;
+  }
   if (window.hanoiGestures?.enabled) {
     notifyScreen();
   } else {
@@ -187,31 +201,41 @@ el("end-navigation").onclick = () => {
 };
 const warning = el("blockage");
 let warningTimer;
+// The simulated draft exists only while this warning is open, outside trip history.
+let reportDraft = null;
 function showWarning(){
   refreshWalk();
   const blocked = isPathBlocked();
   const alternative = alternativeDescription();
+  reportDraft = blocked ? {...cameraBlockage, time:Date.now()} : null;
   warning.classList.toggle("partial", !blocked);
   el("warning-title").textContent = blocked ? "Path blocked" : "Space to pass";
-  el("warning-text").textContent = cameraMessage();
-  el("route-option").textContent = "The alternative route to D8 goes via Hồ Tiền.";
+  el("warning-text").textContent = cameraMessage(reportDraft);
+  el("route-option").textContent = blocked
+    ? "Both options reroute you to D8 via Hồ Tiền."
+    : "The alternative route to D8 goes via Hồ Tiền.";
   el("route-option").hidden = !alternative;
   el("route-details").textContent = alternative;
-  el("take-detour").hidden = !alternative;
-  el("take-detour").classList.toggle("primary", blocked);
-  el("continue-original").classList.toggle("primary", !blocked);
+  el("take-detour").hidden = blocked || !alternative;
   el("continue-original").hidden = blocked;
+  el("report-info").hidden = el("skip-report").hidden = el("submit-report").hidden = !blocked;
+  const details = ["warning-text", "route-option"];
+  if (blocked) details.push("report-info");
+  warning.querySelector("section").setAttribute("aria-describedby", details.join(" "));
+  el("warning-title").setAttribute("aria-describedby", "camera-label " + details.join(" "));
   el("guidance").inert = true;
   el("guidance").setAttribute("aria-hidden","true");
   warning.hidden = false;
+  warning.querySelector("section").scrollTop = 0;
   if (!history.state?.blockageOpen) {
     history.pushState({...history.state, blockageOpen:true}, "");
   }
   warningTimer = setTimeout(() => {
-    if (warning.hidden) return;
+    if (warning.hidden || warning.contains(document.activeElement)) return;
     el("warning-title").focus();
     if (!window.hanoiGestures?.enabled) {
-      speak([el("camera-label"),el("warning-title"),el("warning-text"),el("route-option")].map(node=>node.textContent).join(". "));
+      speak("Camera demo. " + el("warning-title").textContent + ". " +
+        details.map(id=>el(id).textContent.trim()).join(" "));
     }
   }, 400);
 }
@@ -222,7 +246,14 @@ function closeWarning(choice){
   el("guidance").inert = false;
   el("guidance").removeAttribute("aria-hidden");
   trip.cameraFinding = "";
-  if (choice === "detour") useAlternative();
+  const reporting = reportDraft && (choice === "submit" || choice === "skip");
+  reportDraft = null;
+  if (reporting && acceptDetour()) {
+    const outcome = choice === "submit" ? "Report submitted." : "Report skipped.";
+    const route = "Lakeside detour selected.";
+    announceGuidance(outcome + " " + route + " " + values.cue(), outcome + "\n" + route);
+  }
+  else if (choice === "detour") useAlternative();
   else if (isPathBlocked()) announceGuidance(cameraMessage());
   else announceGuidance((choice === "continue" ? "Continuing on the current route. " : "") + values.cue());
   remember();
@@ -235,6 +266,8 @@ function dismissWarning(choice){
 }
 el("take-detour").onclick = () => dismissWarning("detour");
 el("continue-original").onclick = () => dismissWarning("continue");
+el("skip-report").onclick = () => dismissWarning("skip");
+el("submit-report").onclick = () => dismissWarning("submit");
 window.addEventListener("popstate", () => {
   closeWarning(warningChoice);
   warningChoice = null;

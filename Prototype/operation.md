@@ -7,7 +7,7 @@
 | 3 | Meeting, verification and ride completion | 11, 11a, 11b, 15 | Call the driver if needed, answer the driver check after the driver confirms, then finish at drop-off. |
 | 4 | Booking and privacy | 06–07 | Check the three editable trip details. Set vision sharing in Preferences before booking. New trips start private. |
 
-**Camera simulation.** Follow the [D9 to D8 walkthrough](README.md#camera-demo-on-the-d9-to-d8-walk). Simulate a partial obstruction and continue. Simulate a full blockage, dismiss with Escape and verify advancing is disabled. Take the alternative and finish at D8.
+**Camera simulation.** Follow the [D9 to D8 walkthrough](README.md#camera-demo-on-the-d9-to-d8-walk). Simulate a partial obstruction and continue. For a full blockage, try **Skip report and reroute** and **Submit report and reroute** on separate walks. Verify the different spoken confirmations and the same detour. Test Escape separately to check that the original path stays blocked and nothing is submitted.
 
 **Pickup handoff (1 + 3).** On 09, **Confirm pickup arrival** opens 11. Use **Simulate driver arrival** on 09 to try a driver who arrives first. After meeting, select **Driver confirms rider aboard** outside the phone on 11.
 

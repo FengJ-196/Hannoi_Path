@@ -234,9 +234,10 @@ function lakeDetourCue(){
   return "Turn back to the lake corner and turn left onto the eastern lakeside path, keeping Hồ Tiền on your left. Walk ahead for about 110 m.";
 }
 function isPathBlocked(){return trip.pathBlocked;}
-function cameraMessage(){
+const cameraBlockage = {obstacle:"Construction materials", location:"the south path at Hồ Tiền"};
+function cameraMessage(blockage = cameraBlockage){
   return isPathBlocked()
-    ? "Stop. Construction materials block the south path at Hồ Tiền. A detour is required."
+    ? "Stop. " + blockage.obstacle + " block " + blockage.location + "."
     : "A box is at the edge of the south path at Hồ Tiền. There is space to pass on the left in this demo.";
 }
 function walkSteps(){

@@ -521,6 +521,8 @@ test('@walk D8 partial blockage allows continuing the original walk to the entra
   await advance(page,'eastern lakeside');
   await detect(page,'partial');
   await expect(page.locator('#warning-title')).toHaveText('Space to pass');
+  await expect(page.locator('#report-info')).toBeHidden();
+  await expect(page.getByRole('alertdialog').getByRole('button')).toHaveText(['Use alternative path','Continue on current route']);
   await expect(page.locator('#take-detour')).toBeVisible();
   await page.locator('#continue-original').click();
   await expect(page.locator('#direction-label')).toContainText('Turn left');
@@ -543,14 +545,17 @@ test('@walk Full blockage requires a detour even after dismissal and reload',asy
   await expect(page.locator('#warning-title')).toHaveText('Path blocked');
   await expect(page.locator('#continue-original')).toBeHidden();
   const warning = page.getByRole('alertdialog');
-  await expect(warning.getByRole('button')).toHaveCount(1);
-  await expect(warning.getByRole('button')).toHaveAccessibleName('Use alternative path');
-  await expect(warning).toHaveAccessibleDescription(/via Hồ Tiền/);
+  await expect(warning.getByRole('button')).toHaveText(['Skip report and reroute','Submit report and reroute']);
+  await expect(warning).toHaveAccessibleDescription(/via Hồ Tiền.*Report this blockage.*No photos/);
+  await expect(page.locator('#report-info')).toHaveCSS('border-top-width','0px');
+  await expect(page.locator('#report-info')).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
   await expect(page.locator('#route-option')).toHaveCSS('border-top-width','0px');
   await expect(page.locator('#route-option')).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
   await page.reload();
   await expect(page.getByRole('alertdialog')).toBeVisible();
+  await expect(page.locator('#skip-report')).toBeVisible();
   await page.keyboard.press('Escape');
+  await expect(page.locator('#report-feedback')).toBeHidden();
   await expect(page.locator('#direction-label')).toHaveText('Path blocked');
   await expect(page.locator('#actions .primary:visible')).toHaveText(['Use alternative path']);
   await expect(page.locator('#sim-advance')).toBeDisabled();
@@ -559,6 +564,7 @@ test('@walk Full blockage requires a detour even after dismissal and reload',asy
   await expect(page.locator('#sim-advance')).toBeDisabled();
   await expect(page.locator('[data-obstacle="partial"]')).toBeDisabled();
   await page.locator('#alternative-path').click();
+  await expect(page.locator('#report-feedback')).toBeHidden();
   await expect(page.locator('#walk-now')).toContainText('Turn back to the lake corner');
   await expect(page.locator('#camera-demo')).toBeHidden();
   await expect(page.locator('.campus-map figcaption')).toContainText('Lakeside detour');
@@ -574,10 +580,36 @@ test('@walk Repeated camera demo can change from partial to blocked without chan
   await detect(page,'partial');
   await page.locator('#continue-original').click();
   await detect(page,'full');
-  await page.locator('#take-detour').click();
+  await page.keyboard.press('Tab');
+  await expect(page.locator('#skip-report')).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.locator('#submit-report')).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#report-feedback')).toHaveText('Report submitted. Lakeside detour selected.');
+  await expect(page.locator('#title')).toHaveAccessibleDescription(/Report submitted.*From D9/);
   await expect(page.locator('#walk-target')).toContainText('D8');
   await expect(page.locator('#sim-advance')).toBeEnabled();
   await expect(page.locator('#alternative-path')).toBeHidden();
+  await page.locator('#sim-advance').click();
+  await expect(page.locator('#report-feedback')).toBeHidden();
+});
+
+test('@walk TalkBack offers Skip first and starts the same detour without sharing',async({page})=>{
+  await startD8(page);
+  await page.getByRole('switch',{name:'TalkBack simulation'}).click();
+  await detect(page,'full');
+  const readout = page.locator('.demo-mode__readout');
+  await expect(readout).toContainText('Report this blockage?');
+  await page.keyboard.press('ArrowRight');
+  await expect(readout).toContainText('Skip report and reroute');
+  await page.keyboard.press('ArrowRight');
+  await expect(readout).toContainText('Submit report and reroute');
+  await page.keyboard.press('ArrowLeft');
+  await page.keyboard.press('Enter');
+  await expect(readout).toContainText(/Report skipped.*Lakeside detour selected.*From D9/);
+  await expect(page.locator('#report-feedback')).toContainText('Report skipped.');
+  await expect(page.locator('.campus-map figcaption')).toContainText('Lakeside detour');
+  await expect(page.locator('#sim-advance')).toBeEnabled();
 });
 
 test('@walk TalkBack reads the simulated warning and lets the rider choose a detour',async({page})=>{

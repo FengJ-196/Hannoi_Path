@@ -76,9 +76,9 @@ Select **Driver ends ride at drop-off** outside the phone. The rider hears the d
 From a fresh start, jump to **Screen 09 · Walking directions** or select **D8, Main entrance**, confirm the destination and choose **Walk**. In the external panel under **Simulate camera detection**, press either button to trigger the example immediately.
 
 - **Mild obstacle · Space to pass** shows a box at the edge of the path. Continue on the original route or take the lakeside alternative.
-- **Unavoidable obstacle · Path blocked** shows construction materials across the path. Choose the alternative to proceed. Dismissing the warning with Back or Escape keeps the original route blocked. The rider can replay the warning or end navigation.
+- **Unavoidable obstacle · Path blocked** prepares a report with the obstacle, location and time. **Skip report and reroute** discards it. **Submit report and reroute** simulates sharing it. Both choices start the lakeside detour and announce the result. Back or Escape discards the draft and keeps the original path blocked.
 
-The examples are scripted before the path splits. They do not access a camera, measure clearance or assess a real street.
+The examples are scripted before the path splits. They do not access a camera, measure clearance or assess a real street. The draft stays in memory while the warning is open. The prototype sends no data.
 
 ## Shared code
 
