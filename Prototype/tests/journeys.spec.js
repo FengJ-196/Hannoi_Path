@@ -521,6 +521,7 @@ test('@walk D8 partial blockage allows continuing the original walk to the entra
   await advance(page,'eastern lakeside');
   await detect(page,'partial');
   await expect(page.locator('#warning-title')).toHaveText('Space to pass');
+  await expect(page.getByRole('alertdialog')).toHaveAccessibleDescription(/The alternative route to D8 goes via Hồ Tiền/);
   await expect(page.locator('#report-info')).toBeHidden();
   await expect(page.getByRole('alertdialog').getByRole('button')).toHaveText(['Use alternative path','Continue on current route']);
   await expect(page.locator('#take-detour')).toBeVisible();
@@ -546,11 +547,10 @@ test('@walk Full blockage requires a detour even after dismissal and reload',asy
   await expect(page.locator('#continue-original')).toBeHidden();
   const warning = page.getByRole('alertdialog');
   await expect(warning.getByRole('button')).toHaveText(['Skip report and reroute','Submit report and reroute']);
-  await expect(warning).toHaveAccessibleDescription(/via Hồ Tiền.*Report this blockage.*No photos/);
+  await expect(warning).toHaveAccessibleDescription('Stop. Construction materials block the south path at Hồ Tiền. Report this blockage?');
+  await expect(page.locator('#route-option')).toBeHidden();
   await expect(page.locator('#report-info')).toHaveCSS('border-top-width','0px');
   await expect(page.locator('#report-info')).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
-  await expect(page.locator('#route-option')).toHaveCSS('border-top-width','0px');
-  await expect(page.locator('#route-option')).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
   await page.reload();
   await expect(page.getByRole('alertdialog')).toBeVisible();
   await expect(page.locator('#skip-report')).toBeVisible();

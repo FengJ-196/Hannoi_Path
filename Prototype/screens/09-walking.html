@@ -48,12 +48,8 @@
           <h1 id="warning-title" tabindex="-1" aria-describedby="camera-label warning-text route-option"></h1>
         </header>
         <p id="warning-text"></p>
-        <p id="route-option"></p>
-        <p id="report-info" hidden>
-          <strong>Report this blockage?</strong>
-          Share the obstacle, location and time to help other walkers.
-          <span>No photos or personal details.</span>
-        </p>
+        <p id="route-option" hidden>The alternative route to D8 goes via Hồ Tiền.</p>
+        <p id="report-info" hidden>Report this blockage?</p>
         <button class="action" id="skip-report" hidden>Skip report and reroute</button>
         <button class="action primary" id="submit-report" hidden>Submit report and reroute</button>
         <button class="action" id="take-detour" aria-describedby="route-details">Use alternative path</button>
@@ -211,15 +207,13 @@ function showWarning(){
   warning.classList.toggle("partial", !blocked);
   el("warning-title").textContent = blocked ? "Path blocked" : "Space to pass";
   el("warning-text").textContent = cameraMessage(reportDraft);
-  el("route-option").textContent = blocked
-    ? "Both options reroute you to D8 via Hồ Tiền."
-    : "The alternative route to D8 goes via Hồ Tiền.";
-  el("route-option").hidden = !alternative;
+  el("route-option").hidden = blocked || !alternative;
   el("route-details").textContent = alternative;
   el("take-detour").hidden = blocked || !alternative;
   el("continue-original").hidden = blocked;
   el("report-info").hidden = el("skip-report").hidden = el("submit-report").hidden = !blocked;
-  const details = ["warning-text", "route-option"];
+  const details = ["warning-text"];
+  if (!el("route-option").hidden) details.push("route-option");
   if (blocked) details.push("report-info");
   warning.querySelector("section").setAttribute("aria-describedby", details.join(" "));
   el("warning-title").setAttribute("aria-describedby", "camera-label " + details.join(" "));
