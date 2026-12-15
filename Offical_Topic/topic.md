@@ -1,16 +1,24 @@
 
-ID	Finding	Source
-H1	Users hold the cane in one hand, so the phone must be usable with one hand and one finger. When necessary they stop briefly and act quickly.	Minh T3
-H2	Users never block their ears because they must hear traffic. They use the phone speaker or open-ear headphones, not earbuds.	Hải T17
-H3	Users know VoiceOver/TalkBack gestures and will not learn new gestures. An app with custom gestures will be abandoned.	Minh T4, Hải T26
-H4	Users may avoid disclosing blindness when booking. A driver once cancelled and drove away after seeing a cane.	Lan T8
-H5	Sidewalks are blocked by parked motorbikes and stalls, so "walk straight 50 meters" is unusable. Users step into the road and have been injured. Sidewalk status changes daily.	Lan T12-13, Hải T25, T27
-H6	Members dislike pity and patronizing language. They want to be treated normally and decide for themselves.	Hoa T23-24
-H7	Users navigate by non-visual landmarks (sounds, turns, slope, smells) and memorized routes. For new places they ask people first.	Minh T2, T5-6
-H8	With several vehicles at a gate, the user cannot identify the right one, and the driver cannot find the user either. Both are stuck.	Hải T25, T31
-X1	The association wants member-contributed location and obstacle data to improve services and report to donors. Details are undefined.	Hoa T24
-X1b	Users do not want continuous tracking or saved travel history. Reporting an obstacle themselves is acceptable if it is not stored against them.	Minh T6, Lan T14
-X2	The driver wants to know in advance if the passenger is blind, so he can park at the door and plan the wait. He worries about responsibility and lost time.	Tuấn T18, T21
+## Hidden requirements
+
+| ID | Requirement | Stakeholders |
+|:---:|:---|:---|
+| **H1** | One-handed phone operation while holding a cane | Minh, Lan |
+| **H2** | Audio guidance while maintaining awareness of surrounding traffic | Minh, Hải |
+| **H3** | Compatibility with standard VoiceOver/TalkBack gestures | Minh, Hải |
+| **H4** | Privacy regarding visual impairment when booking a ride | Lan |
+| **H5** | Navigation that accounts for blocked sidewalks and real-world obstacles | Lan, Hải |
+| **H6** | Respectful communication without pity or condescension | Minh, Hoa |
+| **H7** | Sensory landmark-based navigation using sounds, smells, slopes, and ground textures | Minh |
+| **H8** | Safe vehicle identification and passenger-driver matching at pickup | Hải, Tuấn |
+
+## Stakeholder requirements
+
+| ID | Requirement | Stakeholders |
+|:---:|:---|:---|
+| **X1** | Collect community location and obstacle data for service improvement and sponsor reporting | Hoa |
+| **X1b** | Protect location privacy, prevent continuous tracking, and avoid storing travel history | Minh, Lan |
+| **X2** | Inform drivers about passengers' visual impairment before pickup | Tuấn |
 
 Topic: Mobile (Iphone/Android)
 
