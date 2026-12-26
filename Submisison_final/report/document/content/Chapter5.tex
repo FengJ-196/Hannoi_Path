@@ -4,7 +4,7 @@
 % Source T2
 The task numbers identify functions. For booking, Lan sets the destination (T2) before choosing a pickup (T1). Each plan gives the order of actions within a task.
 
-\section{How the tasks fit together}
+\section{Mapping user scenarios to tasks and flows}
 A traveller who only wants walking directions can skip ride booking entirely.
 
 \begin{table}[!htbp]
@@ -25,7 +25,7 @@ The six diagrams show how each decision can change the outcome of the four journ
 The diagrams include the alternatives the traveller could have taken.
 Appendix~\ref{app:tasks} gives the decision rules and the result of each
 task~\cite{hta}.
-\section{S1. Choosing a reachable gate}
+\section{S1. Booking a ride without disclosing a disability}
 
 Lan is meeting a friend at Exit B of \vn{Cát} Linh Station. A driver once cancelled a ride after seeing her cane. This time she wants the driver to say the plate number aloud when they meet, and she wants to decide how much to explain.
 
@@ -33,7 +33,7 @@ With her cane in one hand, Lan swipes through the search results. She hears a ho
 
 \begin{figure}[!htbp]\centering
 \includegraphics[height=.40\textheight,width=.98\linewidth,keepaspectratio]{images/flow-00.png}
-\caption[S1. Choosing a reachable gate]{Flow 1A. A corrected destination keeps the selected pickup. Read each place with its role.}\label{fig:decision1}\end{figure}
+\caption[Flow 1A. Choose destination and pickup]{Flow 1A. A corrected destination keeps the selected pickup. Read each place with its role.}\label{fig:decision1}\end{figure}
 
 \subsection{Reviewing the request}
 
@@ -43,9 +43,9 @@ Several seconds pass without a reply. Worried about booking twice, Lan checks th
 
 \begin{figure}[!htbp]\centering
 \includegraphics[height=.40\textheight,width=.98\linewidth,keepaspectratio]{images/flow-01.png}
-\caption[Reviewing the request]{Flow 1B. ``Request received'' confirms submission. Lan waits for a separate driver assignment. Each new ride starts with a blank note.}\label{fig:decision2}\end{figure}
+\caption[Flow 1B. Review and book]{Flow 1B. ``Request received'' confirms submission. Lan waits for a separate driver assignment. Each new ride starts with a blank note.}\label{fig:decision2}\end{figure}
 
-\section{S2. Recovering a missed turn}
+\section[S2. Finding the pickup when a familiar sound is missing]{S2. Finding the pickup\\when a familiar sound is missing}
 
 On his way to work, Minh usually knows where to turn by the sound of metal cutting at a workshop. Today he is heading to an unfamiliar pickup at Gate A. The workshop is quiet, and he wants to keep listening for motorbikes as he walks.
 
@@ -55,9 +55,9 @@ Parked motorbikes block the sidewalk ahead. Minh pauses guidance and requests a 
 
 \begin{figure}[!htbp]\centering
 \includegraphics[height=.40\textheight,width=.98\linewidth,keepaspectratio]{images/flow-02.png}
-\caption[S2. Recovering a missed turn]{Flow 2. If the approach is uncertain, Minh can stay paused. A missing landmark never means the path is clear.}\label{fig:decision3}\end{figure}
+\caption[Flow 2. Walk to the pickup]{Flow 2. If the approach is uncertain, Minh can stay paused. A missing landmark never means the path is clear.}\label{fig:decision3}\end{figure}
 
-\section{S3. Finding the driver}
+\section[S3. Identifying the right motorbike at a crowded gate]{S3. Identifying the right motorbike\\at a crowded gate}
 
 Several motorbikes are waiting outside \vn{Hải}'s university when his phone announces ``Driver arrived. Pickup unconfirmed.'' \vn{Hải} has low vision. He can read enlarged text close to his face, but he cannot make out the plates across the street.
 
@@ -67,7 +67,7 @@ He opens the ride details. The enlarged plate reads 29 B1 123 42. He replays the
 
 \begin{figure}[!htbp]\centering
 \includegraphics[height=.40\textheight,width=.98\linewidth,keepaspectratio]{images/flow-03.png}
-\caption[S3. Finding the driver]{Flow 3A. A changed meeting point needs both parties' agreement. End the call with identity still unverified.}\label{fig:decision4}\end{figure}
+\caption[Flow 3A. Find each other]{Flow 3A. A changed meeting point needs both parties' agreement. End the call with identity still unverified.}\label{fig:decision4}\end{figure}
 
 \subsection{Verifying both sides of the ride}
 
@@ -75,9 +75,9 @@ When the call ends, \vn{Hải} returns to the ride details. \vn{Tuấn} says his
 
 \begin{figure}[!htbp]\centering
 \includegraphics[height=.40\textheight,width=.98\linewidth,keepaspectratio]{images/flow-04.png}
-\caption[Verifying both sides of the ride]{Flow 3B. An unanswered check leaves pickup pending. A confirmed conflict ends the attempt. Both people must approve the match before pickup is confirmed.}\label{fig:decision5}\end{figure}
+\caption[Flow 3B. Verify the ride]{Flow 3B. An unanswered check leaves pickup pending. A confirmed conflict ends the attempt. Both people must approve the match before pickup is confirmed.}\label{fig:decision5}\end{figure}
 
-\section{S4. Reporting a blocked sidewalk}
+\section[S4. Reporting a blocked sidewalk without sharing a route]{S4. Reporting a blocked sidewalk\\without sharing a route}
 
 Before taking the detour to Gate A, Minh decides to tell the district association about the parked motorbikes. He wants the association to know where members have trouble getting through, but he does not want it to have a record of his walk.
 
@@ -87,4 +87,4 @@ Later, Hoa reviews the figures for a sponsor update. The count for parked motorb
 
 \begin{figure}[!htbp]\centering
 \includegraphics[height=.40\textheight,width=.98\linewidth,keepaspectratio]{images/flow-05.png}
-\caption[S4. Reporting a blocked sidewalk]{Flow 4. Skip creates no record. Hoa sees only counts by area and type.}\label{fig:decision6}\end{figure}
+\caption[Flow 4. Report an obstruction]{Flow 4. Skip creates no record. Hoa sees only counts by area and type.}\label{fig:decision6}\end{figure}

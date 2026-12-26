@@ -26,4 +26,4 @@ The nine files in `Supporting_Documents` are byte-for-byte copies. Their origina
 
 The checks establish coverage of the listed material. They do not prove the truth of the original claims, resolve differences between design versions, or establish that the sources constitute every submission ever made. The study used simulated stakeholder accounts. The older 15-screen review and the 12-page rider sitemap describe different stages. The proposed pilot measures are not user-test results.
 
-Verified PDF SHA-256: `8dc937a2aab2be86cad53fde413c34b13802db9f89689e101f3ce77fa9c5473e`
+Verified PDF SHA-256: `1a2a48d24e5fd0e344262b19499578b2501b2286152fb0a8b2e720378864c5c0`
