@@ -2,7 +2,7 @@
 \label{ch:ia}
 
 \section{One walking interface for two journeys}
-The Exercise 3 designs~\cite{design} start with a search. The rider chooses a destination before selecting a mode of travel. Booking
+The rider starts by searching for a destination and then selects a mode of travel. Booking
 a ride adds two decisions: where to meet the driver and which details to
 send. The same walking controls then guide the rider to the chosen gate
 or directly to a destination.
@@ -50,17 +50,18 @@ branch marks a reporting choice. Both responses lead to the detour.
 
 \begin{figure}[!htbp]\centering
 \includegraphics[height=.54\textheight,width=.98\linewidth,keepaspectratio]{images/sitemap-00.png}
-\caption[Rider sitemap]{The Exercise 3 sitemap. Preferences can be reached from every rider page.}\end{figure}
+\caption[Rider sitemap]{The rider sitemap. Preferences can be reached from every rider page.}\end{figure}
 
 \subsection{Which check happens before boarding?}
-In the task analysis, the rider and driver verify the booking before the
-pickup is confirmed~\cite{hta}. The sitemap description places the driver's
-boarding confirmation before the rider's check~\cite{design}. This makes
-it possible for a rider to hear the question too late.
+Task T9 in Appendix~\ref{app:tasks} requires both parties to verify the
+booking before pickup. Supporting document 06 puts the driver's
+boarding confirmation before the rider's decision. Although the rider
+can compare the spoken plate while waiting, the demonstration delays
+the option to reject a mismatch.
 
-A revision should make the full plate and the rejection action available
-while the passenger is still waiting. A walkthrough should test whether
-the passenger can reject a different vehicle without boarding it.
+The rider should be able to reject the vehicle while still waiting.
+A test of this revision would present a conflicting plate and check
+whether the rider can reject it without a boarding event.
 
 \section{Wireframes for pickup and ride review}
 The wireframes in supporting document 07 cover the search, choice of
@@ -71,20 +72,20 @@ ability to reject a mismatch.
 In the first example, the rider compares four gates and chooses \vn{Cổng} \vn{Trần} \vn{Đại} \vn{Nghĩa}, 250 metres from D9. The review shows the cinema entrance, motorbike taxi and pickup point together. Selecting Book ride sends the request.
 \begin{figure}[!htbp]\centering
 \includegraphics[height=.405\textheight,width=.98\linewidth,keepaspectratio]{images/wire-03.png}
-\caption[Pickup and ride review]{Checking the pickup before booking. Exercise 3 wireframes.}\end{figure}
+\caption[Pickup and ride review]{Wireframes for choosing and reviewing a pickup before booking.}\end{figure}
 Each row opens the corresponding selection page. After a change, the rider returns to Review ride to check the other details.
 
 \subsection{Calling and checking the driver}
 
-The rider can call to agree where to meet. End call returns to Waiting for driver. A separate driver confirmation in the demo opens the question ``Is this your driver?'' The rider compares the name and full plate.
+The rider can call to agree where to meet. End call returns to Waiting for driver. When the driver indicates that the rider is aboard, the demo asks ``Is this your driver?'' The rider compares the name and full plate.
 \begin{figure}[!htbp]\centering
 \includegraphics[height=.405\textheight,width=.98\linewidth,keepaspectratio]{images/wire-07.png}
-\caption[Calling and checking the driver]{Checking a motorbike at a busy gate. Exercise 3 wireframes.}\end{figure}
+\caption[Calling and checking the driver]{Wireframes for calling the driver and checking a motorbike at a busy gate.}\end{figure}
 \emph{Yes} opens \emph{On the way}. Choosing \emph{No} returns to the same booking and lets the rider call again. Ending a call alone never confirms the driver.
 
 \FloatBarrier
 \section{Minh's walk from D9 to D8}
-The workshop and Gate A in S2 give way to campus buildings in this example. Minh can decline to share a report and still reach D8. The emotions below are hypotheses from the journey maps~\cite{journeys}.
+The workshop and Gate A in S2 give way to campus buildings in this example. Minh can decline to share a report and still reach D8. The emotions in both journeys are hypotheses from the journey maps (supporting document 09).
 
 \begingroup
 \small
@@ -104,14 +105,14 @@ The workshop and Gate A in S2 give way to campus buildings in this example. Minh
 Setting off (focused) & Outside D9, Minh selects D8, Main entrance and chooses Walk. He brings the phone closer. A large white arrow stands out against black. & Show the distance in large type beside a high-contrast arrow. Read both aloud. Keep the map optional. \\ \hline
 A missed cue (unsure) & Students walking past drown out the directions. Minh can see which way to go, but he misses the distance and landmark. He stops. & Keep Repeat in a consistent position so Minh can find it by touch when the voices fade. \\ \hline
 Hearing it again (reassured) & Minh finds the yellow Repeat button. TalkBack says ``Repeat direction.'' He double-taps and hears the cue to go straight for 35 metres toward \vn{Hồ} \vn{Tiền}. & Use a large target with a spoken label. Replay the direction, distance and landmark without making Minh search again. \\ \hline
-A blocked path (alarmed) & Minh can't tell what lies ahead. His phone vibrates and sounds two tones. He stops as the voice warns that construction materials block the south path at \vn{Hồ} \vn{Tiền}. & Say ``Stop'' first. Name the path and obstruction aloud. Pair the warning with a recognizable symbol and vibration. \\ \hline
+A blocked path (alarmed) & Minh can't tell what lies ahead. His phone vibrates and sounds two tones. He stops as the voice warns that construction materials block the south path at \vn{Hồ} \vn{Tiền}. & Say ``Stop'' first. Name the path and obstruction aloud. Pair the warning with a recognisable symbol and vibration. \\ \hline
 Taking the detour (relieved) & Minh wants to keep the location private. He chooses Skip report and reroute and hears that the lakeside detour is ready. & Explain that both choices reroute him. Confirm the reporting choice separately from the next walking instruction. \\ \hline
-At the entrance (confident) & The voice tells Minh that D8 is on his right. He recognizes the main entrance, selects Finish navigation and heads to class. & Name the entrance and the side it is on. Keep the landmark cue available until Minh chooses to finish. \\ \GridEndRule
+At the entrance (confident) & The voice tells Minh that D8 is on his right. He recognises the main entrance, selects Finish navigation and heads to class. & Name the entrance and the side it is on. Keep the landmark cue available until Minh chooses to finish. \\ \GridEndRule
 \end{longtable}
 \endgroup
 
 \section{Lan's ride from HUST to the cinema}
-Lan chooses to share her vision status for this ride. The private booking in S1 and this voluntary disclosure exercise two outcomes of the same choice. The emotions below are hypotheses from the journey maps~\cite{journeys}.
+In S1, Lan asks for a spoken introduction and keeps her vision status private. In the cinema storyboard she explicitly chooses to share her vision status for this ride. Neither choice changes the default for her next booking.
 
 \begingroup
 \small
@@ -128,11 +129,34 @@ Lan chooses to share her vision status for this ride. The private booking in S1 
 \hline
 \textbf{Moment} & \textbf{What happens} & \textbf{Design response} \\ \hline
 \endhead
-Choosing the cinema (focused) & At D9, Lan uses Voice search. TalkBack reads the cinema's name and address. She recognizes 87 \vn{Láng} \vn{Hạ} and chooses the main entrance. & Read the name, street address and entrance together. Let Lan correct the search if she hears a different place. \\ \hline
+Choosing the cinema (focused) & At D9, Lan uses Voice search. TalkBack reads the cinema's name and address. She recognises 87 \vn{Láng} \vn{Hạ} and chooses the main entrance. & Read the name, street address and entrance together. Let Lan correct the search if she hears a different place. \\ \hline
 Booking the ride (hopeful) & Lan chooses a motorbike taxi at \vn{Cổng} \vn{Trần} \vn{Đại} \vn{Nghĩa}. She shares her vision status so the driver knows to approach her. She books and hears Ride booked. & Leave sharing off by default. Say what the driver will learn if Lan opts in for this ride. Announce when a driver accepts. \\ \hline
-Walking to pickup (cautious) & Lan follows spoken directions for 250 metres. She stops at the sidewalk edge inside the gate, recognizes the pickup point and selects Confirm pickup arrival. & Name the gate and side of the sidewalk. Announce that Lan has reached pickup and is still waiting for the driver. \\ \hline
+Walking to pickup (cautious) & Lan follows spoken directions for 250 metres. She stops at the sidewalk edge inside the gate, recognises the pickup point and selects Confirm pickup arrival. & Name the gate and side of the sidewalk. Announce that Lan has reached pickup and is still waiting for the driver. \\ \hline
 Finding each other (worried) & Lan hears voices all around her. She calls the driver and describes where she is. He agrees to come to her and say his name and plate number. & Keep ``Call driver'' easy to reach. When the call ends, return to the booking details so Lan can hear them again. \\ \hline
-Checking the driver (reassured) & TalkBack reads the booked name and full plate number. Lan listens as the driver states both. She checks that each matches before she boards. & Let Lan hear the details before boarding. Test a way to flag a mismatch at that point. The current ``No'' option returns her to waiting. \\ \hline
-At the cinema (relieved) & After the driver confirms boarding, Lan selects Yes, this is my driver. At drop-off she hears 87 \vn{Láng} \vn{Hạ} and selects Finish trip. & Announce the address and requested entrance. Distinguish reaching the drop-off point from reaching the door on foot. \\ \GridEndRule
+Checking the driver (reassured) & TalkBack reads the booked name and full plate number. Lan listens as the driver states both. She checks that each matches before she boards. & Let Lan hear the details before boarding. Move the rejection control to this step so she can report a mismatch while waiting. \\ \hline
+Boarding and arrival (relieved) & In the demo, the driver confirms boarding before Lan selects \emph{Yes, this is my driver}. At drop-off she hears 87 \vn{Láng} \vn{Hạ} and selects Finish trip. & Announce the address and requested entrance. Distinguish reaching the drop-off point from reaching the door on foot. \\ \GridEndRule
 \end{longtable}
 \endgroup
+
+\section{From journey maps to usability checks}
+
+The journey maps suggest where a traveller might feel uncertain.
+Table~\ref{tab:journey-checks} translates those moments into actions
+an evaluator could observe. The codes refer to the needs and usability
+goals in Chapter~\ref{ch:needs}.
+
+\begin{table}[H]
+\caption[Usability checks for the two journeys]{What to observe during the campus walk and the cinema trip.}
+\label{tab:journey-checks}
+\small
+\begin{tabularx}{\linewidth}{|L{3.2cm}|Y|L{3.1cm}|}
+\hline
+\textbf{Decision} & \textbf{What the evaluator would check} & \textbf{Needs and goals} \\ \hline
+Recover a cue & Can Minh use one hand and familiar gestures to replay a missed direction while holding his cane? & H1, H3 \newline UG-01 \\ \hline
+Identify a turn & Can he recall the next turn and a nearby sound? Can he request another landmark if the first is missing? & H2, H7 \newline UG-02 \\ \hline
+Take a detour & Can he decline a report without a second prompt and still reach D8? Do staff see only counts for reports he approved? & H5, H6, X1, X1b \newline UG-06, UG-07, UG-08 \\ \hline
+Choose a gate & Can Lan distinguish a blocked approach from one whose condition is unknown? & H5 \newline UG-03 \\ \hline
+Decide what to share & Can she predict what the driver will receive and keep her vision status private? & H4, X2 \newline UG-04 \\ \hline
+Check the vehicle & Can she reject a conflicting plate before boarding and remain at the agreed gate? & H8 \newline UG-05 \\ \hline
+\end{tabularx}
+\end{table}

@@ -2,19 +2,18 @@
 \label{ch:review}
 
 \section{What the first design review covered}
-The team's review dated 3 December 2026 describes version 1.0, with
-15 numbered screens~\cite{mobile}. The later sitemap in
-Chapter~\ref{ch:ia} groups twelve rider pages by task. The following
-tables preserve the earlier reviewers' screen numbers, judgments and
-references to course material. A screen number in this review should
-not be used to locate a control in the later prototype.
 
-\subsection{The scope recorded by the reviewers}
+On 3 December 2026 the team reviewed the version 1.0 sitemap and
+wireframes. That design had 15 numbered screens, including separate
+driver actions. The later sitemap in Chapter~\ref{ch:ia} groups twelve
+rider pages by task. Screen numbers in this section refer to version 1.0.
 
-% Source D2
-Scope and status. This review evaluates the revised HanoiPath v1.0 sitemap (6-Sitemap - HanoiPath.docx) and visual wireframes (7-Wireframe - HanoiPath.docx) against lecture principles (Chapters 10--11) and accessibility guidelines (RNIB, Apple, Android, W3C WCAG 2.2). All 15 numbered screens and their recovery, mismatch, drop-off, and report-receipt states are illustrated as visual wireframes. Runtime screen-reader behavior, touch-target ergonomics, and field usability remain subject to device and participant testing (see HanoiPath - Prototype evaluation.txt).
-
-The evaluation file named in this account was not supplied with the review. The observations below concern the original wireframes.
+The reviewers compared the layouts with course lectures 10 and 11 and
+with guidance from RNIB, Apple, Android and W3C. Tables~\ref{tab:D4}
+and~\ref{tab:D7} summarise their judgements and retain their source
+references. The wireframes show recovery, mismatch, drop-off and receipt
+states. Testing whether riders can hear the updates and reach the
+controls requires a working interface and physical devices.
 
 % Source D4
 
@@ -25,24 +24,26 @@ The evaluation file named in this account was not supplied with the review. The 
 \begin{longtable}{|L{0.220\ReportWidth}|L{0.380\ReportWidth}|L{0.400\ReportWidth}|}
 \caption{Review against the principles in the course lectures.}\label{tab:D4}\\
 \hline
-\textbf{Principle \& Source} & \textbf{Sitemap Review} & \textbf{Revised Wireframe Review} \\ \hline
+\textbf{Lecture principle} & \textbf{Sitemap evidence} & \textbf{Wireframe evidence and limits} \\ \hline
 \endfirsthead
 \multicolumn{3}{@{}l}{\small Table \thetable\ (continued)}\\
 \hline
-\textbf{Principle \& Source} & \textbf{Sitemap Review} & \textbf{Revised Wireframe Review} \\ \hline
+\textbf{Lecture principle} & \textbf{Sitemap evidence} & \textbf{Wireframe evidence and limits} \\ \hline
 \endhead
-Organize (Ch. 10, pp. 17--18, 31--32) & Applied. Rider Home groups planning, current trip, walking, and obstacle reporting. Driver pickup has its own entry. Both roles share screens 12 and 13. & Applied. Home (01) offers three clear goals. Screen titles (Review ride 05, Walking directions 07) orient the user immediately on entry. \\ \hline
-Economize (Ch. 10, pp. 17--18, 30) & Applied. The same walking branch (07--09) serves independent walks, walking to pickup, and walking from drop-off to the entrance. & Applied. Walking directions (07) keeps the next landmark, replay, pause, and landmark confirmation together while booking details stay on separate screens. \\ \hline
-Communicate (Ch. 10, pp. 17--18, 23) & Applied. Task-oriented labels (Walking, Find a pickup point, Report an obstacle) use plain language. & Applied to content. Screen 04 distinguishes 'reported blocked 20 minutes ago' from 'Sidewalk condition unknown.' Screen 08 clearly describes the main-gate sidewalk blockage and detour trade-off. Spoken cadence still requires device testing. \\ \hline
-Prioritize the task on a small screen (Ch. 11, pp. 14--15) & Applied. Walking, pickup search, and ride booking each have a direct entry from Home. & Applied. Screen 03 isolates vehicle type; Screen 04 isolates pickup selection. Each screen focuses on one primary decision. \\ \hline
-Design for the context of use (Ch. 11, pp. 8, 10, 14--15) & Applied. Walking includes a paused state (08), and optional obstacle reporting has its own non-blocking branch (14--15). & Applied. Screen 07 offers Repeat instruction and Pause walk for users listening to traffic. Screen 05 previews the driver note and defaults the vision-status switch to Off. One-handed reach requires physical device verification. \\ \hline
-Expect interruptions in connectivity (Ch. 11, pp. 6--7, 15) & Supported. Booking status (06) and Review report (15) own pending and recovery states within their respective groups. & Applied in wireframes. Screen 06 now illustrates initial pending, repeated pending ('Request still pending'), and confirmed failure ('Ride not booked' returning to 05 with preserved details). Screen 15 illustrates 'Receipt pending' and 'Report received.' Duplicate-dispatch prevention requires backend/device testing. \\ \hline
-Orient the user (Ch. 11, pp. 16--18) & Applied. Every screen belongs to a named parent group with a stable screen number shared across rider and driver views. & Applied in wireframes. Screen 11 illustrates the driver's post-arrival verification controls ('Details differ' / 'Name and destination match'), Screen 12 illustrates waiting and mismatch states, and Screen 13 illustrates both Driver ('Mark drop-off') and Rider ('Finish trip' / 'Walk to entrance') drop-off views. \\ \hline
-Adapt and test across devices (Ch. 11, pp. 14--15) & Device dimensions do not affect the hierarchical screen structure. & Unverified (prototype stage). Wireframes use a single portrait aspect ratio; enlarged-text wrapping, small-screen layouts, and iOS/Android runtime tests are scheduled in the evaluation plan. \\ \hline
-Use familiar interaction patterns (Ch. 11, pp. 17--18, 30) & Applied at structural level. Both roles enter via recognizable tasks and share named pickup-check and ride screens. & Applied in wireframes; runtime unverified. Back navigation and primary actions sit in predictable positions, and Screens 05 and 15 now depict native toggle switches (Off by default). Native VoiceOver/TalkBack gesture behavior remains to be verified on device. \\ \GridEndRule
+Organise (Ch. 10, pp. 17--18, 31--32) & The rider's home screen groups planning, current trips, walking and reporting. Drivers enter separately. Both roles use screens 12 and 13. & Home (01) offers three main actions. Titles such as \emph{Review ride} (05) and \emph{Walking directions} (07) identify the current task. \\ \hline
+Economise (Ch. 10, pp. 17--18, 30) & One walking sequence (07--09) serves independent walks and both ends of a ride. & Screen 07 groups the next landmark, replay, pause and landmark confirmation. Booking details stay on separate screens. \\ \hline
+Communicate (Ch. 10, pp. 17--18, 23) & Labels name tasks such as \emph{Find a pickup point} and \emph{Report an obstacle}. & Screen 04 distinguishes a blockage reported 20 minutes ago from an unknown condition. Screen 08 describes the obstruction and the cost of the detour. Speech timing needs a device test. \\ \hline
+Prioritise the task (Ch. 11, pp. 14--15) & Home gives direct access to walking, pickup search and booking. & The rider chooses a vehicle type on screen 03 and a pickup on screen 04. Each screen asks for one decision. \\ \hline
+Design for the context of use (Ch. 11, pp. 8, 10, 14--15) & A rider can pause a walk (08) and choose whether to report an obstacle (14--15). & Screen 07 offers \emph{Repeat instruction} and \emph{Pause walk}. Screen 05 previews the driver note and leaves vision sharing off. One-handed reach remains untested. \\ \hline
+Handle lost connections (Ch. 11, pp. 6--7, 15) & Booking status (06) and report review (15) each include a pending state and a way to recover. & Screen 06 shows an initial wait, a repeated status check and a failed booking that returns to the saved draft on 05. Screen 15 distinguishes a pending receipt from a received report. Duplicate prevention requires service records. \\ \hline
+Orient the user (Ch. 11, pp. 16--18) & Each screen belongs to a named group. Shared screens keep the same numbers for riders and drivers. & Screen 11 asks the driver to compare details. Screen 12 shows waiting and mismatch states. On 13 the driver marks drop-off and the rider chooses whether to finish or walk to the entrance. \\ \hline
+Adapt across devices (Ch. 11, pp. 14--15) & The sequence of tasks is independent of screen size. & The wireframes show one portrait layout. Test text wrapping and control placement on small iOS and Android phones with enlarged text. \\ \hline
+Use familiar patterns (Ch. 11, pp. 17--18, 30) & Both roles enter through named tasks and share pickup and ride screens. & Back and primary actions occupy consistent positions. The switches on 05 and 15 start off. Test their operation with VoiceOver and TalkBack. \\ \GridEndRule
+
 \end{longtable}
 \endgroup
 
+\clearpage
 % Source D7
 
 \begingroup
@@ -52,40 +53,46 @@ Use familiar interaction patterns (Ch. 11, pp. 17--18, 30) & Applied at structur
 \begin{longtable}{|L{0.250\ReportWidth}|L{0.380\ReportWidth}|L{0.370\ReportWidth}|}
 \caption{Accessibility review of the first wireframes and checks still needed.}\label{tab:D7}\\
 \hline
-\textbf{Principle \& Reference} & \textbf{Evidence in Revised HanoiPath} & \textbf{Judgment \& Next Verification} \\ \hline
+\textbf{Principle and source} & \textbf{Evidence in version 1.0} & \textbf{What remains to be tested} \\ \hline
 \endfirsthead
 \multicolumn{3}{@{}l}{\small Table \thetable\ (continued)}\\
 \hline
-\textbf{Principle \& Reference} & \textbf{Evidence in Revised HanoiPath} & \textbf{Judgment \& Next Verification} \\ \hline
+\textbf{Principle and source} & \textbf{Evidence in version 1.0} & \textbf{What remains to be tested} \\ \hline
 \endhead
-Make each essential task possible without sight (RNIB App Guidelines, pp. 7--8) & Pickup comparison (04) is fully text-based without map-pin dependency. Screens 10--13 visually specify both rider and driver verification and drop-off actions. & Applied in static design. Next: verify end-to-end completion using only VoiceOver (iOS) and TalkBack (Android) without visual cues. \\ \hline
-Name controls clearly \& logical focus order (Apple VoiceOver; Android Accessibility) & Action labels identify purpose ('Call driver', 'Repeat instruction'). Screens 05 and 15 depict native switches with explicit 'Switch $\cdot$ Off' state labels. Screen 04 pairs each gate with its condition and choice button. & Applied in static design. Next: verify native role/state announcements and focus order on both platforms, ensuring focus returns to 'Call driver' after a phone call. \\ \hline
-Preserve familiar gestures \& generous touch targets (RNIB p. 9; Apple 44$\times$44 pt; Android 48$\times$48 dp) & No custom gestures are introduced. Primary actions are full-width bottom-stacked buttons suitable for one-handed operation with a cane. & Partly verified. Static frames show full-width buttons, but physical hit-area dimensions ($\geq$44 pt / $\geq$48 dp) and Screen 04 upper-button thumb reach must be verified on devices. \\ \hline
-Support low-vision reading \& non-color cues (WCAG 2.2 AA 4.5:1 / 3:1; Apple \& Android HIG) & All light-palette text pairs exceed 7:1 contrast (Section 4). Status badges pair icons and text ('selected', 'Sidewalk reported blocked', 'Current condition unknown') so meaning survives grayscale. & Applied to light palette. Next: test Dynamic Type / system font scaling on small screens and verify Dark Mode contrast. \\ \hline
-Announce important changes without losing reading position (W3C Status Messages; RNIB p. 10) & Screens 06, 10, 12, 13, and 15 define same-screen status messages and replay actions ('Replay driver details', 'Repeat instruction', 'Repeat drop-off details'). & Specified in interaction notes. Next: verify live-region politeness, prevent duplicate announcements on repeated status checks, and confirm no overlapping speech on Screen 07. \\ \GridEndRule
+Complete essential tasks without sight (RNIB App Guidelines, pp. 7--8) & The pickup list (04) uses text and requires no map pin. Screens 10--13 specify the decisions each party makes at pickup and drop-off. & Complete each task on a phone with VoiceOver or TalkBack, using speech alone to locate and activate the controls. \\ \hline
+Name controls and order focus (Apple VoiceOver, Android Accessibility) & Screen 04 pairs each gate with its condition and selection button. Screens 05 and 15 show the switch state. Labels such as \emph{Call driver} name the action. & Check the spoken name, role and state of each control. Follow focus through a call and verify that it returns to \emph{Call driver}. \\ \hline
+Use familiar gestures and large targets (RNIB p. 9, Apple, Android) & The main buttons span the width of the screen near the bottom. The design specifies no custom gestures. & Measure the active areas against the review targets of $44\times44$~pt on iOS and $48\times48$~dp on Android. Check whether a rider can reach the top option on 04 with one hand. \\ \hline
+Support low vision (WCAG 2.2 AA, Apple, Android) & The six text pairs in Table~\ref{tab:D15} exceed 7:1. The selected, blocked and unknown states pair icons with text. & Check that enlarged labels fit on a small phone and that each state remains clear in greyscale. Measure contrast again in dark mode. \\ \hline
+Announce changes without losing focus (W3C Status Messages, RNIB p. 10) & Screens 06, 10, 12, 13 and 15 specify status updates and options to replay driver details, walking instructions or drop-off details. & Check that repeated status requests do not trigger duplicate announcements. On 07, listen for overlap between speech and incoming updates. \\ \GridEndRule
+
 \end{longtable}
 \endgroup
 
+\clearpage
 \subsection{Priority checks in version 1.0}
 
 % Source D10
-1. Compare pickups (Screen 04): Using VoiceOver and TalkBack, confirm the rider hears each gate's distance and condition paired with the correct choice button, including under enlarged text on a small phone.
-
-% Source D11
-2. Recover an uncertain booking \& report receipt (Screens 06 \& 15): Interrupt 4G after submission, exercise repeated pending and confirmed failure/acknowledgment, and verify zero duplicate bookings or duplicate reports.
-
-% Source D12
-3. Two-sided verification \& drop-off handoff (Screens 10--13): Test rider-only match, mismatch clearing prior checks, dual match opening Screen 13, driver 'Mark drop-off', and rider 'Walk to entrance' handing off to Screen 07.
+\begin{enumerate}[leftmargin=1.7em,itemsep=3pt,topsep=3pt]
+\item \textbf{Pickup comparison (04).} With VoiceOver and TalkBack,
+check that each gate's distance and condition are read with the correct
+action. Repeat with enlarged text on a small phone.
+\item \textbf{Interrupted requests (06 and 15).} Interrupt 4G after
+submission. Repeat a status check while the request is pending, then
+simulate failure or acknowledgement. Check service records for duplicate
+bookings and reports.
+\item \textbf{Verification and drop-off (10--13).} Check that one approval
+leaves the pickup pending and that a mismatch clears earlier approvals.
+After both parties confirm, follow the driver through drop-off and the
+rider back to walking guidance.
+\end{enumerate}
 
 \subsection{The original light theme}
 
-The earlier review reports the following contrast values. The screen
-captures in Chapter~\ref{ch:prototype} show another appearance. The
-reported ratios are specific to the foreground and background pairs in
-the table.
-
-% Source D14
-HanoiPath's light appearance uses white surfaces, near-black text, deep teal for primary actions, and distinct semantic colors paired with icons for statuses that affect safety or next actions (Chapter 11, p. 43). All text pairs below exceed WCAG AAA (7:1) and AA (4.5:1) thresholds.
+Table~\ref{tab:D15} covers the original light theme. The six text pairs
+exceed the 7:1 benchmark used in the review. The 5.99:1 value describes
+the outline of a control. These measurements apply only to the listed
+colours. The high-contrast screens in Chapter~\ref{ch:prototype} require
+a separate check of text, controls and focus indicators.
 
 % Source D15
 
@@ -105,20 +112,23 @@ HanoiPath's light appearance uses white surfaces, near-black text, deep teal for
 Main text & Near-black \#152322 & White \#FFFFFF & 16.21:1 & Destination, driver plate, walking instruction \\ \hline
 Supporting text & Slate \#435350 & White \#FFFFFF & 8.10:1 & Walking distance, report age, switch state \\ \hline
 Primary action & White \#FFFFFF & Deep teal \#005C5A & 7.84:1 & Book taxi (05), Repeat instruction (07) \\ \hline
-Secondary outline & Gray-green \#566761 & White \#FFFFFF & 5.99:1 & Secondary button outlines and switch track border \\ \hline
+Secondary outline & Grey-green \#566761 & White \#FFFFFF & 5.99:1 & Secondary button outlines and switch track border \\ \hline
 Pending / unknown & Brown \#704600 & Pale amber \#FFF4D3 & 7.46:1 & Request pending (06), Sidewalk condition unknown (04) \\ \hline
 Blocked / mismatch & Dark red \#8A1C25 & Pale red \#FFF0F0 & 8.35:1 & Sidewalk reported blocked (08), Details differ (10--12) \\ \hline
 Confirmed & Dark blue \#174A7E & Pale blue \#EAF3FF & 8.10:1 & Pickup confirmed (13), Report received (15) \\ \GridEndRule
 \end{longtable}
 \endgroup
 
-\section{One-handed reach}
-In a $320\times568$ phone preview, the presenter toolbar occupied the
-first \toolbarheight{} pixels. Minh would have had to scroll the page before
-he could repeat a walking direction. We moved the presenter controls below
-the phone and checked the same viewport again~\cite{review}.
+\Needspace{.52\textheight}
+\section{Visibility of walking controls on a small screen}\label{sec:reach}
+In the original $320\times568$ browser preview, the presenter toolbar
+occupied the first \toolbarheight{} pixels. Repeating a direction
+required scrolling. We moved the toolbar below the phone and checked
+the same viewport again. All three walking actions were then visible
+together (Figure~\ref{fig:revision}). A physical trial would establish
+whether a rider holding a cane can reach them comfortably.
 
-\begin{figure}[!htbp]
+\begin{figure}[H]
 \centering
 \includegraphics[height=.35\textheight]{images/before-small-09.png}
 \hspace{.05\linewidth}
@@ -128,43 +138,43 @@ the phone and checked the same viewport again~\cite{review}.
 \end{figure}
 
 \section{Recognising actions and finishing a trip}
-The review found that the plate, status and replay control looked alike.
-The revised design gives replay a speaker symbol and an outline. The
-number plate remains a piece of information the rider can compare.
+The plate, status and replay control looked similar in the earlier
+design. In the revised capture (Figure~\ref{fig:pickup}), the plate sits
+on a white background and the replay button has a speaker symbol and
+an outline. The demonstration places the call action on the waiting
+screen and offers two decisions on the driver check screen. A retest
+should establish whether a rider can find the plate again after a call.
 
-The arrival screen also used to repeat vehicle details after the trip.
-Those details remain available during the ride. At drop-off the next
-action is to finish the trip and return to search.
+At drop-off, the revised ride screen presents the destination and the
+action to finish the trip. Continuing on foot to the entrance remains
+part of FR-01 and falls outside this ride demonstration.
 
-These checks establish what is visible in the browser preview. Physical
-reach and speech behaviour still require device trials with participants.
+Native screen-reader behaviour and independent task completion
+still require testing with riders on physical devices.
 
-The design-session notes record 52 passing automated checks in Microsoft
-Edge~\cite{review}. They covered touch targets, handedness, smaller screens,
-enlarged text, accessible names and a simulated TalkBack sequence. The
-next question is whether people can use those controls independently in
-the situations described in the task analysis.
-
+\clearpage
 \section{Proposed usability evaluation}\label{sec:trials}
 
-The usability specification defines the following four trials~\cite{urd}.
-Each trial starts from a decision the rider needs to make. The outcomes
-below are proposed criteria, not observations of participants.
+The four trials below use the scenarios in Table~\ref{tab:flows}.
+They describe a proposed study. The browser walkthroughs provide no
+participant completion rates, times or satisfaction ratings.
 
 % Source U40
-S1 --- Booking a ride. Lan needs a ride to \vn{Cát} Linh Station. The nearest gate is blocked. She wants to choose a reachable pickup and ask the driver to introduce themselves without disclosing her visual impairment.
+\textbf{S1. Booking a ride.} Lan needs a ride to \vn{Cát} Linh Station. The nearest gate is blocked. She wants to choose a reachable pickup and ask the driver to introduce themselves without disclosing her visual impairment.
 
 % Source U41
-S2 --- Walking to pickup. Minh has one hand on his cane when an engine drowns out a direction. Parked motorbikes block the sidewalk ahead. He needs to reach the agreed gate without losing track of nearby traffic.
+\textbf{S2. Walking to pickup.} Minh has one hand on his cane when an engine drowns out a direction. Parked motorbikes block the sidewalk ahead. He needs to reach the agreed gate without losing track of nearby traffic.
 
 % Source U42
-S3 --- Meeting at a busy gate. Several motorbikes arrive together. \vn{Hải} cannot read their plates from where he stands, and \vn{Tuấn} has stopped farther along the street. Each needs to be sure they have found the right person before the ride begins.
+\textbf{S3. Meeting at a busy gate.} Several motorbikes arrive together. \vn{Hải} cannot read their plates from where he stands, and \vn{Tuấn} has stopped farther along the street. Each needs to be sure they have found the right person before the ride begins.
 
 % Source U43
-S4 --- Reporting an obstacle. Minh is willing to report the blocked sidewalk, but the suggested location is wrong. He wants to help other riders without sharing his route. Hoa needs to know which areas members have reported.
+\textbf{S4. Reporting an obstacle.} Minh is willing to report the blocked sidewalk, but the suggested location is wrong. He wants to help other riders without sharing his route. Hoa needs to know which areas members have reported.
 
 % Source U46
-The four scenarios above cover decisions that riders make on a journey. The priority reflects the consequences of failure. Privacy and safety requirements apply even when the rider chooses an optional task.
+The priorities in Table~\ref{tab:U47} reflect the consequences of
+failure. Even in an optional task, the rider must retain control over
+what is shared.
 
 % Source U47
 
@@ -181,20 +191,21 @@ The four scenarios above cover decisions that riders make on a journey. The prio
 \hline
 \textbf{Scenario} & \textbf{Priority} & \textbf{Why this goal matters} \\ \hline
 \endhead
-S1. Book a ride UG-03, UG-04 & Essential & A rider needs a pickup they can reach and control over what the driver learns about them. A second request could bring two drivers. \\ \hline
-S2. Reach the pickup UG-02, UG-06 & Critical & A blocked sidewalk can force a rider to change course. A wrong turn could lead the rider into traffic. \\ \hline
-S3. Verify the ride UG-05 & Critical & At a crowded gate, a rider who cannot read a distant plate could approach the wrong vehicle. Both parties need to verify the match. \\ \hline
-S4. Report a barrier UG-07 & Optional & Reports help the association locate recurring obstacles. Riders must be free to continue their trip without sharing a route or filing a report. \\ \GridEndRule
+S1. Book a ride\newline UG-03, UG-04 & Essential & A rider needs a pickup they can reach and control over what the driver learns about them. A second request could bring two drivers. \\ \hline
+S2. Reach the pickup\newline UG-02, UG-06 & Critical & A blocked sidewalk can force a rider to change course. A wrong turn could lead the rider into traffic. \\ \hline
+S3. Verify the ride\newline UG-05 & Critical & At a crowded gate, a rider who cannot read a distant plate could approach the wrong vehicle. Both parties need to verify the match. \\ \hline
+S4. Report a barrier\newline UG-07 & Optional & Reports help the association locate recurring obstacles. Riders must be free to continue their trip without sharing a route or filing a report. \\ \GridEndRule
 \end{longtable}
 \endgroup
 
 % Source U48
-One-handed access (UG-01) and the freedom to decline help (UG-08) apply throughout. The measures below follow ISO 9241-11.
+One-handed access (UG-01) and the freedom to decline help (UG-08) apply throughout. The measures below use the definitions in ISO 9241-11~\cite{iso}.
 
+\Needspace{9\baselineskip}
 \subsection{Counting attempts and measuring satisfaction}\label{sec:measures}
 
 % Source U50
-\textbf{Effectiveness.} Divide independent completions by all first attempts. Include assisted and unfinished attempts in the denominator. Riders may replay speech or correct an entry on their own. Report correct matches and rejections separately.
+\textbf{Effectiveness.} For each task, divide independent completions by all first attempts. Include assisted and unfinished attempts in the denominator. Replaying speech and correcting an entry without help count as independent actions. For S3, score the first match and the first mismatch separately.
 
 % Source U51
 \textbf{Efficiency.} Report the median elapsed time for independent completions and the number timed. If no rider succeeds independently, leave the median undefined. Table~\ref{tab:U65} gives the start and stop events.
@@ -233,7 +244,7 @@ S4. Report & The submitted area, obstacle and impact match the rider's choices. 
 \endgroup
 
 % Source U57
-A 120 m walk in three minutes averages about 0.67 m/s including stops. Walking pace and time spent using the phone can vary independently. Both should be recorded. For pickup verification, three minutes allows a repeated identity check. The driver interview highlighted delays but did not establish a deadline.
+A 120~m walk in three minutes averages about 0.67~m/s including stops. Walking pace and time spent using the phone can vary independently. Both should be recorded. For pickup verification, three minutes allows a repeated identity check. The simulated driver interview raised concerns about waiting time but gave no basis for a fixed deadline.
 
 % Source U58
 Booking involves more choices than reporting one obstacle. A pilot could test whether 90 seconds for booking and 20 for reporting allow enough time to review and correct details. A rating of 4 means ``satisfied.''
@@ -241,10 +252,20 @@ Booking involves more choices than reporting one obstacle. A pilot could test wh
 \subsection{Running the pilot}
 
 % Source U63
-A pilot could assess whether blind and low-vision riders in Hanoi can complete the tasks described above independently. Riders would use their usual VoiceOver, TalkBack or enlarged text settings. A facilitator would explain each goal without demonstrating the steps.
+The pilot would recruit blind and low-vision adults in Hanoi who use
+VoiceOver, TalkBack, magnification or enlarged text. Each person would
+use their familiar settings and preferred hand. A facilitator would
+obtain consent in an accessible format, explain the goal without
+demonstrating the steps and remind riders that they could stop at any
+time. Bookings would be fictional. The walking route would be away
+from traffic and the vehicle would remain stationary.
 
-% Source U64
-Riders would give consent in an accessible format and could stop at any time. The test would use fictional bookings, a stationary vehicle and a controlled route away from traffic. Each task could start independently if an earlier attempt failed.
+Each trial would start independently so that an unsuccessful booking
+would not prevent a rider from attempting the pickup check. For S3,
+the person playing the driver would state the booked name and either
+the correct plate or a plate with one changed digit. The facilitator
+would alternate the order of these cases across riders
+(Section~\ref{sec:pickup-tests}).
 
 % Source U65
 
@@ -261,15 +282,68 @@ Riders would give consent in an accessible format and could stop at any time. Th
 \hline
 \textbf{Scenario} & \textbf{When to measure} & \textbf{What to check} \\ \hline
 \endhead
-S1. Book & From opening the booking form to acknowledgment of the request. & Check for one correct request, a reachable pickup and only the information the rider agreed to share. \\ \hline
+S1. Book & From opening the booking form to acknowledgement of the request. & Check for one correct request, a reachable pickup and only the information the rider agreed to share. \\ \hline
 S2. Walk & From starting guidance to identifying the agreed gate on a 120 m route. & The rider follows a detour around a staged blockage. Record walking time and phone use separately. \\ \hline
 S3. Verify & From the arrival alert to confirmation by both parties. & In a separate trial, present a conflicting plate. Record rejection, uncertainty or false approval separately. \\ \hline
-S4. Report & From choosing to report an obstacle to receiving acknowledgment. & Check the count for the chosen area and obstacle type. Skipping sends nothing and leaves guidance available. \\ \GridEndRule
+S4. Report & From choosing to report an obstacle to receiving acknowledgement. & Check the count for the chosen area and obstacle type. Skipping sends nothing and leaves guidance available. \\ \GridEndRule
 \end{longtable}
 \endgroup
 
 % Source U66
-For each task, the facilitator would record completion, time, errors and any help needed, then ask for the satisfaction rating in Section~\ref{sec:measures}. For S3, the rating applies to the matching trial. Results would be summarized by scenario without retaining travel histories.
+For each attempt, the facilitator would record the outcome, elapsed
+time, errors and help given, then collect the rating described in
+Section~\ref{sec:measures}. Results would be summarised by scenario
+without retaining travel histories.
 
 % Source U67
-The checks in Table~\ref{tab:U61} would also cover one-handed use, recovery after an interruption and the ability to decline help. If the test cannot verify a requirement, such as deletion of location data, the evaluator would mark it as unevaluated.
+\clearpage
+\subsection{What the browser cannot establish}
+
+Before each trial, the evaluator would check that the required controls
+and evidence are available. If a control is missing, record the design
+limitation separately. A rider who never had the chance to reject a
+vehicle cannot be scored as having approved it.
+
+Table~\ref{tab:trial-evidence} separates what a reviewer can observe
+in the demonstration from the evidence needed to assess the proposed
+requirements. Each trial should use the same version of the interface
+for all riders, with the version and device settings recorded.
+
+\begin{table}[H]
+\caption[Evidence needed for each trial]{What each trial can establish and what additional evidence it requires.}
+\label{tab:trial-evidence}
+\small
+\begin{tabularx}{\linewidth}{|L{2.65cm}|L{5.15cm}|Y|}
+\hline
+\textbf{Trial} & \textbf{In the demonstration} & \textbf{Additional evidence needed} \\ \hline
+S1. Book a ride &
+Check the destination, service and gate on the review screen. Ask the rider what the driver will learn. &
+Provide an editable driver message. Inspect the test service for a single request containing only the approved details. \\ \hline
+S2. Reach the gate &
+Observe whether the rider can replay a missed cue and follow the change of route. &
+Use a phone on the controlled 120~m walk. Record whether the rider hears the cue and a competing sound, recognises the gate and completes the detour independently. \\ \hline
+S3. Verify a ride &
+Check when the rider can hear the plate, call the driver and answer the verification question. &
+Make rejection available before boarding. Present matching and conflicting plates. Record waiting, rejection and false approval separately. \\ \hline
+S4. Report a barrier &
+Check that submitting and skipping the prepared report both lead to the detour. &
+Allow the rider to correct a location. Check that submission changes the intended count once and that skipping creates no report. Inspect retained data for links to an individual journey. \\ \hline
+\end{tabularx}
+\end{table}
+
+\textbf{Accessibility across the four trials.} Repeat the essential
+actions with VoiceOver and TalkBack on the corresponding platforms.
+With enlarged text, check that the final digits of the plate and the
+full gate name remain visible. Ask riders to use their preferred hand
+and record where they need to change grip or ask for help.
+
+\textbf{Speech and notifications.} During a walking cue, introduce a
+ride update. Check whether the two messages overlap and whether the
+rider can retrieve the update afterwards. Repeat with vibration off
+to check whether the spoken and visible status still convey the change.
+
+\textbf{Interpreting results.} Use Table~\ref{tab:U61} to record which
+requirements the trial covered. Mark a requirement as unevaluated when
+the necessary evidence is unavailable. For example, a simulated receipt
+can demonstrate feedback, but verifying retention requires access to
+service records.

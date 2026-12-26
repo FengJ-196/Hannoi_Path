@@ -2,7 +2,11 @@
 \label{ch:tasks}
 
 % Source T2
-The task numbers identify functions. For booking, Lan sets the destination (T2) before choosing a pickup (T1). Each plan gives the order of actions within a task.
+The scenarios describe the intended journey. Task numbers identify
+functions, so their order depends on the traveller's goal. For example,
+Lan sets a destination (T2) before choosing a pickup (T1).
+Chapter~\ref{ch:prototype} identifies which decisions the browser
+demonstration supports.
 
 \section{Mapping user scenarios to tasks and flows}
 A traveller who only wants walking directions can skip ride booking entirely.
@@ -21,10 +25,10 @@ S4. Minh decides whether to report a blockage. Hoa reviews totals. & US-01, US-0
 \end{tabularx}
 \end{table}
 
-The six diagrams show how each decision can change the outcome of the four journeys~\cite{flows}.
-The diagrams include the alternatives the traveller could have taken.
+The six diagrams show the choices available to the traveller and how
+each decision can change the outcome of the four journeys.
 Appendix~\ref{app:tasks} gives the decision rules and the result of each
-task~\cite{hta}.
+task.
 \section{S1. Booking a ride without disclosing a disability}
 
 Lan is meeting a friend at Exit B of \vn{Cát} Linh Station. A driver once cancelled a ride after seeing her cane. This time she wants the driver to say the plate number aloud when they meet, and she wants to decide how much to explain.
@@ -61,9 +65,12 @@ Parked motorbikes block the sidewalk ahead. Minh pauses guidance and requests a 
 
 Several motorbikes are waiting outside \vn{Hải}'s university when his phone announces ``Driver arrived. Pickup unconfirmed.'' \vn{Hải} has low vision. He can read enlarged text close to his face, but he cannot make out the plates across the street.
 
-He opens the ride details. The enlarged plate reads 29 B1 123 42. He replays the number digit by digit. A nearby driver calls out a plate ending in 47. \vn{Hải} asks him to repeat the full number. It still ends in 47, so \vn{Hải} declines that ride and stays where he is.
+He opens the ride details. The enlarged plate reads 29 B1 123 42. He replays the number digit by digit. A nearby driver calls out a plate ending in 47. \vn{Hải} asks him to repeat the full number. It still ends in 47, so \vn{Hải} rejects the mismatch and waits with his booking still active.
 
-\vn{Tuấn}, the driver named in the booking, has stopped farther along the street. He calls \vn{Hải} from the side entrance at Gate A. There are two entrances to the campus on this street, so they check which one each means and agree on a place they can both reach.
+\vn{Tuấn}, the driver named in the booking, has stopped farther along the street. He calls \vn{Hải} from the side entrance at Gate A. There are two entrances on this street. They compare the gate name and
+the side of the street, then repeat the agreed meeting point. \vn{Hải}
+waits there while \vn{Tuấn} comes to him. Both still need to check
+the booking.
 
 \begin{figure}[!htbp]\centering
 \includegraphics[height=.40\textheight,width=.98\linewidth,keepaspectratio]{images/flow-03.png}
@@ -71,7 +78,7 @@ He opens the ride details. The enlarged plate reads 29 B1 123 42. He replays the
 
 \subsection{Verifying both sides of the ride}
 
-When the call ends, \vn{Hải} returns to the ride details. \vn{Tuấn} says his name and full plate number. This time both match. \vn{Tuấn} asks \vn{Hải} for the first name and destination on the booking and checks them against his own screen. Each confirms the match. Only then does \vn{Hải} hear ``Pickup confirmed.''
+After the call, \vn{Hải} reopens the ride details. At the agreed entrance, \vn{Tuấn} states his name and full plate number. This time both match. \vn{Tuấn} asks \vn{Hải} for the first name and destination on the booking and checks them against his own screen. Each confirms the match. Only then does \vn{Hải} hear ``Pickup confirmed.''
 
 \begin{figure}[!htbp]\centering
 \includegraphics[height=.40\textheight,width=.98\linewidth,keepaspectratio]{images/flow-04.png}

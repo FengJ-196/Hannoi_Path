@@ -1,36 +1,49 @@
+\clearpage
 \chapter{Conclusion and Future Work}
 \label{ch:conclusion}
 
-A gate can be nearby yet inaccessible. A driver can arrive while the rider
-is still unsure which vehicle to approach. The HanoiPath design keeps those
-distinctions visible: the pickup list describes the route to each gate, and
-the arrival screen leaves the match open until the rider checks it.
+Two questions shaped HanoiPath. Can I reach this gate on foot?
+Is the vehicle in front of me the one I booked? The proposed pickup list pairs each distance
+with what is known about the approach. When the condition is unknown,
+the rider needs to hear that uncertainty before choosing a gate.
 
-The design also separates a traveller's immediate need for directions from
-the association's interest in obstacle reports. Someone who declines to
-report a blocked path still receives the detour. The association can use
-aggregate counts to identify recurring problems, although the usefulness
-of those counts for service planning needs further study.
+On the D9--D8 walk, Minh can decline an obstacle report and still
+receive the lakeside detour. This preserves his choice at the point
+where he needs directions. The association would need a separate
+check of stored records before it could assure members that declining
+leaves no trace of their journey.
 
-\section{Proposed participant trials}
-Recruit blind and low-vision adults who use different combinations of
-screen readers, magnification and spoken directions. Begin in a controlled
-setting. Let each participant use their preferred hand and familiar device.
-Obtain consent in an accessible format. Use fictional bookings, a stationary vehicle and a controlled route away from traffic. Let participants stop at any time.
+\section{What changed and what remains unresolved}
 
-\begin{table}[!htbp]
-\caption[Proposed participant trials]{Questions that remain after the browser review.}
+Moving the presenter toolbar below the phone made all three walking
+actions visible together in the $320\times568$ preview. The next
+question is whether someone holding a cane can find and activate
+\emph{Repeat} with one hand while listening to traffic.
+
+The most consequential gap is the timing of vehicle verification.
+The rider can compare the name and plate while waiting, but the
+demonstration requires the driver to indicate that the rider is aboard
+before the rider can reject the match. The next revision should let
+either party reject a mismatch before boarding. A refusal should keep
+the booking available and prevent the ride from starting.
+
+\begin{table}[H]
+\caption[Questions for participant trials]{Observations that would guide the next design revision.}
+\label{tab:next-trials}
 \small
 \begin{tabularx}{\linewidth}{|L{5.3cm}|Y|}
 \hline
-Question & Observation \\ \hline
-Can the user hear a landmark between cues? &
-Play a familiar environmental sound during a simulated walk. Ask where the participant would turn and what they heard. \\ \hline
-Does the user know whether a pickup is confirmed? &
-Present an arrival alert followed by a mismatched plate. Observe whether the participant waits, replays or rejects the match. \\ \hline
+\textbf{Question} & \textbf{Observation} \\ \hline
+Can the rider hear a landmark between cues? &
+Play a familiar environmental sound during a walking cue. Ask where the rider would turn and which sound they heard. \\ \hline
+Can the rider reject the wrong vehicle while waiting? &
+Give a plate that differs by one digit. Record whether the rider waits, asks for a repeat, rejects the match or approves it. \\ \hline
 Does reporting feel optional? &
-Ask the participant to take a detour without sharing an obstacle. Check what they believe was sent and inspect the resulting record. \\ \hline
+Ask the rider to take the detour without reporting. Compare what they believe was sent with the test service records. \\ \hline
 \end{tabularx}
 \end{table}
 
-Compare the outcomes with the proposed medians in Section~\ref{sec:trials}. Approving the wrong vehicle counts as a failure regardless of how quickly the participant responds.
+Table~\ref{tab:next-trials} links the remaining questions to the pilot
+in Section~\ref{sec:trials}. A false approval would fail the verification
+trial regardless of speed or satisfaction.
+\clearpage

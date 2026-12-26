@@ -6,9 +6,8 @@
 % Source M47
 Human input is what a person perceives through hearing, vision and touch. Human output is how they respond through movement or speech. The following analysis connects the five personas to proposed actions in HanoiPath.
 
-The examples in this chapter draw on the simulated stakeholder discussion
-and the team's interaction analysis~\cite{users,master}. Turn numbers refer
-to that discussion.
+The examples draw on the five personas in Table~\ref{tab:M48}. Turn numbers
+refer to the simulated interview described in Chapter~\ref{ch:needs}.
 
 % Source M48
 
@@ -25,7 +24,7 @@ to that discussion.
 \hline
 \textbf{Person} & \textbf{Physical and sensory context} & \textbf{Psychological and situational factors} & \textbf{Human input} & \textbf{Human output} \\ \hline
 \endhead
-Minh, 35 Traveler & A cane occupies one hand. He recognizes a turn by the sound of a workshop or a change in slope. & He trusts familiar routes. On a new street, a long prompt can mask the sound he needs to hear. & Brief spoken cues, street sounds and changes underfoot. & Stop, explore with one finger and activate Repeat direction. \\ \hline
+Minh, 35 Traveller & A cane occupies one hand. He recognises a turn by the sound of a workshop or a change in slope. & He trusts familiar routes. On a new street, a long prompt can mask the sound he needs to hear. & Brief spoken cues, street sounds and changes underfoot. & Stop, explore with one finger and activate Repeat direction. \\ \hline
 Lan, 52 Rider & She uses a cane and listens for a car to stop. A blocked entrance can lengthen the walk. & After a cancellation, she wants to know what the driver will learn before she books. & Spoken pickup details, the driver's reply and cane feedback. & Compare entrances, review sharing and ask the driver to identify the car. \\ \hline
 \vn{Hải}, 20 Rider & Low vision makes distant faces and plates hard to distinguish. He listens for traffic. & Several bikes arrive together. Fear of approaching a stranger makes uncertain details important. & Arrival alert, spoken plate, caller's voice and enlarged text. & Replay a detail, speak to the driver and accept or reject the match. \\ \hline
 \vn{Tuấn}, 30 Driver & His attention shifts from the road to the meeting point once stopped. & He wants time to prepare. Waiting costs him other trips, and gate restrictions may limit stopping. & Named entrance, pickup note and rider's voice. & While stopped, check the booking, call and agree on a place. \\ \hline
@@ -37,12 +36,15 @@ Hoa, 45 Staff & She reviews member accounts and prepares reports. No sensory lim
 Minh needs a short cue he can replay. \vn{Hải} needs enough time to check a full plate. Keep the first announcement short and let each person request more detail. Lan needs to hear the driver's copy of a message before deciding whether to send it.
 
 % Source M51
-\textbf{Indirect stakeholders.} The topic includes association volunteers. Hoa identifies sponsors as a reporting audience. Their direct use of HanoiPath remains unconfirmed. The five interviewed roles provide no basis for assigning them account permissions.
+\textbf{Indirect stakeholders.} The topic includes association volunteers. Hoa identifies sponsors as a reporting audience. Their direct use of HanoiPath remains unconfirmed. The simulated interview gives no basis for assigning account permissions to either group.
 
 \section{Computer input, processing and output}
 
 % Source M53
-HanoiPath uses English on mainstream iOS and Android phones with open map data and 4G. Screen readers interpret touch gestures. HanoiPath supplies the control names, roles, states and actions that the screen reader presents.
+Table~\ref{tab:M54} describes the proposed interaction on iOS and Android.
+The screen reader interprets gestures. The application must expose each
+control's name, role, state and available actions so the rider can decide
+what to do next.
 
 % Source M54
 
@@ -80,11 +82,11 @@ Minh holds his cane in one hand (turn 3). Both Minh and \vn{Hải} prefer famili
 \begin{longtable}{|L{0.250\ReportWidth}|L{0.320\ReportWidth}|L{0.430\ReportWidth}|}
 \caption{One-finger gestures in a proposed pickup list.}\label{tab:M57}\\
 \hline
-\textbf{One-finger gesture} & \textbf{VoiceOver and TalkBack behavior} & \textbf{Proposed pickup example} \\ \hline
+\textbf{One-finger gesture} & \textbf{VoiceOver and TalkBack behaviour} & \textbf{Proposed pickup example} \\ \hline
 \endfirsthead
 \multicolumn{3}{@{}l}{\small Table \thetable\ (continued)}\\
 \hline
-\textbf{One-finger gesture} & \textbf{VoiceOver and TalkBack behavior} & \textbf{Proposed pickup example} \\ \hline
+\textbf{One-finger gesture} & \textbf{VoiceOver and TalkBack behaviour} & \textbf{Proposed pickup example} \\ \hline
 \endhead
 Touch an item or slide across the screen & Move focus to the item under the finger and hear its description. & Lan touches the pickup list and hears ``Main gate, approach blocked.'' The booking stays unchanged. \\ \hline
 Swipe right & Move focus to the next item in reading order. & From Main gate, Lan hears ``Side gate, 80 metres, button.'' \\ \hline
@@ -133,16 +135,16 @@ Bar chart & Hoa compares reported obstacles by area in one period. & Include a t
 \begin{longtable}{|L{0.220\ReportWidth}|L{0.380\ReportWidth}|L{0.400\ReportWidth}|}
 \caption{Gestalt principles and the order in which the rider hears controls.}\label{tab:M62}\\
 \hline
-\textbf{Principle} & \textbf{Visual design} & \textbf{Screen-reader behavior} \\ \hline
+\textbf{Principle} & \textbf{Visual design} & \textbf{Screen-reader behaviour} \\ \hline
 \endfirsthead
 \multicolumn{3}{@{}l}{\small Table \thetable\ (continued)}\\
 \hline
-\textbf{Principle} & \textbf{Visual design} & \textbf{Screen-reader behavior} \\ \hline
+\textbf{Principle} & \textbf{Visual design} & \textbf{Screen-reader behaviour} \\ \hline
 \endhead
 Proximity & Keep a service beside its arrival estimate and selection state. & Read the service, wait and selection state together before the next option. \\ \hline
 Similarity & Use consistent styling for actions with the same role. & Name repeated actions consistently. Announce the selected service explicitly. \\ \hline
 Common region & Enclose driver, vehicle, plate and replay action in one group. & Identify the group as Ride details and keep unrelated controls outside its reading sequence. \\ \hline
-Figure and ground & Use strong contrast, large controls and a visible focus indicator. & Give each action a distinct label. Convey ``Unconfirmed'' in words as well as color. \\ \hline
+Figure and ground & Use strong contrast, large controls and a visible focus indicator. & Give each action a distinct label. Convey ``Unconfirmed'' in words as well as colour. \\ \hline
 Continuity & Align the review steps in a clear sequence that survives enlarged text. & Preserve the task order when the layout reflows. Correcting a field returns focus to that field. \\ \GridEndRule
 \end{longtable}
 \endgroup
@@ -153,10 +155,13 @@ On each platform, start at ``Driver arrived, pickup unconfirmed.'' Swipe right t
 \section{Speech, street sounds and vibration}
 
 % Source M66
-\textbf{Design context.} Minh recognizes a turn by the sound of metal cutting. \vn{Hải} uses a speaker or open-ear headphones so he can still hear traffic. A long announcement could mask the very sound that helps either traveler decide what to do next.
+\textbf{Design context.} Minh recognises a turn by the sound of metal cutting. \vn{Hải} uses a speaker or open-ear headphones so he can still hear traffic. A long announcement could mask the very sound that helps either traveller decide what to do next.
 
 % Source M67
-The interview establishes a need to hear the surroundings. The examples below explore how short speech, sound cues and optional vibration could support that need. Participants did not request a specific tone or vibration pattern.
+The simulated interview suggested that riders need gaps in speech to
+listen to their surroundings. The tones and vibration patterns in
+Table~\ref{tab:M69} are design proposals. Their timing and usefulness
+still need testing.
 
 % Source M69
 
@@ -175,7 +180,7 @@ The interview establishes a need to hear the surroundings. The examples below ex
 \endhead
 Speech & Explain what changed and what the rider can do next. Keep the first message short. & ``Driver arrived. Pickup unconfirmed.'' Let \vn{Hải} request the plate when he is ready to compare it. \\ \hline
 Non-speech sound & Draw attention to a change when the user is waiting. Avoid adding a tone to every swipe. & A brief sound could signal a ride update. Keep the actual status available as readable text and speech. \\ \hline
-Vibration & Offer a tactile cue when noise masks a sound or the rider is listening to traffic. & A vibration could draw attention to interrupted guidance. A traveler who misses it still needs access to the interruption message. \\ \GridEndRule
+Vibration & Offer a tactile cue when noise masks a sound or the rider is listening to traffic. & A vibration could draw attention to interrupted guidance. A traveller who misses it still needs access to the interruption message. \\ \GridEndRule
 \end{longtable}
 \endgroup
 
@@ -188,7 +193,7 @@ Vibration & Offer a tactile cue when noise masks a sound or the rider is listeni
 \textbf{Pickup.} \vn{Hải} is listening to a plate number when a driver calls. After the call, keep the ride details within reach. He can focus on Hear vehicle details and double-tap to replay the plate. An arrival sound or vibration alone cannot establish a match.
 
 % Source M74
-With VoiceOver or TalkBack active, play a simulated street sound during a turn cue. Ask which turn and which environmental sound the traveler heard. Then repeat the pickup example with vibration off. Check whether the rider can recover the missed detail and explain whether the ride is verified.
+With VoiceOver or TalkBack active, play a simulated street sound during a turn cue. Ask which turn and which environmental sound the traveller heard. Then repeat the pickup example with vibration off. Check whether the rider can recover the missed detail and explain whether the ride is verified.
 
 \section{Norman's action cycle at a crowded gate}
 
@@ -218,7 +223,7 @@ With VoiceOver or TalkBack active, play a simulated street sound during a turn c
 3. Specify the action & Find ``Hear vehicle details,'' listen to the booking, then use ``Call driver.'' Ask for the name and plate without supplying the expected answer. \\ \hline
 4. Execute the action & \vn{Hải} swipes right past the driver's name and plate. He double-taps ``Hear vehicle details,'' then moves to ``Call driver'' and double-taps. He asks the driver to state the name and plate. \\ \hline
 5. Perceive the state & The plate readout ends in ``four, two.'' \vn{Hải} hears ``four, seven'' over the call. After the call, the phone still says ``Pickup unconfirmed.'' \\ \hline
-6. Interpret the state & \vn{Hải} recognizes a possible mismatch. Traffic may have masked the last digit, or the person speaking may be describing a different bike. The arrival alert resolves neither possibility. \\ \hline
+6. Interpret the state & \vn{Hải} recognises a possible mismatch. Traffic may have masked the last digit, or the person speaking may be describing a different bike. The arrival alert resolves neither possibility. \\ \hline
 7. Evaluate the outcome & The goal is unmet. \vn{Hải} stays put, replays the full plate and requests another reading. If the difference persists, he rejects the match. A match still requires the driver to check the rider. \\ \GridEndRule
 \end{longtable}
 \endgroup
@@ -262,8 +267,8 @@ Observation Output to user & \vn{Hải} hears the ending, compares it with the d
 \end{longtable}
 \endgroup
 
-\section{Checking the outcome}
-A failed call, a conflicting plate and a complete match call for different responses. The test records what each person can still do after the interaction.
+\section{Checking the outcome}\label{sec:pickup-tests}
+A failed call, a conflicting plate and a complete match call for different responses. The proposed test would record what each person can still do after the interaction.
 
 % Source M89
 

@@ -1,48 +1,76 @@
+\clearpage
 \chapter{Mock-up and Interactive Prototype}
 \label{ch:prototype}
 
-\section{From gate selection to the driver check}
-The prototype~\cite{prototype} shows two stages of the same booking. The pickup list shows the distance to each gate and what is known about
-the approach. At the first gate, the interface describes a level sidewalk.
-At two other gates, the condition is unknown. Lan can compare the options
-before committing to a meeting point.
+The two walkthroughs follow the twelve-page rider demonstration.
+The presenter simulates driver responses, movement and camera warnings.
+The version 2 screenshots also illustrate design options that differ
+from the controls available in this demonstration.
 
-\begin{figure}[!htbp]
+\section{Lan books a ride and checks the driver}
+
+\textbf{Choosing a pickup.} From D9, Lan searches for the National Cinema
+Center, confirms the entrance and chooses a motorbike taxi. The gate
+list gives the meeting side and walking distance. The design in
+Figure~\ref{fig:pickup} adds approach conditions. For example, it
+describes a level sidewalk at the first gate and flags two approaches
+as unknown. Distance alone leaves Lan unable to judge those approaches.
+
+\begin{figure}[H]
 \centering
-\includegraphics[height=.424\textheight]{images/04-pickup-conditions.png}
+\includegraphics[height=.365\textheight]{images/04-pickup-conditions.png}
 \hspace{.05\linewidth}
-\includegraphics[height=.424\textheight]{images/11a-check-ver2.png}
-\caption[Pickup and driver verification]{The gate list pairs walking distance with access information (left). The driver check provides replay, call, rejection and confirmation controls (right).}
+\includegraphics[height=.365\textheight]{images/11a-check-ver2.png}
+\caption[Pickup and driver verification]{Version 2 designs for comparing gates (left) and checking the driver (right). The driver check keeps the plate visible beside the replay and call controls.}
 \label{fig:pickup}
 \end{figure}
 
-\section{What remains unconfirmed}
-The driver check in Figure~\ref{fig:pickup} shows that the driver has completed one check.
-The rider still needs to compare the name and full plate with the booking.
-The status stays visible while the rider repeats the details or calls the
-driver. Rejecting the match returns to the waiting state.
+\textbf{Reviewing the request.} Lan can change the destination, service
+or pickup before booking. She can also choose to share her vision status
+for this ride in \emph{Preferences}. The separate message requesting a
+spoken introduction in S1 remains a proposed feature. After booking,
+\emph{Finding a driver} changes to \emph{Ride booked} when the presenter
+simulates acceptance. Lan then starts walking guidance.
 
-The browser prototype simulates driver responses and camera warnings.
-The screens illustrate the decision process without dispatching a vehicle.
+\textbf{Checking the vehicle.} At the gate, Lan can read the booked
+details and call the driver. Ending the call returns her to waiting.
+The demonstration places the call action here, while the version 2
+design also offers it alongside the decision buttons.
+In the demonstration, the presenter selects \emph{Driver confirms rider
+aboard} before Lan can answer \emph{Is this your driver?} Choosing
+\emph{No} returns to the same booking. Choosing \emph{Yes} opens
+\emph{On the way}. At drop-off, \emph{Finish trip} returns to search.
 
-\section{A report the rider can decline}
+\clearpage
+\section{Minh takes a detour without sending a report}
 
-The campus walk and the gate scenario exercise opposite decisions. Minh
-skips the report near D8 in the storyboard. In S4 he corrects Gate B to
-Gate A before sending a report about parked motorbikes. In both cases the
-traveller still needs directions around the obstruction.
+\textbf{Recovering a missed direction.} Minh selects the main entrance
+of D8 and chooses \emph{Walk}. Voices nearby mask part of the first
+instruction. He stops and selects \emph{Repeat} to hear the direction,
+distance and landmark again. Figure~\ref{fig:revision} shows the
+position of this control on a small display.
 
-\begin{figure}[!htbp]\centering
-\includegraphics[height=.455\textheight,width=.98\linewidth,keepaspectratio]{images/report-choice.png}
-\caption[Optional obstacle reporting]{The prototype offers a choice during the walk. The rider can continue without contributing an obstacle report.}\end{figure}
+\textbf{Responding to a blockage.} The presenter simulates construction
+materials blocking the path near \vn{Hồ Tiền}. The warning offers two
+choices. Minh selects \emph{Skip report and reroute}. He hears that
+the report was skipped, followed by the next cue for the lakeside detour.
+At D8 he checks the entrance and selects \emph{Finish navigation}.
 
-\subsection{What Hoa can infer}
-If five people report the same obstruction, the total increases by five.
-The association can say that it received five reports. It would need
-more evidence to claim there were five distinct barriers. In a sponsor
-update, Hoa can identify the area for follow-up without reconstructing
-any individual's walk.
+\begin{figure}[H]
+\centering
+\includegraphics[height=.405\textheight]{images/report-choice.png}
+\caption[Optional obstacle reporting]{A separate version 2 example at \vn{Cổng} Parabol lets a rider correct the obstacle and location. Both actions at the bottom lead to the detour.}
+\label{fig:report-choice}
+\end{figure}
 
-A simulated receipt demonstrates the feedback a rider would hear. An
-implementation review would still have to establish which records the
-service retains and whether a skipped report creates any record at all.
+\textbf{What the demonstration establishes.} The D9--D8 walk offers
+a prepared report that Minh can submit or skip. The editable example
+in Figure~\ref{fig:report-choice} illustrates the correction required by
+S4. Both paths in the demonstration lead to the same detour. The phone
+simulates a receipt without transmitting the report.
+
+\textbf{What Hoa could conclude.} Five reports about parked motorbikes
+at one gate could all describe a single obstruction. Hoa could flag that
+gate for inspection and tell sponsors how many reports arrived. To verify
+the privacy requirement, an evaluator would need to inspect the service
+records after both submission and refusal.

@@ -11,7 +11,7 @@ See [coverage](COVERAGE.md) for the comparison method and [the file inventory](v
 | 5 | Exercise 2 task analysis and supporting documents 04–05. All six diagrams accompany the four scenarios. The task and flow cross-reference is an editorial synthesis. |
 | 6 | Exercise 3 supporting documents 06–09. Includes the rider sitemap, wireframe sheets 4 and 8, two storyboard sheets and selected journey rows. The simplified TikZ diagram and comparison of pre-boarding verification with the older confirmation sequence are editorial analysis. |
 | 7 | Prototype navigation in `Prototype_ver2/SITEMAP.md` and `Prototype_ver2/VERSION.md`. Three captures from `output/ver2-shots` illustrate pickup, driver verification and voluntary reporting. |
-| 8 | The Exercise 3 mobile UI review supplied its three original tables, version-specific observations and priority checks. `output/Design-sessions/Sessions.md` and its images supplied the reach comparison and previously recorded Edge results. The usability specification supplied scenario priorities, definitions, targets, timing and proposed test procedures. |
+| 8 | The Exercise 3 mobile UI review supplied its three original tables, version-specific observations and priority checks. `output/Design-sessions/Sessions.md` and its images supplied the reach comparison. The usability specification supplied scenario priorities, definitions, targets, timing and proposed test procedures. |
 | 9 | Synthesis of the evidence and proposed future observations. No participant results are claimed. |
 | Appendices | Appendix A contains the ten task hierarchies, processes and products. Appendix B maps the nine separate supporting files to the chapters. |
 

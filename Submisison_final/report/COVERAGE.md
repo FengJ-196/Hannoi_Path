@@ -1,5 +1,7 @@
 # HanoiPath report coverage
 
+**Historical comparison.** The counts, page locations and PDF hash below apply to the earlier export. The revised report has different wording, tables and pagination. The original text comparison has not been repeated for this revision.
+
 The comparison covers the 13 current written assignment files listed in [the input inventory](verification/inputs.csv). It uses the Exercise 1 and Exercise 2 redo folders and the Exercise 3 written submission. Earlier PDF versions, presentation materials, the full simulated interview transcript and peer-review records are outside this comparison.
 
 ## What was checked
