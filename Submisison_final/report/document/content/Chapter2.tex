@@ -159,7 +159,12 @@ Busy pickups & At a crowded gate, drivers may struggle to identify a rider who c
 \section{Application problems and proposed solutions}
 
 % Source M29
-At a busy station, a traveller must find both the right entrance and the right vehicle. We compared the screens in Section~\ref{sec:map} and the Grab walkthrough with the simulated interview. The VoiceOver images show individual focus positions. The number of swipes, speech timing and TalkBack behaviour still need device tests. The Grab walkthrough stopped before submission.
+Table~\ref{tab:M30} links details visible in the walkthroughs to potential
+difficulties suggested by the simulated interview. For example, the
+green outline in Figure~\ref{fig:fare} identifies the selected bike.
+Whether a rider can identify that selection by ear requires a device
+test. The VoiceOver images show individual focus positions. Swipe counts,
+speech timing and TalkBack behaviour remain unmeasured.
 
 % Source M30
 
@@ -180,7 +185,7 @@ At a busy station, a traveller must find both the right entrance and the right v
 Choosing a place & Google Maps lists two similar \vn{Cát} Linh results. A traveller who misses the rail icon may choose the place 290 m away instead of the station at 300 m. & Read the place name and type together. Read each gate name, meeting side and walking distance together. Let the traveller choose the nearest reachable pickup without dragging a pin. \\ \hline
 Finding Start & The place card puts sharing and ratings near Directions. Steps and photos above Start in the walking preview could add extra focus stops. & Place Directions after the place details. Keep Start within thumb reach. Read the summary, warning and Start first, even with enlarged text. Offer steps and photos on request. \\ \hline
 Identifying the selected service & Both bikes have the same estimated wait. A rider who misses the green outline may book a different service from the one intended. & Give each service a visible name and a spoken label. Put the chosen service on the review screen with a control to change it. \\ \hline
-Correcting a pickup & Grab's web form rejected a typed address when no suggestion was selected. Both fields had the accessible name ``Search.'' A rider could correct the wrong one. & Label the fields ``Pickup'' and ``Destination.'' Return focus to the invalid entry and say, for example, ``Choose a pickup from the list.'' Keep the other entry intact. \\ \hline
+Correcting a pickup & If a form requires a suggestion from a list, a typed address alone may fail validation. When both fields are named ``Search,'' the rider may correct the wrong one. & Label the fields ``Pickup'' and ``Destination.'' Return focus to the invalid entry and say, for example, ``Choose a pickup from the list.'' Keep the other entry intact. \\ \hline
 Booking status & ``Choose this pickup'' and ``Book'' are separate actions in Grab. If the connection drops after Book, the rider may try again and send a second request. & Announce ``Pickup selected,'' ``Request received,'' ``Driver assigned'' and any cancellation separately. If a reply is lost, say ``Checking booking'' and verify the original request before retrying. \\ \hline
 \multicolumn{3}{|l|}{\textbf{Sound, speech and vibration}} \\* \GridEndRule
 Hearing directions & Google Maps shows the current direction and the next turn together. \vn{Hải} listens for engines. Long spoken directions could mask traffic or prompt an early turn. & Give one direction at a time. Make a missed instruction easy to repeat with one hand. Let travellers choose their speech rate, volume and audio output so they can still hear traffic. \\ \hline
@@ -196,7 +201,7 @@ Reporting a barrier & Hoa needs obstacle locations. Minh and Lan want to help wi
 \section{Minimum usability requirements for HanoiPath}\label{sec:minimum}
 
 % Source M32
-We apply ISO 9241-11:2018~\cite{iso} to assess whether riders can reach a pickup, book the intended ride and identify the right vehicle. Members can also report a barrier if they wish. The eight goals in the Usability Requirements Document connect these outcomes to the interview and the project brief.
+We use the definitions of effectiveness, efficiency and satisfaction in ISO 9241-11:2018~\cite{iso} to assess whether riders can reach a pickup, book the intended ride and identify the right vehicle. Members can also report a barrier if they wish. The eight goals in Table~\ref{tab:U61} connect these outcomes to the interview and the project brief.
 
 % Source M34
 A short walk is of little use to Lan if the entrance is blocked. Even after she reaches the gate, she still has to find the right vehicle. We therefore assess reaching a suitable pickup and identifying the driver separately.
@@ -205,7 +210,7 @@ A short walk is of little use to Lan if the entrance is blocked. Even after she 
 Minh needs to hear both a direction and the traffic around him. If he misses a turn, he should be able to recover it with the hand holding his phone. These conditions apply throughout the walk.
 
 % Source M37
-Count independent completions out of all first attempts. Replays and self-corrections are allowed. Report the median time for unaided successes. Ask for a five-point satisfaction rating after each task, including incomplete attempts.
+For each task, divide the number of independent completions by the number of first attempts. Replays and self-corrections are allowed. Report the median time for unaided successes. Ask for a satisfaction rating on a five-point scale even when a task is incomplete. For vehicle verification, collect the rating after the matching trial.
 
 % Source M38
 
@@ -239,4 +244,4 @@ Report or skip & Make the intended choice. Either choice starts the detour. Only
 \textbf{Voluntary reporting.} Count the first offer to each rider. Record a deliberate skip, a deliberate report, an unintended choice or no decision. Check submitted reports separately. If nobody sends one, leave submission accuracy unevaluated.
 
 % Source M44
-\textbf{Measurement.} The Usability Requirements Document defines measures and targets in \S{}3 and a proposed test in \S{}4. The time and satisfaction targets are provisional.
+\textbf{Measurement.} Section~\ref{sec:trials} describes the proposed trials and how to measure each outcome. The time and satisfaction targets are provisional.

@@ -2,12 +2,12 @@
 
 ## Current report
 
-[Report.pdf](document/Report.pdf) has eight chapters and two appendices. The [current file inventory](verification/current-report-files.csv) contains the 46 files in the editable report package, including the matching PDF and 22 linked PNGs. All 25 cross-references resolve and all 15 bibliography entries are cited. The PDF has 56 pages.
+[Report.pdf](document/Report.pdf) has eight chapters and two appendices. The [current file inventory](verification/current-report-files.csv) contains the 46 files in the editable report package, including the matching PDF and 22 linked PNGs. All 34 cross-references resolve and all 15 bibliography entries are cited. The PDF has 57 pages.
 
-PDF SHA-256 — `c3338b20d35147a46ee0397870934cdd947739e71e5e1883bba988c74916463e`
+PDF SHA-256 — `2ad87ceff7839ec45d74976825359959c506b9f67c9ad97400a4f86ececa04d6`
 
 - Chapter 5 shows the overview on PDF page 35 and six editable flow diagrams on pages 36–41. Section 6.2 shows the booking and verification wireframes on page 43. The diagrams and wireframes use TikZ.
-- Chapter 7 presents the interaction, feedback and simulation boundaries. The proposed study follows in Chapter 8. Appendix A gives the processes and products of ten tasks on pages 50–54.
+- Chapter 7 presents the interaction, feedback and simulation boundaries. The proposed study follows in Chapter 8. Appendix A gives the processes and products of ten tasks on pages 51–55.
 - The [source inventory](verification/inputs.csv) identifies the course materials. All 13 source hashes and nine supporting file hashes were checked. The source files remain separate from the proposed design described in the report.
 - See [the chapter map](SOURCES.md) for scope. The report is a synthesis. The team’s design history and version-specific review tables are excluded. The previous line-by-line comparison does not apply to this PDF.
 

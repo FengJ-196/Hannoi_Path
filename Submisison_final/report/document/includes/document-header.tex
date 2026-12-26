@@ -43,19 +43,22 @@
 \vspace{0.8cm}
 
 \begin{center}
-\textbf{\large \groupname}\\
-    \vspace{0.3cm}
-    \begin{tabular}{|L{4.4cm}|L{2.6cm}|L{5.7cm}|}
-        \hline
-        \textbf{Pham Thanh Phong} & \textbf{20235987} \\ \hline
-        % One row per member. Add or remove rows as needed.
-        Cao Van Dong & 20235911 \\ \hline
-        Nguyen Ngoc Minh Hieu & 20235933 \\ \hline
-        Ngo Duy An & 20235883 \\ \hline
-         &  \\ \hline
-         &  \\ \hline
-         &  \\ \hline
-    \end{tabular}
+    {\bfseries\large \groupname\par}
+    \vspace{0.2cm}
+    \begingroup
+    \renewcommand{\arraystretch}{1.35}
+    \setlength{\tabcolsep}{1em}
+    \begin{tabularx}{.64\linewidth}{Yr}
+        \toprule
+        \textbf{Member name} & \textbf{Student ID} \\
+        \midrule
+        Pham Thanh Phong      & 20235987 \\
+        Cao Van Dong          & 20235911 \\
+        Nguyen Ngoc Minh Hieu & 20235933 \\
+        Ngo Duy An            & 20235883 \\
+        \bottomrule
+    \end{tabularx}\par
+    \endgroup
 
     \vspace{0.8cm}
     \textbf{Instructor:} \instructor

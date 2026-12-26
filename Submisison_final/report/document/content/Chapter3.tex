@@ -8,9 +8,8 @@ A traveller hears a direction, feels the pavement change underfoot and
 uses a gesture to replay the instruction. This section examines what
 each person needs to perceive and how they can respond.
 
-The examples in this chapter draw on the simulated stakeholder discussion
-and the team's interaction analysis~\cite{users,master}. Turn numbers refer
-to that discussion.
+The examples draw on the five personas in Table~\ref{tab:M48}~\cite{users,master}.
+Turn numbers refer to the simulated interview described in Chapter~\ref{ch:needs}.
 
 % Source M48
 
@@ -44,7 +43,10 @@ Minh needs a short cue he can replay. \vn{Hải} needs enough time to check a fu
 \section{Computer input, processing and output}
 
 % Source M53
-HanoiPath uses English on mainstream iOS and Android phones with open map data and 4G. Screen readers interpret touch gestures. HanoiPath supplies the control names, roles, states and actions that the screen reader presents.
+Table~\ref{tab:M54} describes the proposed interaction on iOS and Android.
+The screen reader interprets gestures. The application must expose each
+control's name, role, state and available actions so the rider can decide
+what to do next.
 
 % Source M54
 
@@ -159,7 +161,10 @@ On each platform, start at ``Driver arrived, pickup unconfirmed.'' Swipe right p
 \textbf{Design context.} Minh recognises a turn by the sound of metal cutting. \vn{Hải} uses a speaker or open-ear headphones so he can still hear traffic. A long announcement could mask the very sound that helps either traveller decide what to do next.
 
 % Source M67
-The interview establishes a need to hear the surroundings. The examples below explore how short speech, sound cues and optional vibration could support that need. The simulated accounts specify no particular tone or vibration pattern.
+The simulated interview suggested that riders need gaps in speech to
+listen to their surroundings. The tones and vibration patterns in
+Table~\ref{tab:M69} are design proposals. Their timing and usefulness
+still need testing.
 
 % Source M69
 
@@ -266,8 +271,8 @@ Observation Output to user & \vn{Hải} hears the ending, compares it with the d
 \end{longtable}
 \endgroup
 
-\section{Checking the outcome}
-A failed call, a conflicting plate and a complete match call for different responses. The test records what each person can still do after the interaction.
+\section{Checking the outcome}\label{sec:pickup-tests}
+A failed call, a conflicting plate and a complete match call for different responses. The proposed test would record what each person can still do after the interaction.
 
 % Source M89
 
