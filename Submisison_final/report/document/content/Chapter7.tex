@@ -1,0 +1,48 @@
+\chapter{Mock-up and Interactive Prototype}
+\label{ch:prototype}
+
+\section{From gate selection to the driver check}
+The prototype~\cite{prototype} shows two stages of the same booking. The pickup list shows the distance to each gate and what is known about
+the approach. At the first gate, the interface describes a level sidewalk.
+At two other gates, the condition is unknown. Lan can compare the options
+before committing to a meeting point.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[height=.424\textheight]{images/04-pickup-conditions.png}
+\hspace{.05\linewidth}
+\includegraphics[height=.424\textheight]{images/11a-check-ver2.png}
+\caption[Pickup and driver verification]{The gate list pairs walking distance with access information (left). The driver check provides replay, call, rejection and confirmation controls (right).}
+\label{fig:pickup}
+\end{figure}
+
+\section{What remains unconfirmed}
+The driver check in Figure~\ref{fig:pickup} shows that the driver has completed one check.
+The rider still needs to compare the name and full plate with the booking.
+The status stays visible while the rider repeats the details or calls the
+driver. Rejecting the match returns to the waiting state.
+
+The browser prototype simulates driver responses and camera warnings.
+The screens illustrate the decision process without dispatching a vehicle.
+
+\section{A report the rider can decline}
+
+The campus walk and the gate scenario exercise opposite decisions. Minh
+skips the report near D8 in the storyboard. In S4 he corrects Gate B to
+Gate A before sending a report about parked motorbikes. In both cases the
+traveller still needs directions around the obstruction.
+
+\begin{figure}[!htbp]\centering
+\includegraphics[height=.455\textheight,width=.98\linewidth,keepaspectratio]{images/report-choice.png}
+\caption[Optional obstacle reporting]{The prototype offers a choice during the walk. The rider can continue without contributing an obstacle report.}\end{figure}
+
+\subsection{What Hoa can infer}
+If five people report the same obstruction, the total increases by five.
+The association can say that it received five reports. It would need
+more evidence to claim there were five distinct barriers. In a sponsor
+update, Hoa can identify the area for follow-up without reconstructing
+any individual's walk.
+
+A simulated receipt demonstrates the feedback a rider would hear. An
+implementation review would still have to establish which records the
+service retains and whether a skipped report creates any record at all.

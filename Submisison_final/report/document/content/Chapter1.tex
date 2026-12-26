@@ -1,0 +1,162 @@
+\chapter{Project Overview}
+\label{ch:overview}
+
+\section{Project brief and setting}
+% Source U18
+The project brief calls for a mobile application for blind and low-vision
+adults who live and work in Hanoi. A local association for the blind wants
+to help its members travel independently and rely less on sighted guides. The application should help them travel
+between places, find the nearest pickup point and book a ride safely~\cite{brief}.
+
+Hanoi's busy streets and narrow sidewalks make walking part of the design
+problem even when a traveller plans to take a taxi. A passenger may need
+to cross a crowded area to reach the driver, then walk from the drop-off
+point to the destination entrance. Someone holding a cane may have only
+one hand free to operate a phone and still needs to hear approaching traffic.
+
+\section{Initial requirements}
+The brief suggested four core functions for the mobile application.
+\begin{itemize}[label=$\bullet$,leftmargin=1.6em,topsep=3pt]
+  \item Give real-time spoken directions as the traveller walks.
+  \item Help the traveller find and confirm the nearest pickup point.
+  \item Allow the traveller to book a taxi or motorbike taxi.
+  \item Support VoiceOver on iOS and TalkBack on Android.
+\end{itemize}
+
+The design must work on mainstream iOS and Android phones, use an English
+interface and open map data, and operate over a 4G connection. It cannot
+assume that travellers own specialised assistive hardware. The brief also
+identifies drivers, association volunteers and staff as people whose needs
+the design must consider.
+
+\section{How the team developed the brief}
+% Source U27
+We treated the walk, ride and final approach to the destination as one
+journey. For pickup selection, we considered whether the traveller could
+reach an entrance on foot as well as how far away it was. We also examined
+what the rider and driver needed to know about each other before meeting.
+
+% Source U28
+In a simulated stakeholder interview, the team explored what a rider might choose to tell a driver. \vn{Tuấn} wants to prepare for a pickup, while Lan worries that disclosing her visual impairment could lead to a cancellation (turns 8, 11, 18 and 21). A rider can ask the driver to say their name and plate number aloud without explaining why.
+
+% Source U24
+We translated that concern into a requirement for a message the rider can
+review before sending. Once the driver stops, both people should be able
+to check the booking. The association also wants to learn where members
+encounter obstacles. We proposed voluntary reports that give staff counts
+by area and obstacle type while keeping individual journeys private.
+
+% Source U25
+For a first-time user, the main actions should work with familiar one-handed
+gestures and require no training. Spoken directions should leave time to
+hear traffic. Enlarging text should preserve full entrance names and plate
+numbers. After a call or a lost connection, the traveller should be able
+to recover the current instruction and tell whether it is still up to date.
+
+% Source U23
+The usability specification covers walking to a pickup, requesting a ride,
+identifying the vehicle and continuing on foot from drop-off to the
+destination entrance~\cite{urd}. The browser prototype demonstrates selected
+parts of that journey. Its ride demonstration ends at drop-off. Payment
+and commercial dispatch fall outside the project scope.
+
+% Source U29
+
+\begingroup
+\small
+\setlength{\tabcolsep}{4pt}
+\ReportGridWidth{2}
+\begin{longtable}{|L{0.350\ReportWidth}|L{0.650\ReportWidth}|}
+\caption{Product objectives and supporting functions.}\label{tab:U29}\\
+\hline
+\textbf{Product objective} & \textbf{Supporting functions} \\ \hline
+\endfirsthead
+\multicolumn{2}{@{}l}{\small Table \thetable\ (continued)}\\
+\hline
+\textbf{Product objective} & \textbf{Supporting functions} \\ \hline
+\endhead
+Reach the destination independently & Give spoken directions on the walks to pickup and from drop-off. Describe entrances, landmarks and known obstacles. Offer a detour or let the rider pause when the route is uncertain. \\ \hline
+Book a ride with control over what is shared & Read back the destination, pickup point and service. Keep vision status private and let the rider add a message for this ride only. Distinguish a received request from an assigned driver. \\ \hline
+Help the rider and driver identify each other & Announce the driver's name and full plate number. Let the driver check the rider's name and destination. Both parties can repeat a check or wait before confirming. \\ \hline
+Make obstacle reporting voluntary & Let riders review, correct or skip a report without interrupting guidance. Give the association counts by area and obstacle type without disclosing individual routes. \\ \hline
+Support independent use throughout the trip & Provide labeled controls, a predictable focus order and familiar screen-reader gestures. Support one-handed use, enlarged text and high contrast. \\ \GridEndRule
+\end{longtable}
+\endgroup
+
+\section{Travellers, drivers and association staff}
+
+The team developed five personas from the simulated interview~\cite{users}.
+Minh, Lan and \vn{Hải} represent travellers with different navigation and
+pickup needs. \vn{Tuấn} represents a driver coordinating a pickup, and Hoa
+represents association staff reviewing reports from members.
+
+% Source U32
+
+\begingroup
+\small
+\setlength{\tabcolsep}{4pt}
+\ReportGridWidth{2}
+\begin{longtable}{|L{0.290\ReportWidth}|L{0.710\ReportWidth}|}
+\caption{Groups represented in the design.}\label{tab:U32}\\
+\hline
+\textbf{Group} & \textbf{Role and needs} \\ \hline
+\endfirsthead
+\multicolumn{2}{@{}l}{\small Table \thetable\ (continued)}\\
+\hline
+\textbf{Group} & \textbf{Role and needs} \\ \hline
+\endhead
+Riders & Blind and low-vision adults in Hanoi may rely on spoken landmarks, enlarged text or both. They need to distinguish similar entrances and vehicles and decide what information to share. \\ \hline
+Drivers & Taxi and motorbike taxi drivers may have to stop away from a busy gate. They need a way to contact the rider while stopped. \\ \hline
+Other stakeholders & The district association uses members' reports to identify barriers and inform sponsors. Gate staff and ride providers influence where drivers may stop. \\ \GridEndRule
+\end{longtable}
+\endgroup
+
+% Source U34
+
+\begingroup
+\small
+\setlength{\tabcolsep}{4pt}
+\ReportGridWidth{3}
+\begin{longtable}{|L{0.190\ReportWidth}|L{0.310\ReportWidth}|L{0.500\ReportWidth}|}
+\caption{Goals and tasks at each stage of a trip.}\label{tab:U34}\\
+\hline
+\textbf{User} & \textbf{Goal} & \textbf{Main tasks} \\ \hline
+\endfirsthead
+\multicolumn{3}{@{}l}{\small Table \thetable\ (continued)}\\
+\hline
+\textbf{User} & \textbf{Goal} & \textbf{Main tasks} \\ \hline
+\endhead
+Rider & Arrange a ride privately & Choose a destination, reachable pickup and service. Decide what to share and request the ride. \\ \hline
+Rider & Reach the agreed entrance & Follow directions, recognize landmarks and find a way around an obstruction. \\ \hline
+Rider & Identify the right vehicle & Locate the driver, check the vehicle details and decide whether to proceed. \\ \hline
+Driver & Meet the right rider & Agree on a stopping point, identify the rider and verify the booking together. \\ \hline
+Rider reporting a barrier & Help others avoid an obstacle & Identify the obstacle and its location, review what would be shared and decide whether to send it. \\ \hline
+Association representative & Identify recurring access problems & Review counts by area and obstacle type and explain what the figures mean to sponsors. \\ \GridEndRule
+\end{longtable}
+\endgroup
+
+\section{Operating conditions}
+
+% Source U36
+Technical --- HanoiPath is designed for standard iOS and Android phones with an English interface, GPS, 4G and open map data. Maps may omit sidewalk conditions, and a weak connection can delay a booking response. Travelers using VoiceOver or TalkBack hear one option at a time. With enlarged text, the last words of an entrance name or the final digits of a plate may fall outside the visible area.
+
+% Source U37
+Physical --- Parked motorbikes can block sidewalks, and engine noise can mask a turn instruction. A traveler holding a cane may operate the phone with one hand and listen through the speaker or open-ear headphones. At a crowded gate, several similar vehicles may arrive at once.
+
+% Source U38
+Social --- Bystanders may overhear a conversation at pickup. A rider may want the driver to introduce themselves aloud without having to explain a disability. A driver under time pressure may expect a quick response, while the rider may need to hear a plate number twice before deciding whether to approach.
+
+\section{What the team proposes to evaluate}
+% Source U19
+The proposed study follows four tasks. A traveller books a ride, reaches
+the agreed entrance after a detour, checks that the vehicle matches the
+booking and decides whether to report an obstacle. The traveller must be
+able to ask for a spoken introduction without disclosing a disability,
+reject a mismatched vehicle and skip reporting without losing guidance.
+
+% Source U20
+The proposed evaluation would measure independent task completion, elapsed time and rider satisfaction. The provisional median time limits for unaided completions are 90 seconds for booking, three minutes each for walking and verifying the ride, and 20 seconds for reporting. The proposed median satisfaction rating is at least 4 out of 5 for each task. Completion-rate targets would be set after pilot testing.
+
+The next chapter examines the steps in Google Maps and Grab that informed
+these requirements. Chapter~\ref{ch:review} describes how the team would
+measure the outcomes and which questions the browser review left open.

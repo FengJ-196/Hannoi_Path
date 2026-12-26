@@ -1,0 +1,76 @@
+\usepackage{lmodern}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\hypersetup{hidelinks}
+\setlength{\headheight}{20pt}
+\addtolength{\topmargin}{-8pt}
+\setlength{\parskip}{.44\baselineskip}
+\setlength{\parindent}{0pt}
+\setlength{\intextsep}{11pt plus 2pt minus 2pt}
+\setlength{\emergencystretch}{2em}
+\setcounter{tocdepth}{1}
+\setcounter{secnumdepth}{2}
+\renewcommand{\arraystretch}{1.23}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\captionsetup{font=small,labelfont={bf,color=black},labelsep=period}
+\captionsetup[table]{position=top,skip=6pt}
+\titleformat{\chapter}[display]{\bfseries\color{black}}
+  {\large\textcolor{black}{\MakeUppercase{\chaptertitlename}\enspace\thechapter}}{5pt}
+  {\huge}[\vspace{4pt}\titlerule]
+\titlespacing*{\chapter}{0pt}{0pt}{12pt}
+\titleformat{\section}{\Large\bfseries\color{black}}{\thesection}{.7em}{}
+\titleformat{\subsection}{\large\bfseries\color{black}}{\thesubsection}{.6em}{}
+\titlespacing*{\section}{0pt}{12pt}{4pt}
+\renewcommand{\chaptermark}[1]{\markboth{#1}{}}
+\fancypagestyle{plain}{
+ \fancyhf{}
+ \fancyhead[LE,RO]{\small\color{black}\nouppercase{\leftmark}}
+ \fancyhead[LO,RE]{\small\textcolor{black}{\textbf{HUST}\enspace / \enspace SoICT}}
+ \fancyfoot[RO,LE]{\small\textbf{\thepage}}
+ \fancyfoot[LO,RE]{\small\coursetitle\enspace / \enspace HanoiPath}
+ \renewcommand{\headrulewidth}{.4pt}
+ \renewcommand{\footrulewidth}{.4pt}}
+\pagestyle{plain}
+\raggedbottom
+\tikzset{box/.style={draw=black!60,rounded corners=3pt,fill=black!3,
+ align=center,inner sep=7pt,font=\sffamily\small,text=black},
+ focus/.style={box,draw=black,fill=black!8},
+ flow/.style={-{Stealth[length=5pt]},thick,black},
+ tag/.style={font=\sffamily\footnotesize,text=black,align=center}}
+
+\newcommand{\sourcefile}[1]{\nolinkurl{#1}}
+
+% In the body, headings follow the preceding argument. Reserve only a few
+% lines so that a heading is never left on its own at the bottom.
+\newlength{\ReportWidth}
+\setlength{\arrayrulewidth}{0.4pt}
+% Keep the final border attached to its row and group labels with their data.
+\newcommand{\GridEndRule}{\noalign{\nobreak\hrule height\arrayrulewidth\nobreak}}
+% Each column gets two cell margins. Include the outer rules in the total.
+\newcommand{\ReportGridWidth}[1]{%
+  \setlength{\ReportWidth}{\dimexpr\linewidth-#1\tabcolsep-#1\tabcolsep-#1\arrayrulewidth-\arrayrulewidth\relax}%
+}
+\setlength{\LTpre}{.5\baselineskip}
+\setlength{\LTpost}{.6\baselineskip}
+\setlength{\LTcapwidth}{\linewidth}
+\setlength{\LTleft}{\fill}
+\setlength{\LTright}{\fill}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{4}
+\renewcommand{\topfraction}{.88}
+\renewcommand{\bottomfraction}{.78}
+\renewcommand{\textfraction}{.11}
+\renewcommand{\floatpagefraction}{.78}
+\clubpenalty=5000
+\widowpenalty=5000
+\newcommand{\ReportBody}{%
+  \titleclass{\chapter}{straight}%
+  \newcommand{\chapterbreak}{\par\FloatBarrier\Needspace{8\baselineskip}\addvspace{1.6\baselineskip}}%
+  \newcommand{\sectionbreak}{\par\Needspace{5\baselineskip}}%
+  \newcommand{\subsectionbreak}{\par\Needspace{4\baselineskip}}%
+  \titleformat{\chapter}[hang]{\normalfont\bfseries\LARGE\color{black}}%
+    {\textcolor{black}{\thechapter}}{.6em}{}%
+  \titlespacing*{\chapter}{0pt}{15pt}{7pt}%
+  \setlength{\parskip}{4pt plus 1pt minus 1pt}%
+}

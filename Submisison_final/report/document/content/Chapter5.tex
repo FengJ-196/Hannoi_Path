@@ -1,0 +1,90 @@
+\chapter{Task Analysis and User Flows}
+\label{ch:tasks}
+
+% Source T2
+The task numbers identify functions. For booking, Lan sets the destination (T2) before choosing a pickup (T1). Each plan gives the order of actions within a task.
+
+\section{How the tasks fit together}
+A traveller who only wants walking directions can skip ride booking entirely.
+
+\begin{table}[!htbp]
+\caption[Scenarios and flows]{Links between the four scenarios, user stories, tasks and six flow diagrams.}
+\label{tab:flows}
+\small
+\begin{tabularx}{\linewidth}{|Y|L{2.9cm}|L{3.2cm}|l|}
+\hline
+Scenario & User stories & Task sequence & Flow \\ \hline
+S1. Lan books a ride and chooses what to share. & US-02, US-04 & T2, T1, T3, T4 & 1A, 1B \\ \hline
+S2. Minh misses a familiar sound on the way to pickup. & US-01 & T5, T6 & 2 \\ \hline
+S3. \vn{Hải} and \vn{Tuấn} coordinate and verify the ride. & US-03, US-04 & T7, T8, T9 & 3A, 3B \\ \hline
+S4. Minh decides whether to report a blockage. Hoa reviews totals. & US-01, US-05 & T6, optional T10 & 4 \\ \hline
+\end{tabularx}
+\end{table}
+
+The six diagrams show how each decision can change the outcome of the four journeys~\cite{flows}.
+The diagrams include the alternatives the traveller could have taken.
+Appendix~\ref{app:tasks} gives the decision rules and the result of each
+task~\cite{hta}.
+\section{S1. Choosing a reachable gate}
+
+Lan is meeting a friend at Exit B of \vn{Cát} Linh Station. A driver once cancelled a ride after seeing her cane. This time she wants the driver to say the plate number aloud when they meet, and she wants to decide how much to explain.
+
+With her cane in one hand, Lan swipes through the search results. She hears a hotel and a station with the same name. She chooses the station and checks that the destination is Exit B. Near her starting point, Gate B is only 60 m away, but the approach is blocked. She chooses Gate A, a 120 m walk through the courtyard.
+
+\begin{figure}[!htbp]\centering
+\includegraphics[height=.40\textheight,width=.98\linewidth,keepaspectratio]{images/flow-00.png}
+\caption[S1. Choosing a reachable gate]{Flow 1A. A corrected destination keeps the selected pickup. Read each place with its role.}\label{fig:decision1}\end{figure}
+
+\subsection{Reviewing the request}
+
+The driver's message is blank. Lan adds ``Please say your name and full plate number when you arrive.'' She listens to the preview, chooses Saver Bike and checks the pickup, destination and message before sending.
+
+Several seconds pass without a reply. Worried about booking twice, Lan checks the existing request. She hears ``Request received'' and waits for a driver to be assigned.
+
+\begin{figure}[!htbp]\centering
+\includegraphics[height=.40\textheight,width=.98\linewidth,keepaspectratio]{images/flow-01.png}
+\caption[Reviewing the request]{Flow 1B. ``Request received'' confirms submission. Lan waits for a separate driver assignment. Each new ride starts with a blank note.}\label{fig:decision2}\end{figure}
+
+\section{S2. Recovering a missed turn}
+
+On his way to work, Minh usually knows where to turn by the sound of metal cutting at a workshop. Today he is heading to an unfamiliar pickup at Gate A. The workshop is quiet, and he wants to keep listening for motorbikes as he walks.
+
+Minh previews the 120 m route. An engine drowns out the first direction. He stops and double-taps the replay control with his free hand. ``Turn left after the slope.'' He feels the ground level out under his feet. He asks for another landmark and hears that the turn leads into the courtyard.
+
+Parked motorbikes block the sidewalk ahead. Minh pauses guidance and requests a camera check. The app offers a detour through the courtyard to the same gate. He can report the blockage or skip the offer without losing the detour. He follows the alternative route, checks the gate name and ends guidance.
+
+\begin{figure}[!htbp]\centering
+\includegraphics[height=.40\textheight,width=.98\linewidth,keepaspectratio]{images/flow-02.png}
+\caption[S2. Recovering a missed turn]{Flow 2. If the approach is uncertain, Minh can stay paused. A missing landmark never means the path is clear.}\label{fig:decision3}\end{figure}
+
+\section{S3. Finding the driver}
+
+Several motorbikes are waiting outside \vn{Hải}'s university when his phone announces ``Driver arrived. Pickup unconfirmed.'' \vn{Hải} has low vision. He can read enlarged text close to his face, but he cannot make out the plates across the street.
+
+He opens the ride details. The enlarged plate reads 29 B1 123 42. He replays the number digit by digit. A nearby driver calls out a plate ending in 47. \vn{Hải} asks him to repeat the full number. It still ends in 47, so \vn{Hải} declines that ride and stays where he is.
+
+\vn{Tuấn}, the driver named in the booking, has stopped farther along the street. He calls \vn{Hải} from the side entrance at Gate A. There are two entrances to the campus on this street, so they check which one each means and agree on a place they can both reach.
+
+\begin{figure}[!htbp]\centering
+\includegraphics[height=.40\textheight,width=.98\linewidth,keepaspectratio]{images/flow-03.png}
+\caption[S3. Finding the driver]{Flow 3A. A changed meeting point needs both parties' agreement. End the call with identity still unverified.}\label{fig:decision4}\end{figure}
+
+\subsection{Verifying both sides of the ride}
+
+When the call ends, \vn{Hải} returns to the ride details. \vn{Tuấn} says his name and full plate number. This time both match. \vn{Tuấn} asks \vn{Hải} for the first name and destination on the booking and checks them against his own screen. Each confirms the match. Only then does \vn{Hải} hear ``Pickup confirmed.''
+
+\begin{figure}[!htbp]\centering
+\includegraphics[height=.40\textheight,width=.98\linewidth,keepaspectratio]{images/flow-04.png}
+\caption[Verifying both sides of the ride]{Flow 3B. An unanswered check leaves pickup pending. A confirmed conflict ends the attempt. Both people must approve the match before pickup is confirmed.}\label{fig:decision5}\end{figure}
+
+\section{S4. Reporting a blocked sidewalk}
+
+Before taking the detour to Gate A, Minh decides to tell the district association about the parked motorbikes. He wants the association to know where members have trouble getting through, but he does not want it to have a record of his walk.
+
+The report suggests Gate B. Minh corrects the location and listens again. ``Gate A. Parked motorbikes. Sidewalk fully blocked.'' The preview explains that staff see counts by area and obstacle type. He sends the report, hears the receipt and returns to the detour he was considering.
+
+Later, Hoa reviews the figures for a sponsor update. The count for parked motorbikes near Gate A has increased by one. Several members may have reported the same row of bikes, so she describes how many reports the association received and flags the area for follow-up. She can do that without knowing who walked there.
+
+\begin{figure}[!htbp]\centering
+\includegraphics[height=.40\textheight,width=.98\linewidth,keepaspectratio]{images/flow-05.png}
+\caption[S4. Reporting a blocked sidewalk]{Flow 4. Skip creates no record. Hoa sees only counts by area and type.}\label{fig:decision6}\end{figure}

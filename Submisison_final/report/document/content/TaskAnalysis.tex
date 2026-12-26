@@ -1,0 +1,261 @@
+\chapter{Hierarchical Task Analysis}
+\label{app:tasks}
+
+The ten analyses below retain the original hierarchy and plan numbers
+from Exercise 2~\cite{hta}. Each process describes when a step can be
+repeated or skipped. The product describes the state the user can rely
+on afterwards.
+\section*{T1. Choose a reachable pickup point}
+\textcolor{black}{S1 / Flow 1A / US-02}\par\nopagebreak
+
+\textbf{System function.} Pickup search and comparison by walking distance and access.
+
+\textbf{Context.} Lan has chosen \vn{Cát} Linh Station, Exit B as her destination (T2). She holds a cane in one hand and uses speech to compare entrances near her starting point.
+
+\textbf{Goal.} Find the nearest pickup that Lan and the driver can both reach.
+\begin{enumerate}[leftmargin=1.9em,label=\arabic*.,topsep=3pt]
+\item Open the list of pickup points near the starting location.
+\item Assess an entrance.
+\begin{enumerate}[leftmargin=2.4em,label=\arabic{enumi}.\arabic*]
+\item Listen to the gate name and walking distance.
+\item Check the walking approach and whether the driver can stop there.
+\end{enumerate}
+\item Select a suitable pickup.
+\item Check the spoken pickup and destination, then confirm the pickup.
+\end{enumerate}
+
+\textbf{Process (Plan 0).} Start with 1. Repeat 2 in order of increasing walking distance. Skip blocked entrances. If access is unknown, leave that entrance unconfirmed and check the next one. Choose the nearest known usable entrance in 3, then do 4. If the readback is wrong, return to 3. If none is suitable, change the search area and repeat 1 or leave the pickup unset.
+
+\textbf{Plan 2.} Do 2.1 followed by 2.2 for the same gate. Replay any detail masked by traffic before moving on. Exploring a gate with one finger leaves the selection unchanged.
+
+\textbf{Product.} Gate B is 60 m away but blocked. Lan confirms Gate A, 120 m away via the courtyard. The draft now contains Gate A as the pickup and \vn{Cát} Linh Station, Exit B as the destination. No ride request has been sent.
+
+\section*{T2. Set the destination}
+\textcolor{black}{S1 / Flow 1A / US-02}\par\nopagebreak
+
+\textbf{System function.} Destination search and entrance selection.
+
+\textbf{Context.} Lan opens a new booking or edits an existing draft. A hotel, a station and other nearby places share the name \vn{Cát} Linh. She wants the station's Exit B.
+
+\textbf{Goal.} Identify and save the intended destination entrance.
+\begin{enumerate}[leftmargin=1.9em,label=\arabic*.,topsep=3pt]
+\item Enter the place name in the destination field.
+\item Distinguish the intended place from similar results.
+\begin{enumerate}[leftmargin=2.4em,label=\arabic{enumi}.\arabic*]
+\item Check the place type and address.
+\item Compare the available entrances or landmarks.
+\end{enumerate}
+\item Refine the search if no result is recognizable.
+\item Select the entrance and verify the full destination.
+\end{enumerate}
+
+\textbf{Process (Plan 0).} Do 1 and 2. If the place or entrance is unclear, do 3 and repeat 2. When a result matches, do 4. If the spoken result names the wrong exit, return to 2. If the search fails, keep the query editable and leave the new destination unconfirmed.
+
+\textbf{Plan 2.} Use 2.1 to distinguish the station from the hotel. For the station, use 2.2 to distinguish Exit A from Exit B. Repeat the entrance names as needed.
+
+\textbf{Product.} Lan's draft shows \vn{Cát} Linh Station, Exit B. If she changes the destination, the selected pickup stays intact. On a new booking she can now choose a pickup in T1.
+
+\section*{T3. Choose what the driver receives}
+\textcolor{black}{S1 / Flow 1B / US-02, US-04}\par\nopagebreak
+
+\textbf{System function.} Preview and control of pickup instructions for one ride.
+
+\textbf{Context.} Lan wants the driver to identify the vehicle aloud. She worries that sharing her visual impairment could lead to another cancellation. The pickup point has already been selected.
+
+\textbf{Goal.} Decide what information to share with the driver.
+\begin{enumerate}[leftmargin=1.9em,label=\arabic*.,topsep=3pt]
+\item Review the pickup point and any optional message the driver would receive.
+\item Decide whether to include a spoken identification request.
+\item Change the message if needed.
+\begin{enumerate}[leftmargin=2.4em,label=\arabic{enumi}.\arabic*]
+\item Add the request for the driver's name and full plate number.
+\item Remove the request and leave the message blank.
+\end{enumerate}
+\item Review the final wording and accept it for this ride.
+\end{enumerate}
+
+\textbf{Process (Plan 0).} Do 1 and 2. If the preview is acceptable, proceed to 4. Otherwise do 3, then return to 1 to hear the edited version. Lan can return to T1 if the pickup itself is wrong. Accept the wording only when it reflects her choice.
+
+\textbf{Plan 3.} Choose 3.1 to request a spoken introduction or 3.2 to withdraw it. Neither action changes the rider's accessibility settings.
+
+\textbf{Product.} The driver-facing preview contains the agreed pickup and either the approved request or no message. It omits vision status. The next booking starts with a blank message.
+
+\section*{T4. Select a service and book}
+\textcolor{black}{S1 / Flow 1B / US-02}\par\nopagebreak
+
+\textbf{System function.} Ride selection, request submission and status checking.
+
+\textbf{Context.} Lan has set both places and reviewed her optional note. Several ride types are available. A delayed response could leave her unsure whether to send the request again.
+
+\textbf{Goal.} Submit the intended ride request once and establish its status.
+\begin{enumerate}[leftmargin=1.9em,label=\arabic*.,topsep=3pt]
+\item Compare available services and their estimated waiting times.
+\item Select a service and hear which one is selected.
+\item Check the booking summary.
+\begin{enumerate}[leftmargin=2.4em,label=\arabic{enumi}.\arabic*]
+\item Verify the pickup and destination by name and role.
+\item Check the selected service and the exact driver message.
+\end{enumerate}
+\item Send the reviewed request once.
+\item Establish the status of that request.
+\begin{enumerate}[leftmargin=2.4em,label=\arabic{enumi}.\arabic*]
+\item Listen for acknowledgment or a failure message.
+\item Check the existing request if the response is delayed.
+\end{enumerate}
+\end{enumerate}
+
+\textbf{Process (Plan 0).} Do 1, 2 and 3. Correct any error before 4. After sending, do 5. While the request is pending, wait or check it again. Only a confirmed failure permits a return to the draft for another attempt.
+
+\textbf{Plan 3.} Do 3.1 and 3.2. Correct a pickup in T1, a destination in T2, a note in T3 or the service in step 2. Repeat 3 after any change.
+
+\textbf{Plan 5.} Start with 5.1. If the result is unclear, use 5.2 until the status is known or Lan chooses to wait. Checking the status never creates a second request.
+
+\textbf{Product.} Lan can tell whether the request is pending, received or failed. A receipt confirms that the service received one request. Driver assignment is a separate update.
+
+\section*{T5. Follow spoken guidance to the pickup}
+\textcolor{black}{S2 / Flow 2 / US-01}\par\nopagebreak
+
+\textbf{System function.} Pedestrian guidance with short spoken directions, landmarks and replay.
+
+\textbf{Context.} Minh has confirmed Gate A. He holds a cane in one hand and needs to hear approaching motorbikes between instructions.
+
+\textbf{Goal.} Reach and identify the agreed gate independently.
+\begin{enumerate}[leftmargin=1.9em,label=\arabic*.,topsep=3pt]
+\item Preview the route and start guidance when ready.
+\item Identify the next turn.
+\begin{enumerate}[leftmargin=2.4em,label=\arabic{enumi}.\arabic*]
+\item Listen to the direction and any available landmark.
+\item Compare the cue with the surroundings during the pause in speech.
+\end{enumerate}
+\item Recover a missed instruction or request another cue.
+\item Follow the identified turn toward the agreed entrance.
+\item Check the entrance name and end guidance on arrival.
+\end{enumerate}
+
+\textbf{Process (Plan 0).} Start with 1. Repeat 2 and 4 for each turn. If a cue is unclear, stop, use 3 and repeat 2. If the path is blocked, use T6 before continuing. After a call, resume at the current instruction. Do 5 only when Minh recognizes the agreed gate.
+
+\textbf{Plan 2.} Do 2.1, then 2.2. If the workshop is quiet, use 3 to request a different landmark, such as the courtyard or slope. If the direction remains uncertain, stay paused.
+
+\textbf{Product.} Minh identifies Gate A and ends guidance without retaining a travel history. If he cannot establish his position, the current instruction remains available while he waits.
+
+\section*{T6. Respond to an obstruction}
+\textcolor{black}{S2 / Flow 2 / US-01}\par\nopagebreak
+
+\textbf{System function.} Assessment of a blocked path and selection of an alternative approach.
+
+\textbf{Context.} Minh has paused because parked motorbikes appear to block the sidewalk. He can request a simulated camera check or leave the camera off.
+
+\textbf{Goal.} Decide whether to take a detour to the same gate or wait.
+\begin{enumerate}[leftmargin=1.9em,label=\arabic*.,topsep=3pt]
+\item Check the available information about the affected part of the route.
+\item Assess an alternative approach.
+\begin{enumerate}[leftmargin=2.4em,label=\arabic{enumi}.\arabic*]
+\item Identify the source of the warning and any uncertainty.
+\item Check whether the alternative reaches the agreed gate without entering traffic.
+\end{enumerate}
+\item Decide whether to contribute an obstacle report.
+\item Choose an acceptable detour or remain paused.
+\item Resume guidance toward the agreed entrance.
+\end{enumerate}
+
+\textbf{Process (Plan 0).} Do 1 and 2. If a barrier has been identified, offer 3. A rider who opts in proceeds to T10. After sending, discarding or skipping a report, continue at 4. If no barrier is identified, go directly to 4. Use 5 and return to T5 only when the route is acceptable. Otherwise wait.
+
+\textbf{Plan 2.} Do 2.1 before 2.2. A possible gap between motorbikes does not establish that the path is clear. If access is unknown, check another approach or stay paused. A change of pickup requires renewed agreement.
+
+\textbf{Product.} Minh either resumes guidance on a suitable route to the same gate or remains paused. His decision about reporting does not affect access to the detour.
+
+\section*{T7. Check the arriving ride}
+\textcolor{black}{S3 / Flow 3A / US-03}\par\nopagebreak
+
+\textbf{System function.} Accessible arrival notification and replay of ride details.
+
+\textbf{Context.} \vn{Hải} hears an arrival alert at a crowded university gate. He cannot read distant plates. Several bikes have arrived at the same time.
+
+\textbf{Goal.} Identify the expected ride and determine whether the meeting point is clear.
+\begin{enumerate}[leftmargin=1.9em,label=\arabic*.,topsep=3pt]
+\item Open the active ride from the arrival alert.
+\item Check the driver's name, vehicle and full plate using speech or enlarged text.
+\item Confirm the named entrance and listen to the current pickup status.
+\item Replay unclear details or refresh information that may be out of date.
+\end{enumerate}
+
+\textbf{Process (Plan 0).} Do 1, 2 and 3. Use 4 whenever a detail is missing or unclear, then repeat the affected step. If the ride details remain unavailable, wait. When the details are clear, use T8 if the meeting place is uncertain. If both parties already agree on the place, proceed directly to T9.
+
+\textbf{Product.} \vn{Hải} can identify his expected driver, vehicle and meeting point, or explain what remains uncertain. The arrival alert alone leaves the pickup unconfirmed.
+
+\section*{T8. Agree where to meet}
+\textcolor{black}{S3 / Flow 3A / US-03, US-04}\par\nopagebreak
+
+\textbf{System function.} Accessible calling and coordination of a meeting point.
+
+\textbf{Context.} \vn{Tuấn} has stopped farther along the street because the university gate is crowded. \vn{Hải} needs a recognizable place that both of them can reach.
+
+\textbf{Goal.} Agree on the same reachable meeting point.
+\begin{enumerate}[leftmargin=1.9em,label=\arabic*.,topsep=3pt]
+\item Start or answer a call while the driver is stopped.
+\item Compare descriptions of the meeting place.
+\begin{enumerate}[leftmargin=2.4em,label=\arabic{enumi}.\arabic*]
+\item Name the gate, street side or nearby landmark.
+\item Check whether the rider can reach it and the driver can stop there.
+\end{enumerate}
+\item Suggest a different place if the descriptions or access conditions conflict.
+\item Repeat the agreed place and check that both parties accept it.
+\end{enumerate}
+
+\textbf{Process (Plan 0).} Either person may initiate 1. If contact fails, wait and keep the last agreed location. Otherwise do 2. When the place is unclear or inaccessible, do 3 and repeat 2. Complete 4 before proceeding to T9. If agreement is impossible, leave the meeting unresolved.
+
+\textbf{Plan 2.} Both people give their description in 2.1 before assessing access in 2.2. Agreement on the name alone is insufficient if they mean opposite sides of the gate.
+
+\textbf{Product.} \vn{Hải} and \vn{Tuấn} can describe the same meeting point. After the call, the ride details are available for verification. Agreeing on a place does not confirm the vehicle.
+
+\section*{T9. Verify the rider and vehicle}
+\textcolor{black}{S3 / Flow 3B / US-03, US-04}\par\nopagebreak
+
+\textbf{System function.} Mutual verification of the active booking before pickup.
+
+\textbf{Context.} \vn{Hải} and \vn{Tuấn} can speak at the agreed entrance. \vn{Hải}'s booking shows a plate ending in 42, but traffic makes the last digits difficult to hear.
+
+\textbf{Goal.} Confirm the correct pairing or prevent an incorrect pickup.
+\begin{enumerate}[leftmargin=1.9em,label=\arabic*.,topsep=3pt]
+\item Ask the driver to state their name and full plate number.
+\item Compare the spoken details with the active booking.
+\begin{enumerate}[leftmargin=2.4em,label=\arabic{enumi}.\arabic*]
+\item Read the enlarged booking details or replay the full number.
+\item Compare the driver's name and every digit, including the ending.
+\end{enumerate}
+\item Have the driver check the rider's booked first name and destination.
+\item Obtain a separate decision from each person.
+\item Check the final pickup status.
+\end{enumerate}
+
+\textbf{Process (Plan 0).} Do 1 and 2. Only a match permits 3. If the driver's check also matches, proceed to 4. At either check, repeat unclear details or wait. A definite conflict or refusal ends the attempt with rejection. A missing decision leaves the pickup pending. Use 5 to verify the resulting status.
+
+\textbf{Plan 2.} Do 2.1 and 2.2. If the stated ending is 47 and the booking ends in 42, ask for a repeat if needed. Reject the pairing if the difference remains.
+
+\textbf{Product.} The app announces a confirmed pickup only after both parties approve the match. A conflict produces a rejection. An unresolved check leaves the pickup unconfirmed.
+
+\section*{T10. Report an obstacle voluntarily}
+\textcolor{black}{S4 / Flow 4 / US-01, US-05}\par\nopagebreak
+
+\textbf{System function.} Optional obstacle reporting and aggregation by area and type.
+
+\textbf{Context.} Minh wants to share a sidewalk blockage without revealing his route. Hoa needs to understand which areas members report most often.
+
+\textbf{Goal.} Contribute a correct report while preserving the rider's choice and privacy.
+\begin{enumerate}[leftmargin=1.9em,label=\arabic*.,topsep=3pt]
+\item Decide whether to report the obstacle or return to guidance.
+\item Review the proposed report.
+\begin{enumerate}[leftmargin=2.4em,label=\arabic{enumi}.\arabic*]
+\item Check the area, obstacle type and effect on the sidewalk.
+\item Check what the association will receive.
+\end{enumerate}
+\item Correct a detail or discard the draft.
+\item Approve the report and check the submission result.
+\item Review the updated area count as an association representative.
+\end{enumerate}
+
+\textbf{Process (Plan 0).} At 1, skipping returns Minh to T6. Otherwise do 2. For a correction, use 3 and repeat 2. Submit at 4 only with approval. After a failure, keep the report unsent until Minh retries or discards it. A receipt or a decision to discard returns Minh to T6. Hoa can perform 5 independently once the total is updated.
+
+\textbf{Plan 2.} Do 2.1 and 2.2. If the suggested area is Gate B but the blockage is at Gate A, correct it in 3 and review the new preview.
+
+\textbf{Product.} One accepted report adds one to the count for the chosen area and obstacle type. Hoa sees totals without a name, photo or route. Skipping or discarding leaves the total unchanged and guidance available.

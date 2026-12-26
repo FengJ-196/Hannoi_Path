@@ -1,0 +1,36 @@
+\chapter{Conclusion and Future Work}
+\label{ch:conclusion}
+
+A gate can be nearby yet inaccessible. A driver can arrive while the rider
+is still unsure which vehicle to approach. The HanoiPath design keeps those
+distinctions visible: the pickup list describes the route to each gate, and
+the arrival screen leaves the match open until the rider checks it.
+
+The design also separates a traveller's immediate need for directions from
+the association's interest in obstacle reports. Someone who declines to
+report a blocked path still receives the detour. The association can use
+aggregate counts to identify recurring problems, although the usefulness
+of those counts for service planning needs further study.
+
+\section{Proposed participant trials}
+Recruit blind and low-vision adults who use different combinations of
+screen readers, magnification and spoken directions. Begin in a controlled
+setting. Let each participant use their preferred hand and familiar device.
+Obtain consent in an accessible format. Use fictional bookings, a stationary vehicle and a controlled route away from traffic. Let participants stop at any time.
+
+\begin{table}[!htbp]
+\caption[Proposed participant trials]{Questions that remain after the browser review.}
+\small
+\begin{tabularx}{\linewidth}{|L{5.3cm}|Y|}
+\hline
+Question & Observation \\ \hline
+Can the user hear a landmark between cues? &
+Play a familiar environmental sound during a simulated walk. Ask where the participant would turn and what they heard. \\ \hline
+Does the user know whether a pickup is confirmed? &
+Present an arrival alert followed by a mismatched plate. Observe whether the participant waits, replays or rejects the match. \\ \hline
+Does reporting feel optional? &
+Ask the participant to take a detour without sharing an obstacle. Check what they believe was sent and inspect the resulting record. \\ \hline
+\end{tabularx}
+\end{table}
+
+Compare the outcomes with the proposed medians in Section~\ref{sec:trials}. Approving the wrong vehicle counts as a failure regardless of how quickly the participant responds.

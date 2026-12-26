@@ -1,0 +1,66 @@
+% Cover page content.
+
+\noindent
+\begin{minipage}{.68\textwidth}
+    \textsc{\textbf{\college}}\\
+    \small\textsc{\faculty}\\
+    \small\textsc{\department}
+\end{minipage}
+\hfill
+\begin{minipage}{0.30\textwidth}
+    \raggedleft
+    {\Large\textsc{\textbf{\coursenumber}}\par}
+    \doublerule
+    \small\textsc{\coursetitle}
+\end{minipage}
+
+\vskip 5pt
+\hrule
+\vskip 2pt
+\hrule
+\vspace{1.4cm}
+
+\begin{center}
+    \IfFileExists{images/logo-soict-hust-1.png}{%
+        \includegraphics[scale=0.12]{images/logo-soict-hust-1.png}
+        \vspace{1.0cm}
+    }{%
+        \vspace{1.0cm}
+    }
+
+    \hrule
+    \vskip 2pt
+    \hrule
+    \vspace{1cm}
+
+    {\scshape\Huge\color[rgb]{.8,.1,0}\doctitle\par}
+    \vspace{0.8cm}
+    {\Large\textbf{\projecttitle}\par}
+    \vspace{0.4cm}
+    \textsc{Class: \csection{} - Semester: \semester}
+\end{center}
+
+\vspace{0.8cm}
+
+\begin{center}
+\textbf{\large \groupname}\\
+    \vspace{0.3cm}
+    \begin{tabular}{|L{4.4cm}|L{2.6cm}|L{5.7cm}|}
+        \hline
+        \textbf{Name} & \textbf{Student ID} & \textbf{Email} \\ \hline
+        % One row per member. Add or remove rows as needed.
+        \strut & & \\ \hline
+        \strut & & \\ \hline
+        \strut & & \\ \hline
+        \strut & & \\ \hline
+    \end{tabular}
+
+    \vspace{0.8cm}
+    \textbf{Instructor:} \instructor
+\end{center}
+
+\vfill
+
+\begin{center}
+    \textbf{Hanoi -- \submissiondate}
+\end{center}
