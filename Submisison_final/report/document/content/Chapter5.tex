@@ -1,90 +1,280 @@
 \chapter{Task Analysis and User Flows}
 \label{ch:tasks}
 
-% Source T2
-The task numbers identify functions. For booking, Lan sets the destination (T2) before choosing a pickup (T1). Each plan gives the order of actions within a task.
+\section{How the four scenarios connect}
 
-\section{Mapping user scenarios to tasks and flows}
-A traveller who only wants walking directions can skip ride booking entirely.
+Lan wants a ride without having to disclose a disability. Minh needs to
+hear what is ahead while keeping one hand on his cane. At pickup,
+\vn{Hải} and \vn{Tuấn} need to recognise each other. Hoa needs to know
+where members encounter barriers. These goals connect the ten tasks in
+Appendix~\ref{app:tasks} to six user flows~\cite{hta,flows}.
 
 \begin{table}[!htbp]
-\caption[Scenarios and flows]{Links between the four scenarios, user stories, tasks and six flow diagrams.}
+\caption[Scenarios and flows]{The decision in each scenario and the tasks that support it.}
 \label{tab:flows}
 \small
 \begin{tabularx}{\linewidth}{|Y|L{2.9cm}|L{3.2cm}|l|}
 \hline
-Scenario & User stories & Task sequence & Flow \\ \hline
-S1. Lan books a ride and chooses what to share. & US-02, US-04 & T2, T1, T3, T4 & 1A, 1B \\ \hline
-S2. Minh misses a familiar sound on the way to pickup. & US-01 & T5, T6 & 2 \\ \hline
-S3. \vn{Hải} and \vn{Tuấn} coordinate and verify the ride. & US-03, US-04 & T7, T8, T9 & 3A, 3B \\ \hline
-S4. Minh decides whether to report a blockage. Hoa reviews totals. & US-01, US-05 & T6, optional T10 & 4 \\ \hline
+Scenario & User stories & Tasks & Flow \\ \hline
+S1. Lan chooses a pickup and decides what the driver will learn. & US-02, US-04 & T2, T1, T3, T4 & 1A, 1B \\ \hline
+S2. Minh recovers a missed cue and reaches the agreed gate. & US-01 & T5, T6 & 2 \\ \hline
+S3. \vn{Hải} and \vn{Tuấn} find each other and check the booking. & US-03, US-04 & T7, T8, T9 & 3A, 3B \\ \hline
+S4. Minh chooses whether to report a blockage. Hoa sees area totals. & US-01, US-05 & T6, optional T10 & 4 \\ \GridEndRule
 \end{tabularx}
 \end{table}
 
-The six diagrams show how each decision can change the outcome of the four journeys~\cite{flows}.
-The diagrams include the alternatives the traveller could have taken.
-Appendix~\ref{app:tasks} gives the decision rules and the result of each
-task~\cite{hta}.
+The task numbers identify functions. For example, Lan chooses where she
+is going (T2) before choosing where to meet her driver (T1). In the
+diagrams, solid arrows follow the main sequence of decisions.
+In the six flows, yellow strips name the next action or event. Dashed
+arrows lead to an alternative. The numbered panels show moments in a
+scenario. Two moments can occur on the same screen.
+
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[node distance=8mm and 10mm,scale=.94,transform shape]
+\node[box] (search) {Find a destination};
+\node[box,right=of search] (choose) {Choose transport};
+\node[box,right=of choose] (book) {Select gate and book};
+\node[focus,below=13mm of choose] (walk) {Walking guidance};
+\node[box,below=13mm of search] (arrive) {Finish the walk};
+\node[box,below=13mm of book] (check) {Verify the ride};
+\draw[flow] (search) -- (choose);
+\draw[flow] (choose) -- node[tag,above]{Ride} (book);
+\draw[flow] (choose) -- node[tag,left]{Walk} (walk);
+\draw[flow] (book.south west) -- (walk.north east);
+\draw[flow] (walk) -- (arrive);
+\draw[flow] (walk) -- (check);
+\end{tikzpicture}
+\caption[Shared walking guidance]{The destination of the walk determines which action follows guidance. At a pickup, the rider still has to identify the vehicle.}
+\label{fig:paths}
+\end{figure}
+
+A blocked path can interrupt either walk. Flow 4 returns the traveller
+to guidance for the same destination or pickup. It never changes the
+place where rider and driver agreed to meet.
+
+\clearpage
 \section{S1. Booking a ride without disclosing a disability}
 
-Lan is meeting a friend at Exit B of \vn{Cát} Linh Station. A driver once cancelled a ride after seeing her cane. This time she wants the driver to say the plate number aloud when they meet, and she wants to decide how much to explain.
+Lan is leaving D9 for the National Cinema Center. A driver once saw her
+cane and cancelled her ride. She wants the next driver to introduce
+themselves when they arrive. She would rather keep the reason private.
 
-With her cane in one hand, Lan swipes through the search results. She hears a hotel and a station with the same name. She chooses the station and checks that the destination is Exit B. Near her starting point, Gate B is only 60 m away, but the approach is blocked. She chooses Gate A, a 120 m walk through the courtyard.
-
-\begin{figure}[!htbp]\centering
-\includegraphics[height=.40\textheight,width=.98\linewidth,keepaspectratio]{images/flow-00.png}
-\caption[Flow 1A. Choose destination and pickup]{Flow 1A. A corrected destination keeps the selected pickup. Read each place with its role.}\label{fig:decision1}\end{figure}
-
-\subsection{Reviewing the request}
-
-The driver's message is blank. Lan adds ``Please say your name and full plate number when you arrive.'' She listens to the preview, chooses Saver Bike and checks the pickup, destination and message before sending.
-
-Several seconds pass without a reply. Worried about booking twice, Lan checks the existing request. She hears ``Request received'' and waits for a driver to be assigned.
+Several cinema names come up when she searches. Lan checks the street
+address and entrance before choosing a motorbike taxi. The screen reader
+announces each gate, meeting side and walking distance together.
+She compares two gates and chooses the shorter walk.
 
 \begin{figure}[!htbp]\centering
-\includegraphics[height=.40\textheight,width=.98\linewidth,keepaspectratio]{images/flow-01.png}
-\caption[Flow 1B. Review and book]{Flow 1B. ``Request received'' confirms submission. Lan waits for a separate driver assignment. Each new ride starts with a blank note.}\label{fig:decision2}\end{figure}
+\HPdiagram{
+\HPscreen{0}{01}{Destination}
+  {National Cinema\\Center}{87 \vn{Láng Hạ}\\Main entrance}
+  {Select destination}{Wrong cinema}
+  {Edit the search and check the street and entrance again.}
+\HPscreen{55}{02}{Transport}
+  {Choose how to go}{Walk\\Taxi\\Motorbike taxi}
+  {Motorbike taxi}{Walk instead}
+  {Go straight to walking guidance in Flow 2. Skip pickup and booking.}
+\HPscreen{110}{03}{Pickup}
+  {\vn{Cổng Trần Đại Nghĩa}}{Inside gate\\Sidewalk edge\\250 m on foot}
+  {Select this gate}{Unsuitable gate}
+  {Check another gate and side. Leave if no pickup suits the rider.}
+}
+\caption[Flow 1A. Choose a destination and pickup]{Flow 1A. Lan chooses the cinema entrance and a separate meeting point for the motorbike. She checks both places in Flow 1B.}
+\label{fig:decision1}\end{figure}
 
-\section[S2. Finding the pickup when a familiar sound is missing]{S2. Finding the pickup\\when a familiar sound is missing}
+\FloatBarrier
+\textbf{At the end of Flow 1A.} Lan can name the sidewalk edge inside
+\vn{Cổng Trần Đại Nghĩa} as her pickup and the cinema entrance at
+87 \vn{Láng Hạ} as her destination. She can still change either place before booking.
 
-On his way to work, Minh usually knows where to turn by the sound of metal cutting at a workshop. Today he is heading to an unfamiliar pickup at Gate A. The workshop is quiet, and he wants to keep listening for motorbikes as he walks.
+\clearpage
+\subsection{Reviewing the booking}
 
-Minh previews the 120 m route. An engine drowns out the first direction. He stops and double-taps the replay control with his free hand. ``Turn left after the slope.'' He feels the ground level out under his feet. He asks for another landmark and hears that the turn leads into the courtyard.
+Lan opens \emph{Review ride} and checks the two places and the type of
+vehicle. She can change the pickup without searching for the cinema
+again. When she returns to the review, she hears the selected gate
+and the distance she will walk.
 
-Parked motorbikes block the sidewalk ahead. Minh pauses guidance and requests a camera check. The app offers a detour through the courtyard to the same gate. He can report the blockage or skip the offer without losing the detour. He follows the alternative route, checks the gate name and ends guidance.
-
-\begin{figure}[!htbp]\centering
-\includegraphics[height=.40\textheight,width=.98\linewidth,keepaspectratio]{images/flow-02.png}
-\caption[Flow 2. Walk to the pickup]{Flow 2. If the approach is uncertain, Minh can stay paused. A missing landmark never means the path is clear.}\label{fig:decision3}\end{figure}
-
-\section[S3. Identifying the right motorbike at a crowded gate]{S3. Identifying the right motorbike\\at a crowded gate}
-
-Several motorbikes are waiting outside \vn{Hải}'s university when his phone announces ``Driver arrived. Pickup unconfirmed.'' \vn{Hải} has low vision. He can read enlarged text close to his face, but he cannot make out the plates across the street.
-
-He opens the ride details. The enlarged plate reads 29 B1 123 42. He replays the number digit by digit. A nearby driver calls out a plate ending in 47. \vn{Hải} asks him to repeat the full number. It still ends in 47, so \vn{Hải} declines that ride and stays where he is.
-
-\vn{Tuấn}, the driver named in the booking, has stopped farther along the street. He calls \vn{Hải} from the side entrance at Gate A. There are two entrances to the campus on this street, so they check which one each means and agree on a place they can both reach.
-
-\begin{figure}[!htbp]\centering
-\includegraphics[height=.40\textheight,width=.98\linewidth,keepaspectratio]{images/flow-03.png}
-\caption[Flow 3A. Find each other]{Flow 3A. A changed meeting point needs both parties' agreement. End the call with identity still unverified.}\label{fig:decision4}\end{figure}
-
-\subsection{Verifying both sides of the ride}
-
-When the call ends, \vn{Hải} returns to the ride details. \vn{Tuấn} says his name and full plate number. This time both match. \vn{Tuấn} asks \vn{Hải} for the first name and destination on the booking and checks them against his own screen. Each confirms the match. Only then does \vn{Hải} hear ``Pickup confirmed.''
-
-\begin{figure}[!htbp]\centering
-\includegraphics[height=.40\textheight,width=.98\linewidth,keepaspectratio]{images/flow-04.png}
-\caption[Flow 3B. Verify the ride]{Flow 3B. An unanswered check leaves pickup pending. A confirmed conflict ends the attempt. Both people must approve the match before pickup is confirmed.}\label{fig:decision5}\end{figure}
-
-\section[S4. Reporting a blocked sidewalk without sharing a route]{S4. Reporting a blocked sidewalk\\without sharing a route}
-
-Before taking the detour to Gate A, Minh decides to tell the district association about the parked motorbikes. He wants the association to know where members have trouble getting through, but he does not want it to have a record of his walk.
-
-The report suggests Gate B. Minh corrects the location and listens again. ``Gate A. Parked motorbikes. Sidewalk fully blocked.'' The preview explains that staff see counts by area and obstacle type. He sends the report, hears the receipt and returns to the detour he was considering.
-
-Later, Hoa reviews the figures for a sponsor update. The count for parked motorbikes near Gate A has increased by one. Several members may have reported the same row of bikes, so she describes how many reports the association received and flags the area for follow-up. She can do that without knowing who walked there.
+Lan selects \emph{Say your name on arrival}. She leaves the other two
+switches off. When the phone acknowledges her request, she knows the
+service has received it. She waits for a driver to accept before
+starting the walk.
 
 \begin{figure}[!htbp]\centering
-\includegraphics[height=.40\textheight,width=.98\linewidth,keepaspectratio]{images/flow-05.png}
-\caption[Flow 4. Report an obstruction]{Flow 4. Skip creates no record. Hoa sees only counts by area and type.}\label{fig:decision6}\end{figure}
+\HPdiagram{
+\HPscreen{0}{01}{Review ride}
+  {Motorbike taxi}{Say name\enspace On\\Approach me\enspace Off\\Share vision\enspace Off}
+  {Book ride}{Wrong detail}
+  {Edit the place, service or request. Check the choices again.}
+\HPscreen{55}{02}{Request status}
+  {Finding a driver}{Request received.\\No driver has\\accepted yet.}
+  {Driver accepts ride}{Still waiting}
+  {Keep the request open, edit the booking or cancel the trip.}
+\HPscreen{110}{03}{Ride booked}
+  {Meet the driver}{\vn{Cổng Trần Đại Nghĩa}\\Inside gate\\250 m on foot}
+  {Start walking\\guidance}{Missed the update}
+  {Replay the status and check the pickup before setting off.}
+}
+\caption[Flow 1B. Review and book]{Flow 1B. Only the first action submits a request. The middle transition depends on the driver. Acceptance makes walking guidance available.}
+\label{fig:decision2}\end{figure}
+
+\FloatBarrier
+\textbf{When no driver answers.} After five minutes, Lan can keep the
+same request open, change the details or cancel the trip. Choosing
+\emph{Keep searching} carries the current request forward. She can
+check its status without risking a second booking.
+
+\clearpage
+\section{S2. Following a cue through a noisy courtyard}
+
+Minh has a ride booked at \vn{Cổng Parabol}. As he leaves D9, a
+motorbike engine drowns out the next instruction. He stops and activates
+\emph{Repeat} with his free hand. He asks for a landmark and listens for
+the change in sound as he enters the open courtyard.
+
+The phone warns him that parked motorbikes block the approach. Minh
+chooses \emph{Skip and reroute}. The detour goes past the security booth.
+It changes the walking distance from 380 to 420 metres while keeping the
+meeting point fixed. At the gate he checks the agreed side before
+confirming his arrival. If he cannot recognise it, he stays where he is
+and checks the landmark again.
+
+\begin{figure}[!htbp]\centering
+\HPdiagram{
+\HPscreen{0}{01}{Directions}
+  {Toward the gate}{Cross the courtyard\\toward \vn{Cổng Parabol}.}
+  {Hear landmark}{Cue unclear}
+  {Stop and use Repeat. Ask for a landmark before moving.}
+\HPscreen{55}{02}{Path blocked}
+  {Parked motorbikes}{Courtyard approach\\to \vn{Cổng Parabol}\\See Flow 4.}
+  {Skip and reroute}{Route uncertain}
+  {Wait if the next path is unclear. The booking keeps the agreed gate.}
+\HPscreen{110}{03}{Check landmark}
+  {At the pickup}{Check the gate and\\the side agreed\\at booking.}
+  {Confirm pickup\\arrival}{Direct walk}
+  {At a destination entrance, choose Finish navigation. No driver is involved.}
+}
+\caption[Flow 2. Walk and recover a missed cue]{Flow 2. Minh follows the detour to the same pickup. Confirming arrival opens the waiting screen in Flow 3A.}
+\label{fig:decision3}\end{figure}
+
+\FloatBarrier
+\textbf{When the cue is uncertain.} A missing sound gives Minh no
+evidence that the path is clear. If he cannot identify a usable approach,
+he waits. On a direct walk the last step is \emph{Finish navigation}.
+On a pickup walk, arrival means that Minh is ready to meet the driver.
+
+\clearpage
+\section{S3. Finding the right motorbike at a crowded gate}
+
+Several riders are waiting by the entrance. \vn{Hải} has low vision
+and cannot read the plates across the street. He listens to the booked
+driver's name, vehicle and full plate. His driver, \vn{Tuấn}, has
+stopped farther along the street.
+
+\vn{Hải} calls and describes the sidewalk edge inside the gate.
+\vn{Tuấn} repeats the location and agrees to approach him there.
+If they can already identify the same spot, they can go directly to
+the identity check. Neither the arrival alert nor a completed call
+confirms the vehicle.
+
+\begin{figure}[!htbp]\centering
+\HPdiagram{
+\HPscreen{0}{01}{Waiting}
+  {Booked motorbike}{\vn{Hải} replays the name\\and plate. Several\\bikes are nearby.}
+  {Call driver}{Already together}
+  {If both recognise the same spot, start the driver check without a call.}
+\HPscreen{55}{02}{Pickup call}
+  {Inside the gate}{The rider names the\\sidewalk edge. The\\driver repeats it.}
+  {End call}{Call fails}
+  {Stay at the agreed point. Return to the booking and call again if needed.}
+\HPscreen{110}{03}{Driver view}
+  {Check the rider}{Compare the rider's\\first name and\\destination.}
+  {Driver confirms\\rider details}{Details differ}
+  {Do not approve the pickup. Resolve the difference or cancel the pairing.}
+}
+\caption[Flow 3A. Agree where to meet]{Flow 3A. Ending the call returns to waiting. The stopped driver checks the rider before the rider makes a decision in Flow 3B.}
+\label{fig:decision4}\end{figure}
+
+\FloatBarrier
+\textbf{When the call ends.} The booking reopens with the same gate and
+driver details. If the call drops while the two people are discussing
+different entrances, the last agreed location still applies. A rider
+can replay the expected details without accepting the vehicle.
+
+\clearpage
+\subsection{Checking the vehicle before boarding}
+
+In the noise, \vn{Hải} hears a number ending in 47. His booking ends
+in 42. He asks the person beside him to repeat the full plate without
+telling them which answer he expects. When the difference persists,
+he rejects the vehicle. The booking stays open and he keeps his PIN
+private.
+
+When \vn{Tuấn} reaches him, they check the booking. This time both the
+spoken name and the full plate agree. \vn{Hải} shares the four-digit
+ride PIN. The driver enters it and \vn{Hải} makes the final decision
+before boarding.
+
+\begin{figure}[!htbp]\centering
+\HPdiagram{
+\HPscreen{0}{01}{Rider check}
+  {Is this your driver?}{Compare the spoken\\name and full plate\\with the booking.}
+  {Show ride PIN}{Unclear or different}
+  {Replay the details. If they differ, reject the match and keep the PIN private.}
+\HPscreen{55}{02}{Driver view}
+  {Enter the PIN}{The rider gives\\the driver the four\\digits for this ride.}
+  {Verify PIN}{Wrong PIN}
+  {Keep the pickup pending. The driver can retry. The rider cannot confirm yet.}
+\HPscreen{110}{03}{Rider decision}
+  {PIN verified}{The rider checks\\the match before\\boarding.}
+  {Yes, this is\\my driver}{Still unsure}
+  {Wait or reject the match. A correct PIN alone does not start the ride.}
+}
+\caption[Flow 3B. Verify the ride]{Flow 3B. The rider's final confirmation opens the ride status. At drop-off, Finish trip returns to search.}
+\label{fig:decision5}\end{figure}
+
+\FloatBarrier
+\textbf{What a PIN can establish.} A matching PIN shows that the driver entered the code for this booking. The phone cannot inspect a physical number plate
+or recognise the person speaking. That is why \vn{Hải} compares the
+spoken details first and keeps the option to reject the match.
+
+\clearpage
+\section{S4. Reporting a blockage without sharing a route}
+
+On a walk from D9 to D8, Minh hears that construction materials block
+the south path at \vn{Hồ Tiền}. The warning names the area and the
+obstacle. He recognises the location and chooses to report it. If the
+suggested location sounds wrong, he can skip it. Either action gives
+him the lakeside detour to D8.
+
+Minh has one hand on his cane. The alert contains both choices and
+reads the two details aloud. There is no form to fill in while standing
+on the path. The confirmation tells him whether he shared the report
+before he hears the next turn.
+
+\begin{figure}[!htbp]\centering
+\HPdiagram{
+\HPscreen{0}{01}{Warning}
+  {Path blocked}{Construction materials\\on the south path\\at \vn{Hồ Tiền}.}
+  {Stop and listen}{Space to pass}
+  {For a partial obstruction, consider the current path or a detour. No report is requested.}
+\HPscreen{55}{02}{Report choice}
+  {Share this report?}{Only the area and\\obstacle type\\are counted.}
+  {Report and reroute}{Skip and reroute}
+  {Send nothing. Keep the count unchanged and take the same lakeside detour.}
+\HPscreen{110}{03}{Directions}
+  {Report submitted}{Lakeside detour\\selected. D8 remains\\the destination.}
+  {Repeat}{Missed the cue}
+  {Check the outcome and replay the turn. Replaying never sends another report.}
+}
+\caption[Flow 4. Report or skip]{Flow 4. The warning and reporting choice share one screen. Reporting adds one to the area total. Skipping leaves it unchanged. Both return to guidance.}
+\label{fig:decision6}\end{figure}
+
+\FloatBarrier
+\textbf{What Hoa receives.} Hoa sees one more report of construction materials at the south path.
+Several people may have described the same obstruction. She therefore
+reports the number of submissions to the association and flags the
+area for follow-up. She cannot reconstruct Minh's route from the totals.

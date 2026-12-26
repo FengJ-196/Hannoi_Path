@@ -1,0 +1,32 @@
+% The six diagrams use text and paths so the labels stay sharp in the PDF.
+\definecolor{HPink}{HTML}{112640}
+\definecolor{HPedge}{HTML}{3E5A74}
+\definecolor{HPsoft}{HTML}{EFF4F8}
+\definecolor{HPyellow}{HTML}{FFD64A}
+\definecolor{HPaction}{HTML}{005D61}
+\newcommand{\HPscreen}[8]{%
+  \begin{scope}[xshift=#1mm]
+    \draw[draw=HPedge,fill=white,rounded corners=2.4mm,line width=.65pt] (0,0) rectangle (46,59);
+    \fill[HPink,rounded corners=2.3mm] (0,49) rectangle (46,59);
+    \fill[HPink] (0,49) rectangle (46,54);
+    \node[anchor=west,font=\sffamily\bfseries\fontsize{8.5}{10}\selectfont,text=HPyellow] at (2.5,54) {#2};
+    \node[anchor=west,font=\sffamily\bfseries\fontsize{9.6}{11}\selectfont,text=white] at (9.6,54) {#3};
+    \node[align=center,text width=41mm,font=\sffamily\bfseries\fontsize{10}{11.8}\selectfont] at (23,41) {#4};
+    \node[align=center,text width=40mm,font=\sffamily\fontsize{10}{11}\selectfont] at (23,26) {#5};
+    \fill[HPyellow,rounded corners=1.5mm] (2.6,3.5) rectangle (43.4,14.8);
+    \node[align=center,text width=39mm,font=\sffamily\bfseries\fontsize{10}{10.4}\selectfont] at (23,9.15) {#6};
+    \draw[dashed,HPedge,-{Stealth[length=1.65mm]},line width=.65pt] (23,-.4)--(23,-6.1);
+    \fill[HPsoft,rounded corners=1.3mm] (0,-7) rectangle (46,-36);
+    \node[align=left,anchor=north west,text width=41mm,text=HPaction,font=\sffamily\bfseries\fontsize{10}{10.8}\selectfont] at (2.5,-9.7) {#7};
+    \node[align=left,anchor=north west,text width=41mm,font=\sffamily\fontsize{10}{11.2}\selectfont] at (2.5,-15.5) {#8};
+  \end{scope}%
+}
+\newcommand{\HPdiagram}[1]{%
+  \begin{tikzpicture}[x=1mm,y=1mm,inner sep=0pt,outer sep=0pt,text=HPink]
+    #1
+    \foreach \x in {46,101}{
+      \draw[HPaction,line width=1pt,-{Stealth[length=2mm,width=1.9mm]}]
+        (\x+0.8,9.15)--(\x+8.2,9.15);
+    }
+  \end{tikzpicture}%
+}

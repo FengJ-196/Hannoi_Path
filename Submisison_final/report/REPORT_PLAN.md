@@ -10,13 +10,13 @@ For a standard TeX distribution with Latin Modern, T5 support and TikZ, set the 
 
 ## Editing the report
 
-The body flows continuously. Chapter and section commands reserve space for their opening lines. Long tables repeat their column headings across page breaks. The figure captions in Chapter 5 contain the decision checks, and Chapter 6 places the storyboard artwork in the journey table. Use the table of contents and the appendix index to navigate the report.
+Each chapter starts on a fresh page. Section headings stay with their opening lines. Long tables repeat their column headings across page breaks. Chapter 5 pairs flow diagrams with recovery paths, and Chapter 6 places the storyboard artwork in the journey table. Use the table of contents and the appendix index to navigate the report.
 
 - Update the cover in includes/course-info.tex, teacher-info.tex and document-header.tex.
-- Edit the nine chapters, abstract and appendices under content/. The comments beginning with “Source” refer to the document keys in COVERAGE.md.
-- Review the input map in SOURCES.md. The CSV files in verification/ describe this exact build. They must be updated if the inputs or PDF change.
+- Edit the eight chapters, abstract and appendices under content/. The study is in content/ParticipantStudy.tex and the shared diagram commands are in includes/user-flows.tex. The comments beginning with “Source” refer to the document keys in COVERAGE.md.
+- Review the input map in SOURCES.md. Refresh verification/current-report-files.csv and the current PDF hash in COVERAGE.md after changing the build. See COVERAGE.md for the scope of older comparisons.
 - Keep the nine supporting files beside the report directory. The older archives are previous drafts.
 
 ## Before submission
 
-Confirm the course code, department, date, section, semester, instructor and roster. Complete the individual workload record and verify the prototype link. Review the difference in boarding order described in Chapter 6 with the team. The editable project archive contains the report and supporting documents only.
+Confirm the course code, department, date, section, semester, instructor and roster. Complete the individual workload record and verify the prototype link. Check that the shared prototype uses the agreed meeting side throughout and confirms the PIN before boarding. The editable report archive contains LaTeX, its required figures and bibliography, and the matching PDF. The supporting documents are separate.

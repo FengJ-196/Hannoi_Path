@@ -2,11 +2,11 @@
 \label{ch:existing}
 
 % Source M4
-HanoiPath aims to help blind and low-vision adults in Hanoi walk independently and book a ride. We chose Google Maps to study how a traveler finds a destination and follows walking directions. We chose Grab to study how a rider selects a pickup point, compares services and requests a ride.
-
-The following walkthroughs use the team's original captures~\cite{master}.
-The distances refer to the examples on those screens. They are separate
-from the campus routes in the prototype.
+We followed walking directions in Google Maps and explored how to book
+a ride in Grab. In both cases, we looked for moments when a traveller
+might need to distinguish similar places, recover a missed instruction
+or check a selection. The distances in the screenshots come from these
+walkthroughs~\cite{master}.
 
 \section{Walking directions in Google Maps}\label{sec:map}
 
@@ -14,7 +14,7 @@ from the campus routes in the prototype.
 \textbf{1. Search for the destination.} Tap Search here and enter the place name. Google Maps lists a fountain entrance, a station with a rail icon and a similarly named place. The station is 300 m away. The generic result is 290 m away.
 
 % Source M6r2
-\textbf{2. Check the place.} Open a result and check its category. This card says ``Hotel.'' A traveler looking for the station should return to the results. For the intended place, choose Directions.
+\textbf{2. Check the place.} Open a result and check its category. In this example, the card says ``Hotel.'' A traveller looking for the station should return to the results. For the intended place, choose Directions.
 
 \begin{figure}[!htbp]\centering
 \includegraphics[width=.318\linewidth,height=.21\textheight,keepaspectratio]{images/study-00.png}\hfill
@@ -26,7 +26,7 @@ from the campus routes in the prototype.
 \textbf{3. Select Walk.} Compare travel modes and review the proposed walk via \vn{Hào} Nam. The preview shows six minutes, 450 m and ``Mostly flat.'' Tap Start to begin guidance.
 
 % Source M6r4
-\textbf{4. Follow the directions.} The upper banner points straight toward \vn{Ngách} 168/23 \vn{Phố} \vn{Hào} Nam. The right arrow after ``Then'' describes the following turn. The bottom of the screen shows time, remaining distance and Exit.
+\textbf{4. Follow the directions.} The upper banner points straight towards \vn{Ngách} 168/23 \vn{Phố} \vn{Hào} Nam. The right arrow after ``Then'' describes the following turn. The bottom of the screen shows the travel time, remaining distance and the Exit button.
 
 \begin{figure}[!htbp]\centering
 \includegraphics[width=.319\linewidth,height=.2\textheight,keepaspectratio]{images/study-03.png}\hfill
@@ -67,10 +67,12 @@ from the campus routes in the prototype.
 \caption{Comparing bike services and reviewing the booking before submission.}\label{fig:fare}\end{figure}
 
 % Source M11
-The next step is to meet the driver. Grab's \vn{Tân} \vn{Sơn} \vn{Nhất} pickup guide illustrates this stage for a designated airport pickup. The airport example comes from Grab's published instructions, separate from the \vn{Cát} Linh screenshots.
+For an example of how passengers locate a driver, we consulted Grab's
+guide to \vn{Tân Sơn Nhất} Airport~\cite{grabguide}. The photographs below
+show the airport pickup area. The preceding screens show \vn{Cát Linh} Station.
 
 % Source M12r1
-\textbf{6. Meet the driver.} Open the agreed pickup on the map to see directions to the meeting point. The airport example uses photographs and a named landmark. Check the vehicle and rider before starting the ride.
+\textbf{6. Meet the driver.} Open the agreed pickup on the map to see directions to the meeting point. The airport example uses photographs and a named landmark. The rider and driver still need to check that they have found each other.
 
 \begin{figure}[!htbp]\centering
 \includegraphics[width=.68\linewidth,height=.33\textheight,keepaspectratio]{images/study-12.png}
@@ -79,7 +81,7 @@ The next step is to meet the driver. Grab's \vn{Tân} \vn{Sơn} \vn{Nhất} pick
 \section{Exploring Google Maps with VoiceOver}
 
 % Source M15
-A traveler using VoiceOver may explore by touch or swipe through items one at a time. At each step they need to find the relevant control, hear its meaning and double-tap to activate it.
+A traveller using VoiceOver may explore by touch or swipe through items one at a time. At each step they need to find the relevant control, hear its meaning and double-tap to activate it.
 
 \begin{figure}[!htbp]\centering
 \includegraphics[width=.318\linewidth,height=.36\textheight,keepaspectratio]{images/study-13.png}\hfill
@@ -91,7 +93,7 @@ A traveler using VoiceOver may explore by touch or swipe through items one at a 
 \textbf{1. Check the place.} Check the category, then swipe right or left to find Directions and double-tap. The card also contains a rating, sharing controls, photos and five tabs. Each unrelated focus stop adds another swipe and label to interpret.
 
 % Source M19
-\textbf{2. Find Start.} With Walk selected near the top, locate Start near the bottom and double-tap. A warning, step descriptions and photos appear between them. Test whether a traveler using one hand can find the action without missing the warning.
+\textbf{2. Find Start.} With Walk selected near the top, locate Start near the bottom and double-tap. A warning, step descriptions and photos appear between them. Test whether a traveller using one hand can find the action without missing the warning.
 
 % Source M20
 \textbf{3. Follow the turn.} A small replay control may be difficult to find by touch. Test its spoken label and position in the swipe order on the device. A screenshot alone cannot establish VoiceOver compatibility.
@@ -103,7 +105,7 @@ A traveler using VoiceOver may explore by touch or swipe through items one at a 
 \section{Conditions that affect the whole journey}
 
 % Source M22
-Blind and low-vision travelers in Hanoi need to plan a trip, walk to a pickup and meet the driver independently. These requirements apply across the journey, including the walk from the drop-off point to the destination.
+Blind and low-vision travellers in Hanoi need to plan a trip, walk to a pickup and meet the driver independently. These requirements apply across the journey, including the walk from the drop-off point to the destination.
 
 % Source M24
 
@@ -120,13 +122,13 @@ Blind and low-vision travelers in Hanoi need to plan a trip, walk to a pickup an
 \hline
 \textbf{Area} & \textbf{Context or constraint} & \textbf{Rule for HanoiPath} \\ \hline
 \endhead
-Devices & Travelers use ordinary smartphones and may have no other equipment. & Walking guidance, booking and pickup must work on mainstream iOS and Android phones without specialized hardware. \\ \hline
-Accessibility & Some travelers rely on speech. Others combine it with enlarged text or magnification. & Every essential task must be accessible through standard VoiceOver and TalkBack gestures and remain usable with enlarged text. \\ \hline
-Language and tone & Travelers and drivers need to recognize local names such as \vn{Cát} Linh in an English interface. & Use plain, respectful English and preserve recognizable Vietnamese place names. Travelers must be free to accept or decline assistance. \\ \hline
+Devices & Travellers use ordinary smartphones and may have no other equipment. & Walking guidance, booking and pickup must work on mainstream iOS and Android phones without specialised hardware. \\ \hline
+Accessibility & Some travellers rely on speech. Others combine it with enlarged text or magnification. & Every essential task must be accessible through standard VoiceOver and TalkBack gestures and remain usable with enlarged text. \\ \hline
+Language and tone & Travellers and drivers need to recognise local names such as \vn{Cát} Linh in an English interface. & Use plain, respectful English and preserve recognisable Vietnamese place names. Travellers must be free to accept or decline assistance. \\ \hline
 Booking privacy & Drivers want to prepare for pickup. Riders may fear cancellation if a driver learns of their visual impairment. & Riders must control what they disclose for each ride. Booking must be possible without revealing a visual impairment. \\ \hline
 Location and reports & The association needs obstacle locations for service planning and sponsor reports. Members want to keep their journeys private. & Reporting must be voluntary. Location use must be limited to the active task. Members must be able to contribute without continuous tracking or a stored travel history. \\ \hline
-Open map data & The nearest mapped point may be on the wrong side of a station with several entrances. & HanoiPath must use open map data to help travelers identify the nearest pickup they can reach on foot and distinguish it from other entrances. \\ \hline
-Ride service & The rider, driver and booking service rely on the same trip details at different stages of a ride. & The rider and driver must receive consistent pickup and destination details. Riders must know whether their request is pending, confirmed or canceled. \\ \GridEndRule
+Open map data & The nearest mapped point may be on the wrong side of a station with several entrances. & HanoiPath must use open map data to help travellers identify the nearest pickup they can reach on foot and distinguish it from other entrances. \\ \hline
+Ride service & The rider, driver and booking service rely on the same trip details at different stages of a ride. & The rider and driver must receive consistent pickup and destination details. Riders must know whether their request is pending, confirmed or cancelled. \\ \GridEndRule
 \end{longtable}
 \endgroup
 
@@ -145,11 +147,11 @@ Ride service & The rider, driver and booking service rely on the same trip detai
 \hline
 \textbf{Area} & \textbf{Context or constraint} & \textbf{Rule for HanoiPath} \\ \hline
 \endhead
-Sidewalks & Parked motorbikes or stalls can leave a narrow gap or block the whole sidewalk. & Travelers must be able to tell whether they can pass an obstacle on the sidewalk or need another route. Guidance must never direct them into traffic to bypass a barrier. \\ \hline
-Street noise & Pedestrians listen for approaching engines while following spoken directions. Traffic can drown out a turn instruction. & Travelers must be able to hear their surroundings while using guidance and recover an instruction they miss. \\ \hline
-Outdoor visibility & Glare and changing light can make small symbols and color differences hard to distinguish. & Essential information must remain legible for people with low vision and understandable without relying on color or sight. \\ \hline
-One-handed use & A traveler holding a cane has one hand free and may stop briefly to use the phone. & Travelers must be able to complete every core task with one hand, including choosing a pickup and correcting a mistake. Design the element for easy one hand usage. \\ \hline
-Connection and location & A 4G interruption may delay a booking response. A location estimate may place the traveler at the wrong entrance. & Travelers must be able to confirm their location and resume a trip without following outdated directions, losing the agreed pickup or placing a duplicate booking. \\ \hline
+Sidewalks & Parked motorbikes or stalls can leave a narrow gap or block the whole sidewalk. & Travellers must be able to tell whether they can pass an obstacle on the sidewalk or need another route. Guidance must never direct them into traffic to bypass a barrier. \\ \hline
+Street noise & Pedestrians listen for approaching engines while following spoken directions. Traffic can drown out a turn instruction. & Travellers must be able to hear their surroundings while using guidance and recover an instruction they miss. \\ \hline
+Outdoor visibility & Glare and changing light can make small symbols and colour differences hard to distinguish. & Essential information must remain legible for people with low vision and understandable without relying on colour or sight. \\ \hline
+One-handed use & A traveller holding a cane has one hand free and may stop briefly to use the phone. & Travellers must be able to complete every core task with one hand, including choosing a pickup and correcting a mistake. \\ \hline
+Connection and location & A 4G interruption may delay a booking response. A location estimate may place the traveller at the wrong entrance. & Travellers must be able to confirm their location and resume a trip without following outdated directions, losing the agreed pickup or placing a duplicate booking. \\ \hline
 Busy pickups & At a crowded gate, drivers may struggle to identify a rider who cannot distinguish similar vehicles. & Drivers must help locate riders at the agreed pickup without requiring them to move. Both parties must be able to communicate and verify the match without relying on visual cues. \\ \GridEndRule
 \end{longtable}
 \endgroup
@@ -157,7 +159,7 @@ Busy pickups & At a crowded gate, drivers may struggle to identify a rider who c
 \section{Application problems and proposed solutions}
 
 % Source M29
-At a busy station, a traveler must find both the right entrance and the right vehicle. We compared the screens in Section~\ref{sec:map} and the Grab walkthrough with the simulated interview. The VoiceOver images show individual focus positions. The number of swipes, speech timing and TalkBack behavior still need device tests. The Grab walkthrough stopped before submission.
+At a busy station, a traveller must find both the right entrance and the right vehicle. We compared the screens in Section~\ref{sec:map} and the Grab walkthrough with the simulated interview. The VoiceOver images show individual focus positions. The number of swipes, speech timing and TalkBack behaviour still need device tests. The Grab walkthrough stopped before submission.
 
 % Source M30
 
@@ -175,19 +177,19 @@ At a busy station, a traveler must find both the right entrance and the right ve
 \textbf{Task} & \textbf{Where the task can fail} & \textbf{Proposed change in HanoiPath} \\ \hline
 \endhead
 \multicolumn{3}{|l|}{\textbf{Interface and screen-reader navigation}} \\* \GridEndRule
-Choosing a place & Google Maps lists two similar \vn{Cát} Linh results. A traveler who misses the rail icon may choose the place 290 m away instead of the station at 300 m. & Read the place name and type together. List named entrances by walking distance with any known barriers. Let the traveler choose the nearest reachable pickup without dragging a pin. \\ \hline
+Choosing a place & Google Maps lists two similar \vn{Cát} Linh results. A traveller who misses the rail icon may choose the place 290 m away instead of the station at 300 m. & Read the place name and type together. Read each gate name, meeting side and walking distance together. Let the traveller choose the nearest reachable pickup without dragging a pin. \\ \hline
 Finding Start & The place card puts sharing and ratings near Directions. Steps and photos above Start in the walking preview could add extra focus stops. & Place Directions after the place details. Keep Start within thumb reach. Read the summary, warning and Start first, even with enlarged text. Offer steps and photos on request. \\ \hline
-Identifying the selected service & Both bikes have the same estimated wait. A rider who misses the green outline may book a different service from the one intended. & Label the chosen service ``Selected'' in large, high-contrast text. Announce the service, wait and selection state together. Repeat the selection before booking. \\ \hline
+Identifying the selected service & Both bikes have the same estimated wait. A rider who misses the green outline may book a different service from the one intended. & Give each service a visible name and a spoken label. Put the chosen service on the review screen with a control to change it. \\ \hline
 Correcting a pickup & Grab's web form rejected a typed address when no suggestion was selected. Both fields had the accessible name ``Search.'' A rider could correct the wrong one. & Label the fields ``Pickup'' and ``Destination.'' Return focus to the invalid entry and say, for example, ``Choose a pickup from the list.'' Keep the other entry intact. \\ \hline
 Booking status & ``Choose this pickup'' and ``Book'' are separate actions in Grab. If the connection drops after Book, the rider may try again and send a second request. & Announce ``Pickup selected,'' ``Request received,'' ``Driver assigned'' and any cancellation separately. If a reply is lost, say ``Checking booking'' and verify the original request before retrying. \\ \hline
 \multicolumn{3}{|l|}{\textbf{Sound, speech and vibration}} \\* \GridEndRule
-Hearing directions & Google Maps shows the current direction and the next turn together. \vn{Hải} listens for engines. Long spoken directions could mask traffic or prompt an early turn. & Give one direction at a time. Make a missed instruction easy to repeat with one hand. Let travelers choose their speech rate, volume and audio output so they can still hear traffic. \\ \hline
+Hearing directions & Google Maps shows the current direction and the next turn together. \vn{Hải} listens for engines. Long spoken directions could mask traffic or prompt an early turn. & Give one direction at a time. Make a missed instruction easy to repeat with one hand. Let travellers choose their speech rate, volume and audio output so they can still hear traffic. \\ \hline
 Ride alerts and calls & A driver's call can interrupt a turn instruction. A chime alone cannot tell the rider whether the vehicle has arrived or the match is confirmed. & Finish the turn instruction before announcing ``Driver arrived. Vehicle unverified.'' Keep the message available as text with an optional vibration. After a call, return focus to the current direction. \\ \hline
 \multicolumn{3}{|l|}{\textbf{Travel flow and service coordination}} \\* \GridEndRule
-A blocked sidewalk & The walking instructions give distances and turns. Lan and \vn{Hải} also need to know whether they can pass a stall or parked motorbike without stepping into the road. & Distinguish a reported obstruction from an unknown path. Identify an alternative to the same entrance when available. Let travelers wait or contact the driver if they cannot establish a route. Never imply that an unreported path is clear. \\ \hline
-Preparing the driver & \vn{Tuấn} wants advance notice of a rider's impairment to plan his stop. A driver canceled after seeing Lan's cane. She worries even a request for help could reveal too much. & Keep vision status private. Leave the note blank unless the rider chooses a request such as ``Please allow extra time at the gate.'' Let the rider review, edit or remove it. Clear it for the next ride. \\ \hline
-Matching at the gate & Grab's airport photos identify a lane. At the crowded gate in the interview scenario, \vn{Hải} cannot read plates and \vn{Tuấn} cannot identify the rider. & Give both parties a Call button. The driver finds the rider at the agreed gate and states their own name and plate number. The rider compares both with the booking read aloud. The driver checks the rider's name. Both must confirm. Either may wait or decline. \\ \hline
-Reporting a barrier & Hoa needs obstacle locations for the association. Minh and Lan want to contribute without giving the association a record of their journeys. & Let members volunteer a report, check the place, obstacle and impact, and correct or withdraw it. Refusing to share must leave guidance available. Give Hoa counts by area and obstacle type without names or travel histories. \\ \GridEndRule
+A blocked sidewalk & The walking instructions give distances and turns. Lan and \vn{Hải} also need to know whether they can pass a stall or parked motorbike without stepping into the road. & Distinguish a reported obstruction from an unknown path. Identify an alternative to the same entrance when available. Let travellers wait or contact the driver if they cannot establish a route. Never imply that an unreported path is clear. \\ \hline
+Preparing the driver & \vn{Tuấn} wants to plan his stop. Lan fears cancellation if a driver learns that she uses a cane. & Let Lan request a spoken introduction, an approach at pickup or both. Offer disclosure separately. All three choices start off for each ride. \\ \hline
+Matching at the gate & Grab's airport photos identify a lane. At a crowded gate, \vn{Hải} cannot read distant plates and \vn{Tuấn} needs to find the passenger. & Agree on the meeting side. The driver checks the rider's first name and destination. The rider compares the spoken name and full plate before sharing a PIN. Driver entry and rider confirmation precede boarding. \\ \hline
+Reporting a barrier & Hoa needs obstacle locations. Minh and Lan want to help without giving the association a record of their journeys. & Read the area and obstacle type aloud. Offer the same detour after either choice. Count a report only if the rider agrees to send it. \\ \GridEndRule
 \end{longtable}
 \endgroup
 
@@ -220,10 +222,10 @@ Count independent completions out of all first attempts. Replays and self-correc
 \hline
 \textbf{Task} & \textbf{Effectiveness} & \textbf{Efficiency} & \textbf{Satisfaction} \\ \hline
 \endhead
-Book a ride & Send one correct request. Share only the approved note. & Median $\leq$ 90 s & Median $\geq$ 4/5 \\ \hline
-Walk to pickup & Identify the agreed entrance after a detour. & Median $\leq$ 180 s & Median $\geq$ 4/5 \\ \hline
+Book a ride & Send one correct request with only the sharing choices the rider approved. & Median $\leq$ 90 s & Median $\geq$ 4/5 \\ \hline
+Walk to pickup & Identify the agreed side after a detour on a 120 m test route. & Median $\leq$ 180 s & Median $\geq$ 4/5 \\ \hline
 Verify the ride & Confirm the right match together. Reject a conflicting vehicle. Zero false approvals. & Median $\leq$ 180 s for a match & Median $\geq$ 4/5 after the matching trial \\ \hline
-Report a barrier & Send the intended report if the rider chooses to. Skipping sends nothing. & Median $\leq$ 20 s & Median $\geq$ 4/5 \\ \GridEndRule
+Report or skip & Make the intended choice. Either choice starts the detour. Only a report changes the count. & Median $\leq$ 20 s to choose & Median $\geq$ 4/5 \\ \GridEndRule
 \end{longtable}
 \endgroup
 
@@ -231,10 +233,10 @@ Report a barrier & Send the intended report if the rider chooses to. Skipping se
 \textbf{Independence.} Record whether the rider can select a reachable pickup, start guidance, distinguish a turn from an engine sound and recover the current step after an interruption. Score each action separately.
 
 % Source M42
-\textbf{Identity and privacy.} A rider who waits has avoided a potentially wrong match but has not explicitly rejected it. Record those outcomes separately. A false confirmation, duplicate request, unsafe instruction or unauthorized disclosure fails the relevant task regardless of the time or rating.
+\textbf{Identity and privacy.} A rider who waits has avoided a potentially wrong match but has not explicitly rejected it. Record those outcomes separately. A false confirmation, duplicate request, unsafe instruction or unauthorised disclosure fails the relevant task regardless of the time or rating.
 
 % Source M43
-\textbf{Voluntary reporting.} Count everyone who starts a report, including anyone who stops midway. If nobody starts, leave the task unevaluated. Refusing to send a report must leave guidance available.
+\textbf{Voluntary reporting.} Count the first offer to each rider. Record a deliberate skip, a deliberate report, an unintended choice or no decision. Check submitted reports separately. If nobody sends one, leave submission accuracy unevaluated.
 
 % Source M44
 \textbf{Measurement.} The Usability Requirements Document defines measures and targets in \S{}3 and a proposed test in \S{}4. The time and satisfaction targets are provisional.

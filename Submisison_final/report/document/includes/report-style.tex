@@ -64,13 +64,13 @@
 \renewcommand{\floatpagefraction}{.78}
 \clubpenalty=5000
 \widowpenalty=5000
+\fancypagestyle{chapterstart}[plain]{\fancyhead{}}
 \newcommand{\ReportBody}{%
-  \titleclass{\chapter}{straight}%
-  \newcommand{\chapterbreak}{\par\FloatBarrier\Needspace{8\baselineskip}\addvspace{1.6\baselineskip}}%
+  \assignpagestyle{\chapter}{chapterstart}%
   \newcommand{\sectionbreak}{\par\Needspace{5\baselineskip}}%
   \newcommand{\subsectionbreak}{\par\Needspace{4\baselineskip}}%
-  \titleformat{\chapter}[hang]{\normalfont\bfseries\LARGE\color{black}}%
-    {\textcolor{black}{\thechapter}}{.6em}{}%
-  \titlespacing*{\chapter}{0pt}{15pt}{7pt}%
+  \titleformat{\chapter}[display]{\normalfont\LARGE\color{black}\raggedright}%
+    {\chaptertitlename\space\thechapter}{16pt}{}%
+  \titlespacing*{\chapter}{0pt}{41pt}{15pt}%
   \setlength{\parskip}{4pt plus 1pt minus 1pt}%
 }

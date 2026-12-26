@@ -1,0 +1,109 @@
+﻿Source unit,Reason,Source label
+M0,document furniture,HanoiPath — Master Assignment Report
+M1,document furniture,Team Mixtures     /     Human–Computer Interaction     /     20 December 2026
+M2,heading,Task 1. Existing systems and usability
+M3,heading,1.1  Existing system study
+M5,heading,a) Walking to a destination in Google Maps
+M8,heading,b) Booking a ride in Grab
+M14,heading,c) Navigating Google Maps with VoiceOver
+M21,heading,1.2  General and environmental rules for integration
+M23,heading,1.2.1  General rules
+M25,heading,1.2.2  Environmental rules
+M28,heading,1.3  Existing application problems and proposed solutions
+M31,heading,1.4  Minimum usability requirements for HanoiPath
+M33,heading,a) What riders need at a busy gate
+M36,heading,b) Minimum performance and satisfaction
+M40,heading,c) How to interpret the results
+M45,heading,Task 2. Human and computer
+M46,heading,2.1  Human characteristics and interaction channels
+M49,heading,How these differences affect the interface
+M52,heading,"2.2  Computer input, processing and output"
+M55,heading,2.3  One-finger gestures with VoiceOver and TalkBack
+M59,heading,2.4  Visual formats and accessible alternatives
+M61,heading,2.5  Gestalt principles and focus order
+M63,heading,Proposed device check for the crowded gate
+M65,heading,2.6  Sound and vibration design
+M68,heading,a) Choosing a feedback channel
+M70,heading,b) When two messages compete
+M73,heading,c) Proposed checks on iPhone and Android
+M75,heading,Task 3. Interaction paradigm
+M76,heading,3.1  Norman’s execution–evaluation cycle
+M80,heading,Where the cycle can break
+M84,heading,3.2  Abowd and Beale’s interaction framework
+M88,heading,3.3  Checking the outcome at the gate
+M92,heading,Task 4. User Requirements
+M93,heading,4.1  Information gathering technique
+M97,heading,a) How follow-up questions clarified the needs
+M99,heading,b) Evidence sources
+M101,heading,4.2  Gathered user and stakeholder requirements
+M105,heading,4.3  Specification of needs after the meeting
+M108,heading,Context of use
+M110,heading,4.4  Soft Systems Methodology rich picture
+M115,heading,"4.5  User personas, user stories and empathy maps"
+M117,heading,4.6  Functional requirements and priorities
+M120,heading,4.7  Usability requirements and acceptance checks
+M123,heading,4.8  CATWOE analysis
+U0,document furniture,Usability Requirements Document
+U1,document furniture,"Based on Common Industry Specifications for Usability - Requirements
+v0.88"
+U9,document furniture,Project Title:	HanoiPath
+U10,document furniture,Date:	21 December 2026
+U11,document furniture,Company:	Team Mixtures
+U12,document furniture,Authors:	Team Mixtures
+U13,document furniture,Contact Details:
+U14,document furniture,Sign-off fields
+U15,document furniture,Confirmed by users (or their representatives):
+U17,heading,1. Executive summary
+U21,heading,2. Product details
+U22,heading,2.1. Product description
+U26,heading,2.2. Product objectives
+U30,heading,2.3. Context of use and scenarios
+U31,heading,Stakeholders and user groups
+U33,heading,Goals and tasks
+U35,heading,"Technical, physical and social environment"
+U39,heading,Scenarios of use
+U44,heading,"3. Usability performance and satisfaction
+criteria and values"
+U45,heading,"3.1. Goals, scenarios and relative importance"
+U49,heading,3.2. Usability measures
+U54,heading,3.3. Performance and satisfaction targets
+U59,heading,"3.4. Accessibility, safety and privacy requirements"
+U62,heading,4. Requirements for testing
+D0,document furniture,Mobile UI Principles and HanoiPath Design Review
+D1,document furniture,Team Mixtures • Submission Exercise 3 • Revised 3 December 2026
+D3,heading,1. Principles from the Lecture Slides (Chapters 10 & 11)
+D6,heading,2. Principles for Blind and Low-Vision Users
+D9,heading,3. Priority Verification Walkthrough for the Working Prototype
+D13,heading,4. App Color Palette & WCAG 2.2 Contrast Verification
+T0,document furniture,HanoiPath · Task analysis
+T1,document furniture,Team Mixtures     /     Hierarchical task analysis
+T7,heading,Task hierarchy
+T15,heading,Process
+T18,heading,Product
+T24,heading,Task hierarchy
+T32,heading,Process
+T35,heading,Product
+T41,heading,Task hierarchy
+T49,heading,Process
+T52,heading,Product
+T58,heading,Task hierarchy
+T69,heading,Process
+T73,heading,Product
+T79,heading,Task hierarchy
+T88,heading,Process
+T91,heading,Product
+T97,heading,Task hierarchy
+T106,heading,Process
+T109,heading,Product
+T115,heading,Task hierarchy
+T121,heading,Process
+T123,heading,Product
+T129,heading,Task hierarchy
+T137,heading,Process
+T140,heading,Product
+T146,heading,Task hierarchy
+T155,heading,Process
+T158,heading,Product
+T164,heading,Task hierarchy
+T173,heading,Process
+T176,heading,Product

@@ -1,8 +1,33 @@
 # HanoiPath report coverage
 
+## Current report
+
+[Report.pdf](document/Report.pdf) has eight chapters and two appendices. The [current file inventory](verification/current-report-files.csv) contains the 46 files in the editable report package, including the matching PDF and 22 linked PNGs. All 25 cross-references resolve and all 15 bibliography entries are cited. The PDF has 56 pages.
+
+PDF SHA-256 — `c3338b20d35147a46ee0397870934cdd947739e71e5e1883bba988c74916463e`
+
+- Chapter 5 shows the overview on PDF page 35 and six editable flow diagrams on pages 36–41. Section 6.2 shows the booking and verification wireframes on page 43. The diagrams and wireframes use TikZ.
+- Chapter 7 presents the interaction, feedback and simulation boundaries. The proposed study follows in Chapter 8. Appendix A gives the processes and products of ten tasks on pages 50–54.
+- The [source inventory](verification/inputs.csv) identifies the course materials. All 13 source hashes and nine supporting file hashes were checked. The source files remain separate from the proposed design described in the report.
+- See [the chapter map](SOURCES.md) for scope. The report is a synthesis. The team’s design history and version-specific review tables are excluded. The previous line-by-line comparison does not apply to this PDF.
+
+## Historical verification records
+
+The files `working-report-text.csv`, `content.csv`, `figures.csv` and `excluded.csv` describe previous builds. Their page references and text counts are historical.
+
+### Prior working report
+
+The [archived text comparison](verification/working-report-text.csv) maps the same 892 source units to the revised PDF. Nine entries were updated. The three cells about distance and gate access now map to one paragraph following Table 4.4. Earlier proposals for gate conditions and manual report correction remain in the assignment record. Chapter 7 explains the revised approach without provisional prototype screenshots.
+
+This check matched normalised wording after removing running headers and footers. It verifies text presence only. The earlier figures, comparison counts and checksum below refer to the previous compilation.
+
+Working PDF SHA-256 — `a8f5dd6f3750f068458af4d975fc980c4c4c0d84e8cfaf8c85eb6eea15d14a3a`
+
+### Earlier assignment compilation
+
 The comparison covers the 13 current written assignment files listed in [the input inventory](verification/inputs.csv). It uses the Exercise 1 and Exercise 2 redo folders and the Exercise 3 written submission. Earlier PDF versions, presentation materials, the full simulated interview transcript and peer-review records are outside this comparison.
 
-## What was checked
+### What was checked
 
 | Source | Body paragraphs | Nonempty table cells | Direct text matches | Adapted matches | Unmatched |
 |---|---:|---:|---:|---:|---:|
@@ -22,7 +47,7 @@ The abstract summarises the full assignment sequence. The usability executive su
 
 The nine files in `Supporting_Documents` are byte-for-byte copies. Their original and copied hashes are in the input inventory. This is how the package preserves all persona and empathy-map details, six user flows, four scenarios, the sitemap, the complete wireframe set, both storyboards and both journey maps. The main text uses selected examples from these nine files.
 
-## Interpretation
+### Interpretation
 
 The checks establish coverage of the listed material. They do not prove the truth of the original claims, resolve differences between design versions, or establish that the sources constitute every submission ever made. The study used simulated stakeholder accounts. The older 15-screen review and the 12-page rider sitemap describe different stages. The proposed pilot measures are not user-test results.
 
