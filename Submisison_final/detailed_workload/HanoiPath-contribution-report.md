@@ -1,52 +1,30 @@
-# HanoiPath · Team contribution report
+# HanoiPath · Team Mixtures · Workload report
 
-## 1. Teamwork log
+## 1. Meetings
 
-- **Initial prototype (25 Oct).** Mathias, Phong, Đạt, Hiếu and Duy An each shared a wireframe. Phong, Hiếu, Duy An, Đông and Đạt attended the meeting. We chose Duy An’s design for submission.
-- **Stakeholder interviews (8 Nov).** Phong, Duy An and Đông worked together to gather the requirements through simulated stakeholder interviews.
-- **Assignment 1 – Requirements and supporting documents (15 Nov).** Hiếu, Đạt, Mathias and Quentin prepared the first drafts. Only Hiếu from this group could attend the review. He joined Duy An, Đông and Phong, and the four of them redid most of the assignment before submission.
-- **Assignment 2 – Task analysis, scenarios and user flows (29 Nov).** Phong, Đông, Hiếu and Duy An worked on the three documents. Đạt also shared a revised task analysis. We reviewed the diagrams and checked that the scenario numbers matched across the files.
-- **Assignment 3 – Prototype (9–13 Dec).** Quentin, Hiếu, Đạt and Mathias each worked on one flow. Phong and Đông discussed feedback on 11 Dec. Phong, Đông and Duy An reviewed the prototype together on 13 Dec. Hiếu also helped refine it.
-- **Prototype report and presentation (13–26 Dec).** Quentin created the shared slide deck with input from Phong and Đông; Đông coordinated the final review and Phong uploaded the final report. Hiếu prepared the demo and shared slide examples, Duy An prepared the sitemap report, and Đạt shared a reference document during slide preparation.
+| Date (2026) | Discussion | Attended | Outcome |
+|---|---|---|---|
+| 25 Oct, 21:30 | **Five designs, one direction.** Five members brought competing wireframes for the same travel problem. | Phong (organizer), Đông, Hiếu, Duy An, Đạt | Duy An’s design won. We submitted it, and it later became the foundation of the prototype. |
+| 8 Nov | **No client, no interviews.** The planned client collaboration fell through, leaving us without stakeholders to question. | Phong (coordinator), Đông, Hiếu, Duy An | We simulated a 31-turn interview with five stakeholders. It exposed the project’s central conflict: Tuấn wants advance notice of a rider’s visual impairment, while Lan fears it will cost her the ride. |
+| 15 Nov, 21:30 | **The Assignment 1 rescue.** Four drafts were due at 17:00. Two arrived more than two hours late, and the pieces did not yet work as one report. | Phong (organizer), Đông, Hiếu, Duy An | The four of us reworked most of the assignment before submission. The session felt too short, a lesson we raised before the next review. |
+| 29 Nov, 21:30 | **Do the documents agree?** We checked the task analysis, scenarios and user flows against each other. | Phong (organizer), Đông, Hiếu | We found swapped S1 and S2 labels and inconsistent formatting. Revised task analysis and scenario files followed that evening. |
+| 11 Dec, afternoon | **Before the showdown.** We went through the prototype’s weak points ahead of the full review. | Phong, Đông, Hiếu | We agreed the feedback that Phong would take into the evening session. |
+| 11 Dec, 22:00 | **Defend your design.** Each flow owner was asked to demonstrate their changes and justify them with user needs. | Phong (organizer), Đông, Hiếu | The day’s feedback was blunt: too much text, too many taps and unclear alerts. By the next day, the owners had delivered clearer booking choices, shorter pickup cues and a new D8 route. |
+| 13 Dec, afternoon | **The flaws that mattered most.** Reviews of the separate flows showed that a rider could be told “Safe to board” beside the wrong vehicle, and that pressing Back could lead them onto a blocked path. | Phong, Đông, Hiếu, Duy An | With the four flows merged that morning, we reworked the earlier designs. By that evening, riders could reject a vehicle, and the walking detours had been reworked. |
 
-## 2. Individual contributions by stage
+Attendance is as reported by the team.
 
-| Teamwork stage | Phong | Hiếu | Đông | Duy An | Mathias | Quentin | Đạt |
-|---|---|---|---|---|---|---|---|
-| **Initial prototype** | Shared a wireframe and submitted the chosen design | Shared a wireframe | — | Created the selected wireframe | Shared and explained a wireframe | — | Shared a Figma wireframe |
-| **Initial prototype – 25 Oct meeting** | Organized and attended | Attended | Attended | Attended | Unavailable | Unavailable | Attended |
-| **Stakeholder interviews** | Coordinated interviews and submitted findings | — | Prepared driver verification questions | Tested questions and shared findings | — | — | — |
-| **Assignment 1 – Requirements and supporting documents** | Divided the work and shared briefs | Drafted personas and analysed similar systems | — | — | Drafted user requirements, stories and empathy map | Analysed user abilities and device limitations | Drafted usability criteria, tests and interaction analysis |
-| **Assignment 1 – 15 Nov review and revisions** | Led the review and reworked the report | Attended and revised the report | Attended, flagged unclear terms and shared revised files | Attended and reviewed stories and empathy map | Unavailable | Unavailable | Unavailable |
-| **Assignment 2 – Task analysis, scenarios and user flows** | Revised task analysis and scenarios; led the review | Worked on all three documents | Updated task analysis and scenarios; reviewed flows | Worked on all three documents | — | — | Shared a revised task analysis diagram |
-| **Assignment 3 – Prototype** | Guided UI design and combined the flows | Built destination search, transport selection and obstacle reporting | Worked on colours, typography and contrast | Created Figma mock-ups and wireframes | Built booking review, privacy and recovery | Built walking guidance and obstacle reporting | Built driver verification and ride completion |
-| **Assignment 3 – Review and revisions** | Reviewed walking and booking, then revised the prototype | Reviewed walking screens and refined the demo | Reviewed the prototype with Phong and Duy An | Joined the review and updated Figma | Reduced swipes and added sound alerts | Simplified screens and added routes | — |
-| **Prototype report and presentation** | Helped create slides and uploaded the final report | Shared slide examples and prepared demo questions | Helped with the storyboard and slides; coordinated final review | Prepared the sitemap report | — | Created the shared slide deck | Shared a document during slide preparation |
+## 2. Contributions
 
-“—” means no specific contribution was recorded for that stage. “Unavailable” refers only to the meeting.
+| Member | Assignments 1–2: research, requirements and task analysis | Assignment 3: design and prototype | Final report and presentation | Share |
+|---|---|---|---|---:|
+| Phong | Coordinated the interviews, divided the work, led both reviews, revised the documents | Shared an initial wireframe, guided the UI design, reviewed and combined the flows | Helped with the slides, uploaded the final report | **18%** |
+| Đông | Prepared driver-verification questions, revised all the other members’ Assignment 1 drafts, updated task analysis and scenarios, reviewed flows | Reviewed all four flows, rebuilt the prototype as version 2, worked on colour, typography and contrast | Revised the final report, made the whole final slide deck, helped with the storyboard, coordinated the final review | **18%** |
+| Hiếu | Drafted personas and similar-system analysis, revised Assignment 1, worked on all three Assignment 2 documents | Shared an initial wireframe, built destination search, transport selection and obstacle reporting, reviewed the walking screens | Shared slide examples, prepared the demo and likely questions | **17%** |
+| Duy An | Tested interview questions, reviewed user stories and the empathy map, worked on all three Assignment 2 documents | Created the selected initial wireframe and the Figma mock-ups, reviewed the prototype | — | **14%** |
+| Quentin | Analysed user abilities and device limitations | Built walking guidance and obstacle recovery, then simplified screens and added routes | Created the shared slide deck | **12%** |
+| Mathias | Drafted user requirements, user stories and the empathy map | Shared an initial wireframe, built booking review, privacy and recovery, then reduced swipes and added sound alerts | — | **11%** |
+| Đạt | Drafted usability criteria, tests and interaction analysis, revised a task analysis diagram | Shared an initial Figma wireframe, built driver verification and ride completion | — | **10%** |
+| **Total** | | | | **100%** |
 
-## 3. Proposed contribution shares
-
-The proposed shares are based on four criteria drawn directly from the teamwork log and stage table above:
-
-1. **Continuity of involvement** across project stages and review meetings;
-2. **Deliverable quality and readiness** (whether drafts met expectations or required substantial rework by others);
-3. **Review engagement and follow-through** (acting on feedback, iterating proactively, and refining integrated deliverables); and
-4. **Coordination and integration effort** across the project.
-
-- **Phong (17%).** Contributed continuously from initial concept to final upload as team lead, reviewer, and integrator. He organized the meetings, led the Assignment 1 overhaul, revised Assignment 2 files, reviewed individual flows, integrated and reworked the final prototype, contributed to the slides, and uploaded the final report.
-- **Hiếu (17%) and Đông (17%).** Both matched the top tier through sustained working and reviewing roles across the full timeline. Hiếu was the only original Assignment 1 drafter to attend the review and help redo the submission; he then contributed across all three Assignment 2 documents, built and refined Flow 2, peer-reviewed Quentin’s walking screens, and led demo preparation. Đông contributed to stakeholder interviews, drove consistency checks and revisions across Assignments 1 and 2, worked on colour, typography, and contrast in the prototype, co-reviewed the integrated prototype, and coordinated the storyboard, slides, and final review.
-- **Duy An (16%).** Delivered consistently high design quality throughout the project: his initial wireframe was selected for submission and served as the foundation for the prototype, and he contributed to stakeholder interviews, the Assignment 1 rework, all three Assignment 2 documents, high-fidelity Figma mock-ups and updates, the 13 Dec review, and the sitemap report. The 1-percentage-point difference from the top three reflects a narrower scope during the closing integration and presentation push (interactive prototype flow integration, slides and demo preparation, and final report assembly) rather than any shortfall in work quality.
-- **Quentin (12%) and Mathias (11%).** Both completed their assigned Assignment 1 drafts and Assignment 3 flows, and both responded to prototype feedback (Quentin simplified screens and added routes; Mathias reduced swipes and added sound alerts). However, both missed key meetings (25 Oct and 15 Nov, leaving their Assignment 1 sections to be reworked by the review team), had no recorded role in Assignment 2, and largely limited their prototype revisions to applying reviewer notes rather than proposing independent design solutions. Quentin is rated 1 percentage point higher than Mathias because he created the shared presentation slide deck in the final stage, whereas Mathias had no recorded contribution after Assignment 3.
-- **Đạt (10%).** Although Đạt appears across several stages (an initial Figma wireframe and 25 Oct meeting attendance, a revised task analysis diagram in Assignment 2, and a document shared during slide preparation), his net contribution is rated lowest because quality gaps and missing follow-through shifted substantial rework onto teammates. Specifically, his Assignment 1 draft fell well short of expectations and he missed the 15 Nov review, requiring the review team to redo his sections. In Assignment 3, he submitted an initial Flow 3 implementation with unresolved verification and privacy issues but—unlike Quentin and Mathias—did not contribute to revising the flow after review.
-
-| Member | Proposed share |
-|---|---:|
-| Phong | **17%** |
-| Hiếu | **17%** |
-| Đông | **17%** |
-| Duy An | **16%** |
-| Quentin | **12%** |
-| Mathias | **11%** |
-| Đạt | **10%** |
-| **Total** | **100%** |
+Shares reflect four criteria: continuity of involvement, deliverable quality, follow-through on reviews, and coordination. “—” means no contribution is listed for that stage.
