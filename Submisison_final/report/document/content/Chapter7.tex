@@ -1,122 +1,128 @@
 \begingroup
-\linespread{1.00}\selectfont
-\titlespacing*{\section}{0pt}{7pt}{2pt}
-\setlength{\parskip}{2pt}
+\linespread{1.02}\selectfont
+\titlespacing*{\section}{0pt}{10pt}{3pt}
+\setlength{\parskip}{4pt}
 \chapter{Mock-up and Interactive Prototype}
 \label{ch:prototype}
 
-\section{Two journeys from the same search}
-HanoiPath opens with a destination search. After confirming the place,
-Minh chooses \emph{Walk} and receives directions. Lan chooses a taxi or
-motorbike taxi, selects a pickup point and reviews her booking. Once a
-driver accepts, Lan uses the same walking controls to reach the gate.
-Minh's walk ends when he recognises the entrance. Lan still has to identify
-her driver.
+The interactive prototype (\sourcefile{prototype/HanoiPath-Final-Prototype.html})
+is a standalone HTML, CSS and JavaScript application using an English interface
+with Vietnamese place names. It launches in the \textbf{high-contrast theme} by
+default, places presenter simulation controls outside the phone preview, and
+pairs every screen with a persistent HUST campus map. All movement, camera
+alerts, calls and driver responses run locally with no real GPS, camera or
+network requests. A recorded walkthrough is available at
+\url{https://youtu.be/i-ulmJITvWs}.
 
-The interactive prototype~\cite{prototype} uses an English interface
-with local place names. It simulates movement, camera alerts, calls and
-driver responses. The traveller uses the phone preview to make each choice. A presenter controls events such as a driver accepting a
-request or an obstruction appearing on the path.
+\section{Planning and choosing a pickup}
+To support one-handed use while holding a cane, \emph{Search} stacks the
+full-width \emph{DESTINATION} input above a full-width \emph{Speak destination}
+button (Figure~\ref{fig:ch7-plan}a). After confirming the destination,
+\emph{Choose how to go} places a read-only \emph{FROM/TO} card above three
+uniform mode buttons in the lower thumb zone. Choosing \emph{Taxi} or
+\emph{Motorbike taxi} opens \emph{Choose a pickup point}, where four HUST gates
+compare name, meeting side and walking distance in single screen-reader stops:
+\vn{Cổng Trần Đại Nghĩa} (250~m, \emph{Nearest}), \vn{Cổng Parabol} (380~m),
+\vn{Cổng A} (620~m) and \vn{Cổng B} (710~m) (Figure~\ref{fig:ch7-plan}b).
+Temporary sidewalk obstructions do not remove a gate from selection; they are
+handled during walking guidance instead.
 
-Lan compares pickup points by gate name, meeting side and walking distance.
-For example, the meeting point at \vn{Cổng Trần Đại Nghĩa} is inside the
-gate at the sidewalk edge, 250 metres from D9. A report of parked motorbikes
-on one path tells Lan little about other approaches. The design therefore
-handles that report during walking guidance and leaves the gate available
-for selection.
+\begin{figure}[!htbp]\centering
+\includegraphics[width=.82\linewidth]{images/fig7-1-plan-pair.png}
+\caption[Search and pickup selection]{High Contrast default screens: (a) stacked \emph{Search} and (b) \emph{Choose a pickup point}.}
+\label{fig:ch7-plan}
+\end{figure}
+\FloatBarrier
 
-\section{Requesting help without disclosing a disability}
-Lan wants to find her driver in a crowd. \vn{Tuấn} wants to know how to
-help when he stops. Lan may hesitate to explain her visual impairment
-because a driver previously cancelled a ride when he saw her cane.
+\section{Privacy-first booking review and feedback}
+On \emph{Review ride} (Figure~\ref{fig:ch7-book}a), the summary is read-only so
+riders adjust earlier steps with \emph{Back} rather than triggering accidental
+inline edits. Two independent assistance switches (\emph{Say your name on
+arrival} and \emph{Approach me at the pickup point}) are separated by a dashed
+divider from optional disability disclosure (\emph{Share my visual impairment}).
+All three start \emph{Off} on every new trip from \emph{Search} and remain
+editable on \emph{Review ride} when rebooking after rejecting a vehicle; only
+the assigned driver sees authorised choices.
 
-At booking review, Lan can select \emph{Say your name on arrival},
-\emph{Approach me at the pickup point}, or both. Either request tells
-\vn{Tuấn} what to do. A separate option, \emph{Share my visual impairment},
-lets Lan decide whether to explain why. All three options start off.
-Only the driver who accepts the ride sees the selected information.
-Every new trip from \emph{Search} starts with all three options off again,
-and the switches remain editable on \emph{Review ride} when rebooking after a rejection.
+\emph{Discard draft} sits clearly above the primary yellow \emph{Book ride}
+button in the bottom thumb zone. After acceptance, \emph{Finding a driver}
+switches to \emph{Ride booked} with \emph{Start walking guidance}
+(Figure~\ref{fig:ch7-book}b). Tactile and tone cues distinguish events without
+masking traffic---one 35\,ms pulse (690\,Hz) for \emph{Request sent},
+70\,ms--55\,ms gap--100\,ms (535$\rightarrow$815\,Hz) for \emph{Ride booked},
+and one 230\,ms pulse (520$\rightarrow$385\,Hz) for \emph{Search timed
+out}---and always pair with persistent on-screen text.
 
-\section{Taking a detour without sharing a journey}
-Minh uses one hand to hold his cane. Stopping to select an obstacle category
-and correct a map location would interrupt his walk. In the proposed app, once Minh grants permission, the camera starts
-scanning when walking guidance begins (and \emph{Obstacle scan} starts
-\emph{On} in the prototype). A prompt asks him to hold the phone facing
-forward. Scanning stops when guidance ends. Both direct walks and pickup
-walks share the same walking layout, including the enlarged turn hero,
-readable mini-map and \emph{Use alternative path} control. The phone
-would process each frame locally and discard it. The browser demonstration
-uses scripted events and never accesses the camera.
+\begin{figure}[!htbp]\centering
+\includegraphics[width=.82\linewidth]{images/fig7-2-book-pair.png}
+\caption[Booking review and acceptance]{Booking flow: (a) read-only \emph{Review ride} with all three toggles off and (b) \emph{Ride booked} confirmation.}
+\label{fig:ch7-book}
+\end{figure}
+\FloatBarrier
 
-When construction materials block the south path at \vn{Hồ Tiền}, the
-phone vibrates and speaks a warning. It names the obstacle and the area.
-The system prepares those two details for a report. If Minh chooses
-\emph{Report and reroute}, the count for that area and obstacle type
-increases by one. If he chooses \emph{Skip and reroute}, the count stays
-unchanged. Both choices trigger the detour without hardcoding a specific
-route-to-destination line in the alert, because many paths can reach a
-destination or pickup. He can skip a
-report if the description sounds wrong.
+\section{Unified walking guidance and obstacle recovery}
+Direct campus walks (\vn{D9}--\vn{D8}) and pickup-gate walks share one unified
+\emph{Walking directions} layout (Figure~\ref{fig:ch7-walk}a): an enlarged turn
+hero, an un-cropped mini-map, \emph{Obstacle scan} (\emph{On} by default and
+restored automatically when resuming a paused pickup walk), \emph{Use
+alternative path} and \emph{Repeat direction}.
 
-Hoa uses these totals to decide where to investigate. Five reports may
-refer to a single obstruction. In a sponsor update, she can describe the
-number of reports received for an area without identifying a rider or
-reconstructing anyone's route. The proposed report excludes images,
-rider identifiers and journey histories.
+When a simulated blockage appears, the \emph{Path blocked} alert
+(Figure~\ref{fig:ch7-walk}b) offers \emph{Skip and reroute} and \emph{Report
+and reroute} in one tap each. It deliberately omits hardcoded
+route-to-destination text because multiple paths can reach a destination or
+pickup. Only reporting increments Hoa's grouped counts (area and obstacle type
+only, discarding frames locally with no rider ID or route history). An incoming
+driver call pauses the current step and announces resumption once the call ends.
 
-\section{Checking the ride before boarding}
-At a busy gate, several motorbikes may arrive together. \vn{Hải} can call
-the driver and describe a landmark or, if he wishes, what he is wearing.
-Ending the call returns him to the booking. The pickup remains pending.
+\begin{figure}[!htbp]\centering
+\includegraphics[width=.82\linewidth]{images/fig7-3-walk-pair.png}
+\caption[Walking guidance and obstacle alert]{Walking flow: (a) unified \emph{Walking directions} with \emph{Obstacle scan} On and (b) \emph{Path blocked} alert dialog.}
+\label{fig:ch7-walk}
+\end{figure}
+\FloatBarrier
 
-While stopped, the driver checks the rider's first name and destination,
-then says their name and reads out the full plate number. \vn{Hải}
-compares both details with the booking. If a digit is unclear, he can
-select \emph{Repeat name and plate} and wait.
+\section{Checking the ride and unified trip status}
+At pickup, a car or motorbike icon pill replaces visible vehicle text while
+keeping the full description available to screen readers. Ending a coordination
+call leaves the pickup pending. Once stopped, the driver checks the rider's
+first name and destination, then reads their own name and full plate.
 
-If either detail differs, \vn{Hải} selects \emph{Reject ride}. This
-ends the suspicious booking and returns to \emph{Review ride} so he can
-request another driver.
-When both details match, he selects \emph{Accept ride} before boarding.
-His confirmation opens the unified \emph{Trip status} screen (which covers
-\emph{On the way}, \emph{Drop-off reached} and \emph{Walk complete}).
-At drop-off, \emph{Finish trip} returns him to a fresh search.
-In the interface cards, a car or motorbike icon replaces raw vehicle text
-while preserving the full description for screen readers.
+On \emph{Check your ride} (Figure~\ref{fig:ch7-verify}a), green \emph{Accept
+ride} (top) confirms the match, red \emph{Reject ride} (middle) ends the
+booking and returns cleanly to \emph{Review ride} to book another driver, and
+blue \emph{Repeat name and plate} (bottom) replays verification details. Both
+ride journeys and direct walks finish on the unified \emph{Trip status} screen
+(Figure~\ref{fig:ch7-verify}b), covering \emph{On the way}, \emph{Drop-off
+reached} (\emph{Finish trip}) and \emph{Walk complete} (\emph{Search for
+another place}).
 
-\section{One-handed controls and feedback}
+\begin{figure}[!htbp]\centering
+\includegraphics[width=.82\linewidth]{images/fig7-4-verify-pair.png}
+\caption[Driver check and trip status]{Verification and completion: (a) \emph{Check your ride} and (b) unified \emph{Trip status} (\emph{On the way}).}
+\label{fig:ch7-verify}
+\end{figure}
+\FloatBarrier
 
-Minh holds a cane in one hand. On \emph{Search}, the destination field
-spans the full width above a full-width \emph{Speak destination} button so
-either hand can reach it without a side toggle. When text is entered,
-\emph{Search} becomes the primary action beside a compact microphone button.
-The fixed bottom bar keeps \emph{Back} on the left (when available) and
-\emph{Settings} beside or centred beneath the thumb zone. \emph{Settings}
-retains five core controls: automatic voice guidance, alert sounds,
-vibration, high contrast and text size ($100\%$--$200\%$). During a walk,
-he can use \emph{Repeat direction} without searching the map, and an
-incoming driver call pauses the current step until the call ends.
+\section{Accessibility controls, themes and evaluation scope}
+\emph{Settings} (Figure~\ref{fig:ch7-a11y}a) keeps five core controls:
+automatic voice guidance, alert sounds, vibration, high contrast and text size
+($100\%$--$200\%$). Riders can switch to the optional light daytime theme
+(Figure~\ref{fig:ch7-a11y}b) or dark theme at any time. Unified 2\,px borders
+replace alternating zebra rows across all themes, primary buttons stand 70\,px
+tall, and key pairs exceed WCAG~2.2 AAA contrast ($21.0{:}1$ white
+on black; $14.73{:}1$ deep navy \texttt{\#07152e} on yellow \texttt{\#ffea00}
+for primary actions).
 
-The prototype defaults to the high-contrast theme, with light and dark
-options available. In the high-contrast theme, primary buttons such as
-\emph{Book ride} use deep navy text (\texttt{\#07152e}) on yellow
-(\texttt{\#ffea00}). In a preview measuring $390\times844$ CSS pixels,
-primary buttons are 70 pixels high, with a contrast ratio of $14.73{:}1$
-using the WCAG relative luminance formula~\cite{wcag}. Consistent design
-tokens unify card corners, borders, touch heights and typography across
-all screens. A rider can disable automatic speech or vibration and still
-request a replay.
+\begin{figure}[!htbp]\centering
+\includegraphics[width=.82\linewidth]{images/fig7-5-a11y-pair.png}
+\caption[Settings and light theme]{Accessibility options: (a) five-control \emph{Settings} dialog and (b) optional light daytime theme on \emph{Review ride}.}
+\label{fig:ch7-a11y}
+\end{figure}
+\FloatBarrier
 
-When a ride request reaches the service, the phone announces that it is
-looking for a driver. Acceptance produces a separate message and makes
-\emph{Start walking guidance} available. A tone or vibration draws
-attention to the change. The words remain available after the cue ends.
-
-\section{What the prototype demonstrates}
-
-The browser demonstrations cover booking, walking, both responses to
-a blockage and the two checks at pickup. A control visible at $320\times568$ CSS
-pixels may still be hard to reach while holding a cane. Section~\ref{sec:trials}
-describes how to test reach and speech with riders using their own phones.
+The browser prototype verifies flow order, simulated alerts, theme switching
+and visual hierarchy. Real-world cane reach, outdoor glare and speech
+comprehension in Hanoi traffic still require participant testing on riders' own
+phones, as outlined in Section~\ref{sec:trials}.
 \par\endgroup
