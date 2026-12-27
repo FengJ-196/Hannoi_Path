@@ -124,7 +124,7 @@ For example, each gate name belongs with its meeting side and distance.
 \endhead
 Icon & \vn{Hải} locates Replay or Call driver after a missed announcement. & Pair each icon with a visible verb and a matching accessible name. Hide purely decorative graphics from focus. \\ \hline
 Map & Lan compares entrances. A stationary driver checks which side of a gate to approach. & Group the gate name, side and walking distance in a single choice. Allow selection without moving a map pin. \\ \hline
-Step diagram & Lan checks her progress through Destination, Transport, Pickup and Review. & Announce the current step and its heading. Give Back and Continue distinct names. \\ \hline
+Screen headings & Lan follows her progress across Destination, Transport, Pickup and Review. & Announce each screen heading. Keep Back and Settings in the fixed bottom bar with distinct names. \\ \hline
 Bar chart & Hoa compares reported obstacles by area in one period. & Include a table of categories and counts. Several reports may describe one obstruction. \\ \GridEndRule
 \end{longtable}
 \endgroup
@@ -148,12 +148,12 @@ Proximity & Keep the walking distance next to its gate and meeting side. & Read 
 Similarity & Use consistent styling for actions with the same role. & Name repeated actions consistently. Announce the selected service explicitly. \\ \hline
 Common region & Enclose driver, vehicle, plate and replay action in one group. & Identify the group as Ride details and keep unrelated controls outside its reading sequence. \\ \hline
 Figure and ground & Use strong contrast, large controls and a visible focus indicator. & Give each action a distinct label. Convey ``Unconfirmed'' in words as well as colour. \\ \hline
-Continuity & Align the review steps in a clear sequence that survives enlarged text. & Preserve the task order when the layout reflows. Correcting a field returns focus to that field. \\ \GridEndRule
+Continuity & Align the review steps in a clear sequence that survives enlarged text. & Preserve the task order when the layout reflows. Review ride is read-only; riders use Back to return to earlier steps. \\ \GridEndRule
 \end{longtable}
 \endgroup
 
 % Source M64
-On each platform, start at ``Driver arrived, pickup unconfirmed.'' Swipe right past the driver's name and plate to \emph{Repeat name and plate}. Double-tap to replay. Swipe left to recheck the plate. Verify that exploration alone never confirms the ride and that a missed digit can be heard again with one hand.
+On each platform, start at ``Waiting · Pickup unconfirmed'' with ``Driver arrived.'' Swipe right past the driver's name and plate to \emph{Repeat name and plate}. Double-tap to replay. Swipe left to recheck the plate. Verify that exploration alone never confirms the ride and that a missed digit can be heard again with one hand.
 
 \section{Speech, street sounds and vibration}
 
@@ -181,7 +181,7 @@ still need testing.
 \hline
 \textbf{Channel} & \textbf{Role in the interaction} & \textbf{Example and limitation} \\ \hline
 \endhead
-Speech & Explain what changed and what the rider can do next. Keep the first message short. & ``Driver arrived. Pickup unconfirmed.'' Let \vn{Hải} request the plate when he is ready to compare it. \\ \hline
+Speech & Explain what changed and what the rider can do next. Keep the first message short. & ``Driver arrived.'' under ``Waiting · Pickup unconfirmed.'' Let \vn{Hải} request the plate when he is ready to compare it. \\ \hline
 Non-speech sound & Draw attention to a change when the user is waiting. Avoid adding a tone to every swipe. & A brief sound could signal a ride update. Keep the actual status available as readable text and speech. \\ \hline
 Vibration & Offer a tactile cue when noise masks a sound or the rider is listening to traffic. & A vibration could draw attention to interrupted guidance. A traveller who misses it still needs access to the interruption message. \\ \GridEndRule
 \end{longtable}
@@ -226,9 +226,9 @@ decides whether to approach a vehicle. \vn{Hải}, 20, has low vision and cannot
 2. Form the intention & Compare the full plate and driver's name in the booking with the details stated by the person at the gate. Stay at the agreed point during the check. \\ \hline
 3. Specify the action & Find ``Repeat name and plate,'' listen to the booking, then use ``Call driver.'' Ask for the name and plate without supplying the expected answer. \\ \hline
 4. Execute the action & \vn{Hải} swipes right past the driver's name and plate. He double-taps ``Repeat name and plate,'' then moves to ``Call driver'' and double-taps. He asks the driver to state the name and plate. \\ \hline
-5. Perceive the state & The plate readout ends in ``four, two.'' \vn{Hải} hears ``four, seven'' over the call. After the call, the phone still says ``Pickup unconfirmed.'' \\ \hline
+5. Perceive the state & The plate readout ends in ``four, five.'' \vn{Hải} hears ``four, eight'' over the call. After the call, the phone still says ``Call ended. Pickup still pending.'' \\ \hline
 6. Interpret the state & \vn{Hải} recognises a possible mismatch. Traffic may have masked the last digit, or the person speaking may be describing a different bike. The arrival alert resolves neither possibility. \\ \hline
-7. Evaluate the outcome & \vn{Hải} waits, replays the full plate and asks for another reading. If the difference persists, he rejects the vehicle and keeps the PIN private. \\ \GridEndRule
+7. Evaluate the outcome & \vn{Hải} waits, replays the full plate and asks for another reading. If the difference persists, he selects \emph{Reject ride}, which ends the booking and returns to \emph{Review ride} to book another driver. \\ \GridEndRule
 \end{longtable}
 \endgroup
 
@@ -236,10 +236,10 @@ decides whether to approach a vehicle. \vn{Hải}, 20, has low vision and cannot
 \textbf{Gulf of execution.} \vn{Hải} wants the plate. If the only way to hear it again is to find a marker among nearby map labels, he may never reach the action. Place ``Repeat name and plate'' immediately after the plate in focus order.
 
 % Source M82
-\textbf{Gulf of evaluation.} An arrival chime can sound final. When a call ends, the rider still needs to know which check is outstanding. The driver checks the rider's details. Only after comparing the driver's name and plate does \vn{Hải} share the PIN. Once the driver enters it correctly, the phone asks \vn{Hải} to confirm the match.
+\textbf{Gulf of evaluation.} An arrival chime can sound final. When a call ends, the phone still says ``Call ended. Pickup still pending.'' Once the driver checks the rider's first name and destination, the phone opens ``Check your ride.'' \vn{Hải} compares the spoken name and full plate with his booking before answering.
 
 % Source M83
-\textbf{Second pass.} After a missed digit, \vn{Hải} returns to step 3 with a narrower goal. He replays the plate instead of repeating the booking. If the difference persists, his next action is to reject the pairing and hear that the ride remains unconfirmed.
+\textbf{Second pass.} After a missed digit, \vn{Hải} returns to step 3 with a narrower goal. He replays the plate instead of repeating the booking. If the difference persists, his next action is to select \emph{Reject ride}, ending the booking and returning to \emph{Review ride} to request another driver.
 
 \section{Abowd and Beale's interaction framework}
 
@@ -291,7 +291,7 @@ A failed call, a conflicting plate and a complete match call for different respo
 \endhead
 Speech obscured & \vn{Hải} replays the details or calls again. The match remains pending. Record the interruption and whether he recovered without help. \\ \hline
 Mismatch persists & The full vehicle details conflict with the booking after a repeated check. \vn{Hải} rejects the pairing. A timeout is incomplete. Neither outcome permits confirmation. \\ \hline
-Both checks agree & The driver checks the rider's name and destination. \vn{Hải} compares the full plate and driver name, then shares the PIN. The driver enters it and \vn{Hải} confirms the match before boarding. \\ \GridEndRule
+Both checks agree & The driver checks the rider's first name and destination. \vn{Hải} confirms that the driver's spoken name and full plate match his booking. The phone announces ``On the way.'' \\ \GridEndRule
 \end{longtable}
 \endgroup
 

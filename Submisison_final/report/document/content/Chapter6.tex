@@ -11,29 +11,34 @@ returns the traveller to the same journey.
 
 \begin{figure}[!htbp]\centering
 \includegraphics[height=.42\textheight,width=.94\linewidth,keepaspectratio]{images/sitemap-00.png}
-\caption[Rider sitemap]{The dashed branch marks a choice within walking guidance. Preferences can be reached from every rider page.}
+\caption[Rider sitemap]{The dashed branch marks a choice within walking guidance. Settings can be reached from every rider page.}
 \end{figure}
 \FloatBarrier
 
-\textbf{Walking.} Minh can ask for the current instruction or a landmark
+\textbf{Walking.} Minh can ask for the current instruction or repeat a cue
 without leaving the directions page. When he recognises the entrance at
-D8, \emph{Finish navigation} opens the completion screen.
+D8, \emph{Finish navigation} opens the unified \emph{Trip status} screen
+in its \emph{Walk complete} state.
 
 \textbf{Booking.} Lan can review her pickup, contact the driver and
-confirm the match before boarding. The ride status screen shows the
-drop-off address. She can return to search after the driver ends the ride.
+confirm the match before boarding. The unified \emph{Trip status} screen
+shows the drop-off address and lets her finish the trip to return to search.
 
 \clearpage
 \section{Wireframes for booking and verification}
 
-Lan can change a single field on \emph{Review ride}. Choosing a different
-pickup leaves the destination and service intact. Two switches let her ask for help. A third controls whether she shares her visual impairment. Their labels
-describe what the driver will learn. Each switch announces its own state.
+On \emph{Review ride}, Lan inspects a read-only summary of her destination,
+transport and pickup, and uses \emph{Back} to adjust any earlier step. Two
+switches let her ask for help. A third, visually separated by a dashed
+divider, controls whether she shares her visual impairment. Each switch
+announces its own state.
 
 At the gate, \vn{Hải} can replay a name or plate without accepting the
-ride. The name and plate appear as text. Each button has a border and
-an action label. The final confirmation stays unavailable until the driver enters
-the correct PIN. A rider who is still unsure can wait or reject the match.
+ride. The driver name, vehicle icon and plate badge appear inside the
+summary card. After the driver checks the rider's details, \vn{Hải}
+decides whether both the spoken name and full plate match: \emph{Accept
+ride} starts the trip, while \emph{Reject ride} ends the booking and
+returns to \emph{Review ride} to book another driver.
 
 \begin{figure}[!htbp]\centering
 \begin{tikzpicture}[x=1mm,y=1mm,inner sep=0pt,outer sep=0pt,
@@ -43,46 +48,50 @@ the correct PIN. A rider who is still unsure can wait or reject the match.
 \foreach \offset in {0,73}{
   \begin{scope}[xshift=\offset mm]
     \draw[draw=HPink,line width=1pt,rounded corners=3mm] (0,0) rectangle (66,121);
-    \fill[HPsoft] (.5,3) rectangle (65.5,10);
-    \node at (33,6.5) {Back\hspace{5mm}\textbf{HanoiPath}\hspace{5mm}Preferences};
+    \fill[HPsoft] (.5,1) rectangle (65.5,11);
+    \draw[HPedge,line width=.5pt] (.5,11) -- (65.5,11);
+    \node at (18,6) {\textbf{Back}};
+    \node at (48,6) {\textbf{Settings}};
   \end{scope}
 }
+\begin{scope}[yshift=-2mm]
 \node[hptitle] at (33,114) {Review ride};
-\foreach \yy/\field/\detail in {99/Destination/National Cinema Center,84/Transport/Motorbike taxi}{
-  \draw[hpcontrol] (3,\yy-6.5) rectangle (63,\yy+6.5);
+\foreach \yy/\field/\detail in {99/Destination/\vn{Rạp Chiếu phim Quốc gia},84/Transport/Motorbike taxi}{
+  \draw[fill=HPsoft,draw=HPedge,rounded corners=1.2mm,line width=.4pt] (3,\yy-6.5) rectangle (63,\yy+6.5);
   \node[anchor=west] at (6,\yy+2.5) {\textbf{\field}};
   \node[anchor=west] at (6,\yy-2.4) {\detail};
-  \node[anchor=east,text=HPaction] at (60,\yy+2.5) {Change};
 }
-\draw[hpcontrol] (3,60.4) rectangle (63,75.8);
-\node[anchor=west] at (6,73) {\textbf{Pickup}};
-\node[anchor=east,text=HPaction] at (60,73) {Change};
-\node[anchor=west] at (6,68.3) {\vn{Cổng Trần Đại Nghĩa}};
-\node[anchor=west] at (6,63.5) {Inside gate, sidewalk edge, 250 m};
-\foreach \yy/\field/\state in {54.6/Say your name on arrival/On,45/Approach me at the pickup point/Off,35/Share my visual impairment/Off}{
-  \draw[hpcontrol] (3,\yy-4.3) rectangle (63,\yy+4.3);
+\draw[fill=HPsoft,draw=HPedge,rounded corners=1.2mm,line width=.4pt] (3,60.4) rectangle (63,75.8);
+\node[anchor=west] at (6,72.4) {\textbf{Pickup}};
+\node[anchor=west] at (6,67.6) {\vn{Cổng Trần Đại Nghĩa}};
+\node[anchor=west] at (6,63.0) {Inside gate, sidewalk edge, 250 m};
+\foreach \yy/\field/\state in {52/Say your name on arrival/Off,42.5/Approach me at the pickup point/Off,33/Share my visual impairment/Off}{
+  \draw[hpcontrol] (3,\yy-4.2) rectangle (63,\yy+4.2);
   \node[anchor=west] at (5,\yy) {\field};
   \node[anchor=east] at (61,\yy) {\textbf{\state}};
 }
-\node at (33,26) {\footnotesize Only for the assigned driver on this ride};
-\draw[hpcontrol,fill=HPyellow] (3,12.5) rectangle (63,22);
-\node at (33,17.25) {\textbf{Book ride}};
+\draw[dashed,line width=.7pt,HPaction] (3,37.75) -- (63,37.75);
+\draw[hpcontrol] (3,20) rectangle (63,27);
+\node at (33,23.5) {\textbf{Discard draft}};
+\draw[hpcontrol,fill=HPyellow] (3,11.5) rectangle (63,19);
+\node at (33,15.25) {\textbf{Book ride}};
 \begin{scope}[xshift=73mm]
-  \node[hptitle] at (33,114) {Is this your driver?};
-  \node[align=center] at (33,103) {Share your PIN only if the driver's\\name and full plate match.};
-  \node at (33,89) {Booked driver};
-  \node[font=\sffamily\large\bfseries] at (33,81) {\vn{Tuấn}};
-  \node at (33,74) {Blue Honda Wave};
-  \node[font=\sffamily\bfseries\Large] at (33,64) {29-B1 123.42};
-  \foreach \yy/\field in {52/Repeat name and plate,40/Show ride PIN,28/{No, that is not my driver}}{
-    \draw[hpcontrol] (3,\yy-4.8) rectangle (63,\yy+4.8);
-    \node at (33,\yy) {\textbf{\field}};
-  }
-  \draw[hpcontrol,dashed,fill=HPsoft] (3,12) rectangle (63,21.7);
-  \node at (33,16.85) {Yes, this is my driver\enspace (locked)};
+  \node[hptitle] at (33,114) {Check your ride};
+  \draw[fill=HPsoft,draw=HPedge,rounded corners=1.2mm,line width=.4pt] (3,62) rectangle (63,103);
+  \node at (33,96) {\footnotesize BOOKED RIDE};
+  \node[font=\sffamily\large\bfseries] at (33,87) {Nguyen Van An};
+  \node at (33,79) {[Motorbike icon]};
+  \node[draw=HPink,rounded corners=1mm,fill=white,minimum width=46mm,minimum height=10mm,font=\sffamily\bfseries\Large] at (33,69) {29-B1 123.45};
+  \draw[draw=HPgreenEdge,fill=HPgreenFill,rounded corners=1.2mm,line width=.8pt] (3,40) rectangle (63,51);
+  \node[text=HPgreenEdge] at (33,45.5) {\textbf{Accept ride}};
+  \draw[hpcontrol] (3,27) rectangle (63,37.5);
+  \node at (33,32.25) {\textbf{Reject ride}};
+  \draw[hpcontrol] (3,14) rectangle (63,24.5);
+  \node at (33,19.25) {\textbf{Repeat name and plate}};
+\end{scope}
 \end{scope}
 \end{tikzpicture}
-\caption[Booking choices and pickup verification]{Schematic wireframes for two different riders. Lan requests an introduction on the left. On the right, \vn{Hải} can reject a mismatch while confirmation is locked.}
+\caption[Booking choices and pickup verification]{Lan inspects her read-only trip summary and optional requests on the left (with a dashed separator above disability disclosure). On the right, \vn{Hải} can accept a match, reject a suspicious vehicle to return to Review ride, or replay the booked details.}
 \label{fig:booking-checks}
 \end{figure}
 
@@ -140,7 +149,7 @@ Choosing the cinema (focused) & At D9, Lan uses Voice search. TalkBack reads the
 Booking the ride (hopeful) & Lan chooses a motorbike taxi at \vn{Cổng} \vn{Trần} \vn{Đại} \vn{Nghĩa}. She asks the driver to approach her and separately chooses to share her vision status. When the driver accepts, she hears ``Ride booked.'' & Leave sharing off by default. Say what the driver will learn if Lan opts in for this ride. Announce when a driver accepts. \\ \hline
 Walking to pickup (cautious) & Lan follows spoken directions for 250 metres. She stops at the sidewalk edge inside the gate, recognises the pickup point and selects Confirm pickup arrival. & Name the gate and side of the sidewalk. Announce that Lan has reached pickup and is still waiting for the driver. \\ \hline
 Finding each other (worried) & Lan hears voices all around her. She calls the driver and describes where she is. He agrees to come to her and say his name and plate number. & Keep ``Call driver'' easy to reach. When the call ends, return to the booking details so Lan can hear them again. \\ \hline
-Checking the driver (reassured) & Lan compares the driver's spoken name and full plate with the booking. Both match. The driver enters her ride PIN and Lan confirms before boarding. & Keep replay and rejection available. Enable confirmation only when the PIN matches. A mismatch leaves the ride pending. \\ \hline
+Checking the driver (reassured) & The driver checks Lan's first name and destination. Lan compares the driver's spoken name and full plate with her booking. Both match, so she accepts before boarding. & Keep replay and rejection available. Return to Review ride so Lan can book another driver if she rejects a mismatch. \\ \hline
 At the cinema (relieved) & At drop-off, Lan hears 87 \vn{Láng} \vn{Hạ} and selects Finish trip. & Announce the address and requested entrance. Distinguish reaching the drop-off point from reaching the door on foot. \\ \GridEndRule
 \end{longtable}
 \endgroup
@@ -164,6 +173,6 @@ Identify a turn & Can he recall the next turn and a nearby sound? Can he request
 Take a detour & Can he decline a report without a second prompt and still reach D8? Do staff see only counts for reports he approved? & H5, H6, X1, X1b \newline UG-06, UG-07, UG-08 \\ \hline
 Choose a gate & Can Lan compare each gate, meeting side and walking distance, and confirm the pickup separately from the destination? & H5 \newline UG-03 \\ \hline
 Decide what to share & Can she request arrival help without disclosing her vision status and predict what the assigned driver will receive? & H4, X2 \newline UG-04 \\ \hline
-Check the vehicle & Can she reject a conflicting plate without sharing the ride PIN and confirm only after the driver enters the PIN? & H8 \newline UG-05 \\ \hline
+Check the vehicle & Can she wait if unsure, reject a conflicting plate to return to Review ride, and accept only when the driver's name and full plate match? & H8 \newline UG-05 \\ \hline
 \end{tabularx}
 \end{table}

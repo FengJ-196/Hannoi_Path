@@ -13,7 +13,7 @@ links the ten tasks to the four scenarios.
 
 \textbf{System function.} Pickup comparison by gate, meeting side and walking distance.
 
-\textbf{Context.} Lan has chosen a motorbike taxi to the National Cinema Center (T2). She holds a cane in one hand and compares pickup points by speech.
+\textbf{Context.} Lan has chosen a motorbike taxi to \vn{Rạp Chiếu phim Quốc gia} (National Cinema Center, T2). She holds a cane in one hand and compares pickup points by speech.
 
 \textbf{Goal.} Find the nearest pickup that Lan and the driver can both reach.
 \begin{enumerate}[leftmargin=1.9em,label=\arabic*.,topsep=1pt]
@@ -56,7 +56,7 @@ links the ten tasks to the four scenarios.
 
 \textbf{Plan 2.} Check the cinema's name and street in 2.1, then its entrance in 2.2. Repeat the address if speech was interrupted.
 
-\textbf{Product.} Lan selects the main entrance of the National Cinema Center and a motorbike taxi. On a new booking she can now choose the pickup in T1.
+\textbf{Product.} Lan selects the main entrance of \vn{Rạp Chiếu phim Quốc gia} (National Cinema Center) and a motorbike taxi. On a new booking she can now choose the pickup in T1.
 
 \clearpage
 \section*{T3. Choose what the driver receives}
@@ -220,7 +220,7 @@ links the ten tasks to the four scenarios.
 
 \textbf{System function.} Mutual verification of the active booking before pickup.
 
-\textbf{Context.} \vn{Hải} and \vn{Tuấn} can speak at the agreed entrance. \vn{Hải}'s booking shows a plate ending in 42, but traffic makes the last digits difficult to hear.
+\textbf{Context.} \vn{Hải} and \vn{Tuấn} can speak at the agreed entrance. \vn{Hải}'s booking shows a plate ending in 45, but traffic makes the last digits difficult to hear.
 
 \textbf{Goal.} Confirm the correct pairing or prevent an incorrect pickup.
 \begin{enumerate}[leftmargin=1.9em,label=\arabic*.,topsep=1pt]
@@ -230,16 +230,16 @@ links the ten tasks to the four scenarios.
 \item Read the enlarged booking details or replay the full number.
 \item Compare the driver's name and every character of the plate.
 \end{enumerate}
-\item Only after a match, reveal and share the four-digit ride PIN.
-\item The driver enters the PIN. The rider confirms the match after a correct entry.
-\item Check the resulting ride status before boarding.
+\item If either detail differs, select ``Reject ride'' to return to Review ride and book another driver.
+\item If both details match, select ``Accept ride''.
+\item Check the resulting Trip status before boarding.
 \end{enumerate}
 
-\textbf{Process (Plan 0).} Complete steps 1 and 2. Replay any unclear digit. Reject a mismatch and return to waiting without sharing the PIN. On a match, do 3 and 4. A wrong PIN leaves confirmation unavailable. The driver can retry and the rider can still decline. Do 5 before boarding.
+\textbf{Process (Plan 0).} If the driver cannot confirm the rider's details in step 1, wait. Otherwise compare both details in step 2. Repeat the check if needed. For a mismatch, do 3 and stop. For a match, do 4 and 5.
 
-\textbf{Plan 2.} Do 2.1 and 2.2. If the stated ending is 47 and the booking ends in 42, ask for a repeat if needed. Reject the pairing if the difference remains.
+\textbf{Plan 2.} Do 2.1 and 2.2. If the stated ending is 48 and the booking ends in 45, ask for a repeat if needed. Reject the ride if the difference remains.
 
-\textbf{Product.} A correct PIN and the rider's confirmation start the ride. Rejection keeps the rider's booking available while they wait for the right vehicle.
+\textbf{Product.} The rider's acceptance after both checks opens the unified Trip status screen. Rejection ends the booking and returns the rider to Review ride to book another driver.
 
 \section*{T10. Report an obstacle voluntarily}
 \textcolor{black}{S4 / Flow 4 / US-01, US-05}\par\nopagebreak

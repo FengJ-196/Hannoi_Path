@@ -70,7 +70,7 @@ She compares two gates and chooses the shorter walk.
 \begin{figure}[!htbp]\centering
 \HPdiagram{
 \HPscreen{0}{01}{Destination}
-  {National Cinema\\Center}{87 \vn{Láng Hạ}\\Main entrance}
+  {\vn{Rạp Chiếu phim}\\\vn{Quốc gia}}{87 \vn{Láng Hạ}\\Main entrance}
   {Select destination}{Wrong cinema}
   {Edit the search and check the street and entrance again.}
 \HPscreen{55}{02}{Transport}
@@ -94,9 +94,9 @@ She compares two gates and chooses the shorter walk.
 \subsection{Reviewing the booking}
 
 Lan opens \emph{Review ride} and checks the two places and the type of
-vehicle. She can change the pickup without searching for the cinema
-again. When she returns to the review, she hears the selected gate
-and the distance she will walk.
+vehicle as a read-only summary. She can use \emph{Back} to adjust the
+pickup without searching for the cinema again. When she returns to the
+review, she hears the selected gate and the distance she will walk.
 
 Lan selects \emph{Say your name on arrival}. She leaves the other two
 switches off. When the phone acknowledges her request, she knows the
@@ -110,9 +110,9 @@ starting the walk.
   {Book ride}{Wrong detail}
   {Edit the place, service or request. Check the choices again.}
 \HPscreen{55}{02}{Request status}
-  {Finding a driver}{Request received.\\No driver has\\accepted yet.}
+  {Finding a driver}{Searching for\\a driver.}
   {Driver accepts ride}{Still waiting}
-  {Keep the request open, edit the booking or cancel the trip.}
+  {Keep the request open, go back to edit or cancel the request.}
 \HPscreen{110}{03}{Ride booked}
   {Meet the driver}{\vn{Cổng Trần Đại Nghĩa}\\Inside gate\\250 m on foot}
   {Start walking\\guidance}{Missed the update}
@@ -144,9 +144,9 @@ and checks the landmark again.
 
 \begin{figure}[!htbp]\centering
 \HPdiagram{
-\HPscreen{0}{01}{Directions}
+\HPscreen{0}{01}{Walking directions}
   {Toward the gate}{Cross the courtyard\\toward \vn{Cổng Parabol}.}
-  {Hear landmark}{Cue unclear}
+  {Repeat direction}{Cue unclear}
   {Stop and use Repeat. Ask for a landmark before moving.}
 \HPscreen{55}{02}{Path blocked}
   {Parked motorbikes}{Courtyard approach\\to \vn{Cổng Parabol}\\See Flow 4.}
@@ -193,7 +193,7 @@ confirms the vehicle.
 \HPscreen{110}{03}{Driver view}
   {Check the rider}{Compare the rider's\\first name and\\destination.}
   {Driver confirms\\rider details}{Details differ}
-  {Do not approve the pickup. Resolve the difference or cancel the pairing.}
+  {Leave pickup pending. Check the first name and destination again.}
 }
 \caption[Flow 3A. Agree where to meet]{Flow 3A. Ending the call returns to waiting. The stopped driver checks the rider before the rider makes a decision in Flow 3B.}
 \label{fig:decision4}\end{figure}
@@ -207,39 +207,39 @@ can replay the expected details without accepting the vehicle.
 \clearpage
 \subsection{Checking the vehicle before boarding}
 
-In the noise, \vn{Hải} hears a number ending in 47. His booking ends
-in 42. He asks the person beside him to repeat the full plate without
+In the noise, \vn{Hải} hears a number ending in 48. His booking ends
+in 45. He asks the person beside him to repeat the full plate without
 telling them which answer he expects. When the difference persists,
-he rejects the vehicle. The booking stays open and he keeps his PIN
-private.
+he selects \emph{Reject ride}. This ends the suspicious booking and
+returns to \emph{Review ride} so he can book another driver.
 
-When \vn{Tuấn} reaches him, they check the booking. This time both the
-spoken name and the full plate agree. \vn{Hải} shares the four-digit
-ride PIN. The driver enters it and \vn{Hải} makes the final decision
+When \vn{Tuấn} reaches him, he checks \vn{Hải}'s first name and
+destination. He then says his own name and reads the full plate aloud.
+Both details match the booking. \vn{Hải} selects \emph{Accept ride}
 before boarding.
 
 \begin{figure}[!htbp]\centering
 \HPdiagram{
-\HPscreen{0}{01}{Rider check}
-  {Is this your driver?}{Compare the spoken\\name and full plate\\with the booking.}
-  {Show ride PIN}{Unclear or different}
-  {Replay the details. If they differ, reject the match and keep the PIN private.}
-\HPscreen{55}{02}{Driver view}
-  {Enter the PIN}{The rider gives\\the driver the four\\digits for this ride.}
-  {Verify PIN}{Wrong PIN}
-  {Keep the pickup pending. The driver can retry. The rider cannot confirm yet.}
+\HPscreen{0}{01}{At the gate}
+  {Driver speaks}{\vn{Tuấn} says his name\\and reads the full\\plate aloud.}
+  {Listen to the driver}{Traffic masks a digit}
+  {Ask the driver to repeat the full plate without suggesting an answer.}
+\HPscreen{55}{02}{Rider check}
+  {Booked details}{\vn{Hải} compares both\\details with the\\booking.}
+  {Repeat name and plate}{Details differ}
+  {Select ``Reject ride.'' Return to Review ride to book another driver.}
 \HPscreen{110}{03}{Rider decision}
-  {PIN verified}{The rider checks\\the match before\\boarding.}
-  {Yes, this is\\my driver}{Still unsure}
-  {Wait or reject the match. A correct PIN alone does not start the ride.}
+  {Check your ride}{The spoken name\\and the full plate\\both match.}
+  {Accept ride}{Still unsure}
+  {Wait and check again. The pickup stays pending until the rider accepts.}
 }
-\caption[Flow 3B. Verify the ride]{Flow 3B. The rider's final confirmation opens the ride status. At drop-off, Finish trip returns to search.}
+\caption[Flow 3B. Verify the ride]{Flow 3B. Accepting the ride opens the unified Trip status screen. At drop-off, Finish trip returns to search.}
 \label{fig:decision5}\end{figure}
 
 \FloatBarrier
-\textbf{What a PIN can establish.} A matching PIN shows that the driver entered the code for this booking. The phone cannot inspect a physical number plate
-or recognise the person speaking. That is why \vn{Hải} compares the
-spoken details first and keeps the option to reject the match.
+\textbf{What the phone can check.} The phone can read the booking aloud.
+It cannot inspect a physical plate or recognise the speaker. If a digit
+is unclear, \vn{Hải} can replay the details and wait before deciding.
 
 \clearpage
 \section{S4. Reporting a blockage without sharing a route}
@@ -262,12 +262,12 @@ before he hears the next turn.
   {Stop and listen}{Space to pass}
   {For a partial obstruction, consider the current path or a detour. No report is requested.}
 \HPscreen{55}{02}{Report choice}
-  {Share this report?}{Only the area and\\obstacle type\\are counted.}
+  {Report this blockage?}{Only the area and\\obstacle type\\are counted.}
   {Report and reroute}{Skip and reroute}
   {Send nothing. Keep the count unchanged and take the same lakeside detour.}
-\HPscreen{110}{03}{Directions}
+\HPscreen{110}{03}{Walking directions}
   {Report submitted}{Lakeside detour\\selected. D8 remains\\the destination.}
-  {Repeat}{Missed the cue}
+  {Repeat direction}{Missed the cue}
   {Check the outcome and replay the turn. Replaying never sends another report.}
 }
 \caption[Flow 4. Report or skip]{Flow 4. The warning and reporting choice share one screen. Reporting adds one to the area total. Skipping leaves it unchanged. Both return to guidance.}
